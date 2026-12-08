@@ -34,29 +34,30 @@ Referência brasileira Zambrakas:
 - Upstream: https://github.com/Mickosis/Modern_Emerald
 - Commit fixado: `ff218fcf18679e87e61a2b2523c83aa9e3f0df69`
 - A base já traz Pokémon acompanhante e Overworld Wild Encounters.
-- O workflow constrói a ROM em GitHub Actions e entrega um patch BPS; não publica ROM comercial.
 
 ## Implementação atual
 Script: `scripts/apply_generations.py`
 - Starter chooser com 9 iniciais, 3 páginas por geração, navegação esquerda/direita e cima/baixo.
 - Seletor Normal/Hard/Hardcore removido do fluxo inicial; flags Hard e Nuzlocke limpos.
-- IA aprimorada para leaders, Elite, Aqua/Magma leaders.
+- IA aprimorada para líderes, Elite, Aqua/Magma leaders.
 - Estoques de itens de cura para 17 grupos de chefes.
-- Movesets existentes da base Modern Emerald são o ponto de partida e precisam de revisão/playtest individual.
+- Movesets existentes da base Modern Emerald são o ponto de partida; revisão individual e playtest ainda pendentes.
 
-## Build atual
-- Run #20 falhou na compilação por uma tabela de ponteiros de strings não aceita pelo agbcc antigo.
-- Correção aplicada em `efb86dd2c256485ae3c173430582fc76cf6c3687`: nomes de geração agora são strings independentes com seleção condicional.
-- Nova execução #25: https://github.com/Edufp31/Pokemon-Emerald-Generations/actions/runs/47971640783
-- Na última atualização, o script Generations aplicou com sucesso e a compilação da ROM personalizada terminou; o workflow estava reconstruindo/verificando a ROM retail para gerar o BPS.
+## Build de gameplay 0.1
+- GitHub Actions #25 concluída com sucesso:
+  https://github.com/Edufp31/Pokemon-Emerald-Generations/actions/runs/47971640783
+- Compilação Generations, reconstrução/verificação da ROM retail e geração BPS: sucesso.
+- Artifact: `pokemon-emerald-generations-v0.1-test-build`, ID `16128378440`.
+- Patch BPS SHA-256: `f756f6c8ac4ac9e5e09dd4dd34153252b88c907333128d6644e885286a4dac4e`.
+- SHA-256 da saída compilada: `18db42d399c5dcbf558bc7d008b37ecfb27901cc699ab0af2d83647af228d395`.
+- BPS aplicado e CRCs validados; teste visual no mGBA ainda pendente.
 
 ## Arte EDUFP
-Existe um conceito PNG 240x160, paleta indexada 16 cores, criado para a tela de abertura. Ele ainda precisa ser convertido para tiles/paletas GBA e integrado ao fluxo de inicialização. Não afirmar que já está dentro da ROM.
+Existe um conceito PNG 240x160, paleta indexada de 16 cores, criado para a tela de abertura. Ainda precisa ser convertido para tiles/paletas GBA e integrado ao fluxo de inicialização.
 
 ## Próximos passos
-1. Acompanhar o run #25; baixar e validar o BPS quando terminar.
-2. Entregar patch e instruções para testar no mGBA.
-3. Portar a tradução PT-BR Zambrakas para o código-fonte, mantendo nomes dos golpes em inglês.
-4. Integrar a tela EDUFP e polir sprites sem perder a estética GBA.
-5. Auditar os 386 métodos de obtenção/evolução.
-6. Testar campanha, ginásios, rivais e Elite com saves separados.
+1. Usuário aplica o BPS 0.1 e testa no mGBA: nove iniciais, battles de chefes e modo único.
+2. Portar a tradução PT-BR Zambrakas para o código-fonte, mantendo nomes dos golpes em inglês.
+3. Integrar a tela EDUFP e polir sprites sem perder a estética GBA.
+4. Auditar os 386 métodos de obtenção/evolução.
+5. Testar a campanha com saves separados.
