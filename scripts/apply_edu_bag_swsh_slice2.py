@@ -7,6 +7,16 @@ Escopo estrito: apenas include/item_menu.h e src/item_menu.c (sem alterar titulo
 menu principal, selecao de inicial, traducao, fundos de batalha, roda de itens,
 Resumo, caixas de mensagem nem menu inicial).
 
+CORRECAO (2026-12-08): SwShBag_PositionBagSprite e
+SwShBag_PositionItemIconSprite eram definidas no bloco da Fatia 2
+(antes de PrintItemDescription, linha ~1070) mas chamadas em
+SetupBagMenu (linha ~809) e BagMenu_MoveCursorCallback (linha ~996),
+ANTES das definicoes: chamadas implicitas, erro com -Werror (mesma
+classe do defeito do menu Start na CI run #62; a CI parou no
+start_menu.o antes de chegar aqui, mas o item_menu.o falharia em
+seguida). Agora ha declaracoes antecipadas junto as outras
+declaracoes antecipadas do arquivo (depois de CompareItemsByType).
+
 Regras respeitadas:
 - Geracoes I a III (386 especies), sem Mega, Battle Net ou Costume.
 - Dificuldade fixa, GBA 240x160, <=256 cores por fundo, <=16 cores por sprite.
@@ -103,6 +113,39 @@ def patch_item_menu_header(root: Path, dry_run: bool, report_lines: list[str]) -
     report_lines.append(
         f"[{tag}] {path}: declarada constante de 16 cores e SwShBag_RefreshDescriptionBox."
     )
+def patch_item_menu_slice2_fwd_decl(root: Path, dry_run: bool, report_lines: list[str]) -> None:
+    path = "src/item_menu.c"
+    src = read_text(root, path)
+    marker = "/* === SWSH BAG SLICE 2 FWD DECL START === */"
+    if marker in src:
+        report_lines.append(f"[IGNORADO] {path}: declaracoes antecipadas da Fatia 2 ja presentes.")
+        return
+    # SwShBag_PositionBagSprite e SwShBag_PositionItemIconSprite sao
+    # definidas no bloco da Fatia 2 (antes de PrintItemDescription),
+    # mas SetupBagMenu e BagMenu_MoveCursorCallback as chamam ANTES
+    # das definicoes: sem declaracao antecipada o compilador trata
+    # como chamadas implicitas e -Werror quebra a compilacao (mesma
+    # classe do defeito do menu Start na CI run #62). A declaracao vai
+    # junto as outras declaracoes antecipadas do arquivo, depois da
+    # ultima delas (CompareItemsByType, do codigo de ordenacao).
+    anchor = "static s8 CompareItemsByType(struct ItemSlot* itemSlot1, struct ItemSlot* itemSlot2);"
+    addition = (
+        f"\n{marker}\n"
+        "// Fatia 2 SwSh: declaracoes antecipadas de\n"
+        "// SwShBag_PositionBagSprite e SwShBag_PositionItemIconSprite\n"
+        "// (definidas no bloco da Fatia 2, depois de SetupBagMenu e\n"
+        "// BagMenu_MoveCursorCallback, que ja as chamam).\n"
+        "static void SwShBag_PositionBagSprite(void);\n"
+        "static void SwShBag_PositionItemIconSprite(u8 slot);\n"
+        "/* === SWSH BAG SLICE 2 FWD DECL END === */\n"
+    )
+    assert_no_accents(addition, "item_menu_slice2_fwd_decl")
+    updated = replace_exact(src, anchor, anchor + addition, 1, "item_menu.c slice 2 fwd decl")
+    write_text(root, path, updated, dry_run=dry_run)
+    tag = "SIMULADO (--dry-run)" if dry_run else "OK"
+    report_lines.append(f"[{tag}] {path}: declaracoes antecipadas de SwShBag_PositionBagSprite e SwShBag_PositionItemIconSprite.")
+
+
 def patch_item_menu_slice2(root: Path, dry_run: bool, report_lines: list[str]) -> None:
     path = "src/item_menu.c"
     src = read_text(root, path)
@@ -532,6 +575,7 @@ def main() -> None:
     root, dry_run = parse_args(sys.argv[1:])
     report_lines: list[str] = []
     patch_item_menu_header(root, dry_run, report_lines)
+    patch_item_menu_slice2_fwd_decl(root, dry_run, report_lines)
     patch_item_menu_slice2(root, dry_run, report_lines)
     write_report(root, report_lines, dry_run=dry_run)
     print("\n".join(report_lines))
