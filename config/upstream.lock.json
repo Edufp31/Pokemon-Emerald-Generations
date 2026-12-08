@@ -1,0 +1,12 @@
+{
+  "repository": "Mickosis/Modern_Emerald",
+  "commit": "ff218fcf18679e87e61a2b2523c83aa9e3f0df69",
+  "purpose": "reference baseline for follower and overworld wild encounters; not yet merged into Generations source",
+  "vanilla_base": {
+    "expected_sha1": "f3ae088181bf583e55daf962a92bb46f4f1d07b7",
+    "expected_crc32": "1f1c08fb",
+    "expected_sha256": "a9dec84dfe7f62ab2220bafaef7479da0929d066ece16a6885f6226db19085af"
+  },
+  "build_workflow": ".github/workflows/build-reference.yml",
+  "build_status": "workflow committed; execution not yet confirmed"
+}
