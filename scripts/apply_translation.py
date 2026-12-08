@@ -351,6 +351,64 @@ def format_c_literal(pt: str) -> str:
     return "\n".join(out)
 
 
+def rendered_c_bytes(pt: str) -> int:
+    """Byte length of a Portuguese text as a GBA string, +1 for the NUL.
+
+    Visible characters are 1 byte each; control codes (\\n \\p \\l) and
+    the $ terminator are 1 byte each; a {...} control token is counted
+    as 2 bytes (opcode + one argument byte, e.g. {CLEAR_TO 0x38}).
+    Tokens that expand to player-controlled text ({PLAYER} etc.) are
+    counted as 2 bytes too — this is a lower bound, so the check can
+    only catch clear overflows, never false-positive on a good string.
+    """
+    total = 1  # NUL terminator
+    i = 0
+    while i < len(pt):
+        c = pt[i]
+        if c == "\\":
+            total += 1
+            i += 2
+            continue
+        if c == "{":
+            j = pt.find("}", i)
+            if j == -1:
+                total += 1
+                i += 1
+            else:
+                total += 2
+                i = j + 1
+            continue
+        total += 1
+        i += 1
+    return total
+
+
+def check_fixed_array_size(relative: str, row: dict, content: str, span: dict) -> None:
+    """Fail loudly if a translation overflows a fixed-size u8 array.
+
+    The only such arrays in the tree are the move-description labels
+    in src/battle_controller_player.c (u8 *_desc[7]). A translation
+    longer than the declared size compiles as "excess elements in
+    array initializer" under -Werror (CI Run #43, v0.8), so catch it
+    here at apply time with the file/identifier named.
+    """
+    before = content[max(0, span["start"] - 200):span["start"]]
+    # The declaration immediately before the _() call is the LAST
+    # sized-array match in the window, not the first.
+    matches = list(re.finditer(r"([A-Za-z_][A-Za-z0-9_]*)\[(\d+)\]\s*=\s*$", before))
+    if not matches:
+        return
+    m = matches[-1]
+    size = int(m.group(2))
+    need = rendered_c_bytes(row["pt"])
+    if need > size:
+        raise SystemExit(
+            f"{relative}: {row['identifier']} translation needs {need} bytes "
+            f"but {m.group(1)}[{size}] only holds {size} "
+            f"(PT: {row['pt']!r}). Shorten the translation."
+        )
+
+
 def apply_c_file(relative: str, rows: list[dict], dry_run: bool, stats: dict) -> None:
     content = read_text(relative)
     spans = parse_c_spans(content)
@@ -373,6 +431,7 @@ def apply_c_file(relative: str, rows: list[dict], dry_run: bool, stats: dict) ->
                 for sp in cands:
                     check_current(relative, row, sp["text"], stats)
                     if stats["last_action"] == "apply":
+                        check_fixed_array_size(relative, row, content, sp)
                         edits.append((sp["start"], sp["end"], format_c_literal(row["pt"])))
                         stats["applied"] += 1
                 continue
@@ -398,6 +457,7 @@ def apply_c_file(relative: str, rows: list[dict], dry_run: bool, stats: dict) ->
         check_current(relative, row, span["text"], stats)
         if stats["last_action"] == "skip":
             continue
+        check_fixed_array_size(relative, row, content, span)
         edits.append((span["start"], span["end"], format_c_literal(row["pt"])))
         stats["applied"] += 1
     if dry_run:

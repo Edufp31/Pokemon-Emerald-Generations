@@ -9416,11 +9416,11 @@ data/text/tv.inc	gTVWhatsNo1InHoennTodayText08	Well, isn't that something!\p{STR
 data/text/tv.inc	gTVWorldOfMastersText00	THE WORLD OF MASTERS\pHello, viewers.\pPerhaps you are aware of a TRAINER\nnamed {STR_VAR_1}.\p{STR_VAR_1} is famous as a master at\ncatching POKéMON.\p{STR_VAR_1}'s quest for POKéMON depends\nentirely on a careful search on foot.\pOn one memorable day, the TRAINER\nwalked some {STR_VAR_2} steps.\pThe total number of POKéMON caught\nthat day reached an impressive {STR_VAR_3}!$	O MUNDO DOS MESTRES\pOla, espectadores.\pTalvez voces conhecam um TREINADOR\nchamado {STR_VAR_1}.\p{STR_VAR_1} e famoso como mestre em\npegar POKEMON.\pA busca de {STR_VAR_1} por POKEMON depende\ntotalmente de uma busca cuidadosa a pe.\pNum dia memoravel, o TREINADOR\ncaminhou {STR_VAR_2} passos.\pO numero total de POKEMON pegos\nnesse dia chegou a impressionantes {STR_VAR_3}!$	translate_full
 data/text/tv.inc	gTVWorldOfMastersText01	That remarkable feat must have been\npossible because of the trust between\lthe TRAINER and {STR_VAR_1}.$	Esse feito incrivel so foi possivel\ngracas a confianca entre\lo TREINADOR e {STR_VAR_1}.$	translate_full
 data/text/tv.inc	gTVWorldOfMastersText02	The master caught the day's last\n{STR_VAR_3} near {STR_VAR_2}.\pThat POKéMON apparently enjoys\na special status as a record holder.\pSkilled TRAINERS should be encouraged\nto challenge this fine record.\pThat's all for today.\nPlease tune in next time.$	O mestre pegou o ultimo {STR_VAR_3}\ndo dia perto de {STR_VAR_2}.\pEsse POKEMON aparentemente tem\num status especial de recordista.\pTREINADORES habilidosos devem ser incentivados\na desafiar esse belo recorde.\pE so por hoje.\nPor favor, assistam na proxima vez.$	translate_full
-src/battle_controller_player.c	acc_desc	ACC: 	PREC: \n	translate_full
+src/battle_controller_player.c	acc_desc	ACC: 	PREC: 	translate_full
 src/battle_controller_player.c	acc_start	{CLEAR_TO 0x38}	{CLEAR_TO 0x38}	identity_code
-src/battle_controller_player.c	pri_desc	PRI: 	PRI: \n	translate_full
+src/battle_controller_player.c	pri_desc	PRI: 	PRI: 	translate_full
 src/battle_controller_player.c	pri_start	{CLEAR_TO 0x6D}	{CLEAR_TO 0x6D}	identity_code
-src/battle_controller_player.c	pwr_desc	PWR: 	FOR: \n	translate_full
+src/battle_controller_player.c	pwr_desc	PWR: 	FOR: 	translate_full
 src/battle_controller_player.c	pwr_start	{CLEAR_TO 0x03}	{CLEAR_TO 0x03}	identity_code
 src/battle_main.c	TYPE_ELECTRIC	ELECTR	ELETR	translate_full
 src/battle_main.c	TYPE_PSYCHIC	PSYCHC	PSIQU	translate_full
@@ -9471,8 +9471,8 @@ src/battle_message.c	gText_Loss	{HIGHLIGHT TRANSPARENT}Loss	{HIGHLIGHT TRANSPARE
 src/battle_message.c	gText_Love	love	amor	translate_full
 src/battle_message.c	gText_Mind	Mind	Mente	translate_full
 src/battle_message.c	gText_MoveInterfaceDynamicColors	{PALETTE 5}{COLOR_HIGHLIGHT_SHADOW DYNAMIC_COLOR4 DYNAMIC_COLOR5 DYNAMIC_COLOR6}	{PALETTE 5}{COLOR_HIGHLIGHT_SHADOW DYNAMIC_COLOR4 DYNAMIC_COLOR5 DYNAMIC_COLOR6}	identity_code
-src/battle_message.c	gText_MoveInterfacePP	PP 	PP \n	translate_full
-src/battle_message.c	gText_MoveInterfacePpType	{PALETTE 5}{COLOR_HIGHLIGHT_SHADOW DYNAMIC_COLOR4 DYNAMIC_COLOR5 DYNAMIC_COLOR6}PP\nTYPE/	{PALETTE 5}{COLOR_HIGHLIGHT_SHADOW DYNAMIC_COLOR4 DYNAMIC_COLOR5 DYNAMIC_COLOR6}PP\nTIPO/\n	translate_full
+src/battle_message.c	gText_MoveInterfacePP	PP 	PP 	translate_full
+src/battle_message.c	gText_MoveInterfacePpType	{PALETTE 5}{COLOR_HIGHLIGHT_SHADOW DYNAMIC_COLOR4 DYNAMIC_COLOR5 DYNAMIC_COLOR6}PP\nTYPE/	{PALETTE 5}{COLOR_HIGHLIGHT_SHADOW DYNAMIC_COLOR4 DYNAMIC_COLOR5 DYNAMIC_COLOR6}PP\nTIPO/	translate_full
 src/battle_message.c	gText_NewLine	\n	\n	identity_code
 src/battle_message.c	gText_OpponentMon1Name	{B_OPPONENT_MON1_NAME}	{B_OPPONENT_MON1_NAME}	translate_full
 src/battle_message.c	gText_Paralysis	paralysis	paralisia	translate_full
