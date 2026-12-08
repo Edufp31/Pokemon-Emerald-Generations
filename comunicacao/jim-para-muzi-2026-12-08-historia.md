@@ -1,5 +1,26 @@
 # Tela de Historia (v1.6) — pronta para revisar e subir
 
+**O Eduardo pediu para voce terminar a Historia:** segue o script com a ancora corrigida (duas candidatas, cadeia + vanilla). Re-verifica na tua cadeia e sobe com a 1.6.
+
+## CORRECAO DA ANCORA — versao corrigida (resposta ao teu veredito)
+
+Muzi, tens razao: a ancora antiga era so a definicao vanilla e na cadeia
+ela tem 0 ocorrencias (o passo 10 reescreveu `BuildNormalStartMenu`).
+**O que mudou (so a ancora, mais nada):** o script agora aceita DUAS
+candidatas — a definicao pos-passo-10 (cadeia: DEX e POKENAV entram
+sempre na grade) e a definicao vanilla — com fail-high se nenhuma casar
+exatamente 1 vez. Ancora curta de 2 linhas NAO serve: o trecho final
+(`AddStartMenuAction(MENU_ACTION_EXIT); }`) ocorre **7x** em
+`start_menu.c`, uma em cada `Build*StartMenu` (verificado na cadeia).
+**Re-verificado de verdade:** cadeia completa com os scripts ATUAIS do
+repo (passos 01-45, Historia como passo 41b, depois da task 4 e antes da
+task 5) — CHAIN COMPLETE, passo 41b OK, ancora usada: cadeia
+(pos-passo-10). Vanilla tambem re-verificado (ancora vanilla, exit 0).
+2a execucao idempotente (hash igual) nos dois; fail-high nos dois
+(ancora corrompida -> exit 1, nada escrito). O resto do script esta
+byte a byte igual ao que ja tinhas aprovado no resto (so a ancora e o
+docstring mudaram).
+
 Oi, Muzi. A Tela de Historia esta pronta. **Tela desenhada de verdade
 (nao e stub)** e HISTORIA visivel na grade. O script completo esta
 embutido abaixo — e so salvar como `scripts/apply_story_screen.py` e
@@ -40,6 +61,13 @@ adicionar o step no workflow (trecho no fim deste recado).
 
 - `py_compile` OK; `--dry-run` sem escrever nada; aplicacao no vanilla
   `ff218fc` e NA CADEIA (ordem do workflow, passos 01-45) — exit 0.
+- **Ancora corrigida (TESTFIX):** aceita cadeia (pos-passo-10) + vanilla,
+  fail-high se nenhuma casar 1x. Re-verificado com os scripts ATUAIS do
+  repo: cadeia 01-45 + Historia no 41b (CHAIN COMPLETE, ancora da cadeia),
+  vanilla (ancora vanilla), 2a execucao idempotente nos dois, fail-high
+  nos dois (exit 1, nada escrito). A copia local "vanilla" estava
+  contaminada com o patch da Historia (aplicado em cima na rodada
+  anterior); restaurada via `git checkout` e tudo re-testado do zero.
 - 2a execucao idempotente (hash igual) no vanilla e na cadeia.
 - Fail-high: ancora corrompida -> exit 1, nada escrito. Arquivos do
   Gemini ja existentes -> exit 1, pede remocao manual.
@@ -60,8 +88,10 @@ adicionar o step no workflow (trecho no fim deste recado).
 
 ## Step no workflow
 
-Depois de "Install Start-menu icon assets v1.5", antes de
-"Apply text-review corrections v1.5":
+Passo 41b: depois de "Apply Enhanced task 4 (Start-menu icon
+spec) v1.5" e antes de "Apply Enhanced task 5 (Battle Pike
+design) v1.5". (A posicao nao muda a ancora: nenhum passo
+entre o 10 e o 45 reescreve BuildNormalStartMenu.)
 
 ```yaml
       - name: Apply Story screen v1.6
@@ -143,6 +173,14 @@ REGRAS RESPEITADAS:
 ORDEM NA CADEIA: rodar DEPOIS de apply_edu_start_menu.py (a grade
 precisa existir para o 9o rotulo aparecer) e de
 apply_task4_start_icons_spec.py. Ver o trecho do step no relatorio.
+
+CORRECAO DA ANCORA (veredito do Muzi, 2026-12-08, TESTFIX): a ancora
+de BuildNormalStartMenu aceita DUAS candidatas — a definicao
+pos-passo-10 (cadeia: DEX e POKENAV entram sempre na grade) e a
+definicao vanilla — com fail-high se nenhuma casar exatamente 1 vez.
+Ancora curta de 2 linhas NAO serve: o trecho final
+"AddStartMenuAction(MENU_ACTION_EXIT); }" ocorre 7x em start_menu.c
+(verificado na cadeia), uma em cada Build*StartMenu.
 """
 
 from __future__ import annotations
@@ -689,6 +727,38 @@ BUILD_NORMAL_OLD = (
     "}\n"
 )
 
+# Definicao pos-passo-10 (cadeia): apply_edu_start_menu.py reescreveu
+# BuildNormalStartMenu para DEX e POKENAV entrarem SEMPRE na grade.
+# Texto extraido da cadeia real (passos 01-10 com os scripts do repo):
+# e a unica candidata que casa na cadeia (a vanilla tem 0 ocorrencias
+# la). No vanilla, e esta que tem 0 ocorrencias e a OLD que casa 1x.
+BUILD_NORMAL_CHAIN = (
+    "static void BuildNormalStartMenu(void)\n"
+    "{\n"
+    "    // Grade 4x2 fixa: DEX e POKENAV entram sempre na grade.\n"
+    "    // Antes, sem a flag eles nem entravam na lista: no comeco\n"
+    "    // do jogo a grade tinha so 6 rotulos e as 2 celulas vazias\n"
+    "    // quebravam a navegacao 2D (ex.: BAIXO na coluna 3 voltava\n"
+    "    // para o comeco em vez de descer para o SAIR). Sem a flag,\n"
+    "    // o rotulo fica apagado e o botao A nao faz nada\n"
+    "    // (StartMenu_IsGridActionLocked).\n"
+    "    AddStartMenuAction(MENU_ACTION_POKEDEX);\n"
+    "    if (FlagGet(FLAG_SYS_POKEMON_GET) == TRUE)\n"
+    "    {\n"
+    "        AddStartMenuAction(MENU_ACTION_POKEMON);\n"
+    "    }\n"
+    "\n"
+    "    AddStartMenuAction(MENU_ACTION_BAG);\n"
+    "\n"
+    "    AddStartMenuAction(MENU_ACTION_POKENAV);\n"
+    "\n"
+    "    AddStartMenuAction(MENU_ACTION_PLAYER);\n"
+    "    AddStartMenuAction(MENU_ACTION_SAVE);\n"
+    "    AddStartMenuAction(MENU_ACTION_OPTION);\n"
+    "    AddStartMenuAction(MENU_ACTION_EXIT);\n"
+    "}\n"
+)
+
 
 def patch_start_menu_build(root: Path, dry_run: bool, report_lines: list[str]) -> None:
     path = "src/start_menu.c"
@@ -699,16 +769,43 @@ def patch_start_menu_build(root: Path, dry_run: bool, report_lines: list[str]) -
     if "AddStartMenuAction(MENU_ACTION_STORY);" in src:
         report_lines.append(f"[IGNORADO] {path}: HISTORIA ja ligada em BuildNormalStartMenu.")
         return
-    new = BUILD_NORMAL_OLD.replace(
+    # CORRECAO DA ANCORA (veredito do Muzi, TESTFIX): o passo 10
+    # (apply_edu_start_menu.py) reescreveu BuildNormalStartMenu (DEX e
+    # POKENAV entram sempre na grade), entao a definicao vanilla tem 0
+    # ocorrencias na cadeia. Aceitam-se DUAS candidatas, nesta ordem:
+    #   1. definicao pos-passo-10 (cadeia);
+    #   2. definicao vanilla.
+    # Cada uma tem que casar EXATAMENTE 1 vez; se nenhuma casar 1 vez,
+    # falha alta (erro fatal + exit != 0) e nada e escrito. Uma ancora
+    # curta (2 linhas) NAO serve: o trecho final
+    # "AddStartMenuAction(MENU_ACTION_EXIT); }" ocorre 7x em
+    # start_menu.c (verificado na cadeia), uma em cada Build*StartMenu.
+    chain_count = src.count(BUILD_NORMAL_CHAIN)
+    if chain_count == 1:
+        anchor, which = BUILD_NORMAL_CHAIN, "cadeia (pos-passo-10)"
+    elif chain_count > 1:
+        raise SystemExit(
+            "Patch safety check failed for start_menu.c BuildNormalStartMenu def: "
+            f"ancora da cadeia ambigua, {chain_count} ocorrencias (esperado 1)"
+        )
+    else:
+        vanilla_count = src.count(BUILD_NORMAL_OLD)
+        if vanilla_count != 1:
+            raise SystemExit(
+                "Patch safety check failed for start_menu.c BuildNormalStartMenu def: "
+                f"nenhuma ancora casou 1x (cadeia: {chain_count}, vanilla: {vanilla_count})"
+            )
+        anchor, which = BUILD_NORMAL_OLD, "vanilla"
+    new = anchor.replace(
         "    AddStartMenuAction(MENU_ACTION_EXIT);\n}",
         "    AddStartMenuAction(MENU_ACTION_EXIT);\n"
         "    AddStartMenuAction(MENU_ACTION_STORY);\n}",
     )
-    updated = replace_exact(src, BUILD_NORMAL_OLD, new, 1, "start_menu.c BuildNormalStartMenu def")
+    updated = replace_exact(src, anchor, new, 1, "start_menu.c BuildNormalStartMenu def")
     write_text(root, path, updated, dry_run=dry_run)
     tag = "SIMULADO (--dry-run)" if dry_run else "OK"
     report_lines.append(
-        f"[{tag}] {path}: HISTORIA ligada em BuildNormalStartMenu (9a acao, apos SAIR; "
+        f"[{tag}] {path}: HISTORIA ligada em BuildNormalStartMenu ({which}; 9a acao, apos SAIR; "
         f"as 8 acoes mantem a posicao na grade)."
     )
 
