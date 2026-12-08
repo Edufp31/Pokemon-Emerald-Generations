@@ -53,24 +53,28 @@ struct Task3BossTuningProfile
     bool8 enforceCoverageMoves;
 }};
 
+// Tabela em escopo de arquivo (cacada de bugs 2026-12-08, achado D5):
+// static const dentro de funcao e o padrao da #72; em escopo de
+// arquivo ela vai para .rodata.
+static const struct Task3BossTuningProfile sProfiles[BOSS_TIER_COUNT] =
+{{
+    [BOSS_TIER_GYM_1]    = {{ BOSS_TIER_GYM_1,    0, TRUE,  TRUE,  TRUE }},
+    [BOSS_TIER_GYM_2]    = {{ BOSS_TIER_GYM_2,    0, TRUE,  TRUE,  TRUE }},
+    [BOSS_TIER_GYM_3]    = {{ BOSS_TIER_GYM_3,    1, TRUE,  TRUE,  TRUE }},
+    [BOSS_TIER_GYM_4]    = {{ BOSS_TIER_GYM_4,    1, TRUE,  TRUE,  TRUE }},
+    [BOSS_TIER_GYM_5]    = {{ BOSS_TIER_GYM_5,    1, TRUE,  TRUE,  TRUE }},
+    [BOSS_TIER_GYM_6]    = {{ BOSS_TIER_GYM_6,    1, TRUE,  TRUE,  TRUE }},
+    [BOSS_TIER_GYM_7]    = {{ BOSS_TIER_GYM_7,    2, TRUE,  TRUE,  TRUE }},
+    [BOSS_TIER_GYM_8]    = {{ BOSS_TIER_GYM_8,    2, TRUE,  TRUE,  TRUE }},
+    [BOSS_TIER_E4_1]     = {{ BOSS_TIER_E4_1,     2, TRUE,  TRUE,  TRUE }},
+    [BOSS_TIER_E4_2]     = {{ BOSS_TIER_E4_2,     2, TRUE,  TRUE,  TRUE }},
+    [BOSS_TIER_E4_3]     = {{ BOSS_TIER_E4_3,     2, TRUE,  TRUE,  TRUE }},
+    [BOSS_TIER_E4_4]     = {{ BOSS_TIER_E4_4,     2, TRUE,  TRUE,  TRUE }},
+    [BOSS_TIER_CHAMPION] = {{ BOSS_TIER_CHAMPION, 2, TRUE,  TRUE,  TRUE }},
+}};
+
 static inline const struct Task3BossTuningProfile *Task3_GetBossTuning(u8 tier)
 {{
-    static const struct Task3BossTuningProfile sProfiles[BOSS_TIER_COUNT] =
-    {{
-        [BOSS_TIER_GYM_1]    = {{ BOSS_TIER_GYM_1,    0, TRUE,  TRUE,  TRUE }},
-        [BOSS_TIER_GYM_2]    = {{ BOSS_TIER_GYM_2,    0, TRUE,  TRUE,  TRUE }},
-        [BOSS_TIER_GYM_3]    = {{ BOSS_TIER_GYM_3,    1, TRUE,  TRUE,  TRUE }},
-        [BOSS_TIER_GYM_4]    = {{ BOSS_TIER_GYM_4,    1, TRUE,  TRUE,  TRUE }},
-        [BOSS_TIER_GYM_5]    = {{ BOSS_TIER_GYM_5,    1, TRUE,  TRUE,  TRUE }},
-        [BOSS_TIER_GYM_6]    = {{ BOSS_TIER_GYM_6,    1, TRUE,  TRUE,  TRUE }},
-        [BOSS_TIER_GYM_7]    = {{ BOSS_TIER_GYM_7,    2, TRUE,  TRUE,  TRUE }},
-        [BOSS_TIER_GYM_8]    = {{ BOSS_TIER_GYM_8,    2, TRUE,  TRUE,  TRUE }},
-        [BOSS_TIER_E4_1]     = {{ BOSS_TIER_E4_1,     2, TRUE,  TRUE,  TRUE }},
-        [BOSS_TIER_E4_2]     = {{ BOSS_TIER_E4_2,     2, TRUE,  TRUE,  TRUE }},
-        [BOSS_TIER_E4_3]     = {{ BOSS_TIER_E4_3,     2, TRUE,  TRUE,  TRUE }},
-        [BOSS_TIER_E4_4]     = {{ BOSS_TIER_E4_4,     2, TRUE,  TRUE,  TRUE }},
-        [BOSS_TIER_CHAMPION] = {{ BOSS_TIER_CHAMPION, 2, TRUE,  TRUE,  TRUE }},
-    }};
 
     if (tier >= BOSS_TIER_COUNT)
         return &sProfiles[BOSS_TIER_CHAMPION];
