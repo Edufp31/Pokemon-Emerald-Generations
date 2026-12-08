@@ -1,33 +1,52 @@
 # Status de build — 8 de dezembro de 2026
 
-## Build #7 — sucesso
+## Build #25 — sucesso
 
-- Workflow: Build Emerald reference + test patch
-- Run ID: `47967032985`
-- URL: https://github.com/Edufp31/Pokemon-Emerald-Generations/actions/runs/47967032985
-- Conclusão: success
-- Etapas: checkout, dependências, agbcc, compilação do Modern Emerald, reconstrução/verificação da ROM retail, geração BPS e upload do artefato — todas concluídas.
+- Workflow: Build Pokémon Emerald Generations test build
+- Run ID: `47971640783`
+- URL: https://github.com/Edufp31/Pokemon-Emerald-Generations/actions/runs/47971640783
+- Conclusão: `success`
+- Commit upstream fixado: `ff218fcf18679e87e61a2b2523c83aa9e3f0df69`
 
-## Artefato gerado
+## Etapas confirmadas
+- Checkout do projeto e do Modern Emerald: sucesso
+- Instalação de dependências e build do agbcc: sucesso
+- Aplicação do script Generations: sucesso
+- Compilação da build Generations: sucesso
+- Reconstrução e verificação da ROM retail: sucesso
+- Geração do patch BPS: sucesso
+- Upload do artefato: sucesso
 
-- Nome do artefato: `modern-emerald-reference-test-patch`
-- ID: `16126481186`
-- Inclui `Modern_Emerald_reference.bps` e `build-report.txt`
-- SHA-256 do BPS: `81f0c74f033ab28fd579b6c20c33387686c1b92aacd8f56b8d4ac13b9bde61b3`
-- Tamanho: 15,367,994 bytes
+O script confirmou:
+- 9 iniciais em três páginas Kanto/Johto/Hoenn
+- modo Normal fixo, sem seletor Normal/Hard/Hardcore
+- 65 entradas de IA de chefes aprimoradas
+- 17 grupos de chefes com estoques de itens de cura
 
-O BPS foi aplicado e validado contra a ROM retail USA/Europe fornecida. Os checksums BPS conferiram e o resultado produziu SHA-256 `7c142b31038dd6a2e35469343708896a2a1070527168404ced1e6c5908f892e6`, igual à saída compilada Modern Emerald da execução #7.
+## Artefato de teste
 
-## Base retail verificada
+- Nome: `pokemon-emerald-generations-v0.1-test-build`
+- ID: `16128378440`
+- Arquivos: `Pokemon_Emerald_Generations_0.1_test.bps` e `build-report.txt`
+- Tamanho do BPS: 15,370,053 bytes
+- SHA-256 do BPS: `f756f6c8ac4ac9e5e09dd4dd34153252b88c907333128d6644e885286a4dac4e`
 
-- SHA-1: `f3ae088181bf583e55daf962a92bb46f4f1d07b7`
-- CRC32: `1f1c08fb`
-- Tamanho: 16 MiB
+## Verificação do patch
 
-## Interpretação
+O BPS foi aplicado à ROM retail USA/Europe de referência e seus checksums foram validados:
+- CRC32 da origem: `1F1C08FB`
+- CRC32 do resultado: `6E4C6A3D`
+- CRC32 interno do patch: `70A9AA44`
+- SHA-256 da saída: `18db42d399c5dcbf558bc7d008b37ecfb27901cc699ab0af2d83647af228d395`
 
-Essa é uma **build de referência Modern Emerald**, não a ROM final Pokémon Emerald: Generations. Ainda não foram implementadas todas as regras próprias do projeto, incluindo os nove iniciais selecionáveis, todas as espécies obteníveis conforme nossa distribuição, tabela completa de evoluções sem trade/evento, nomes dos golpes em inglês com restante pt-BR e balanceamento muito difícil próprio.
+O resultado confere com o hash registrado no build report do GitHub Actions.
 
-## Próxima etapa
+## Limites desta build
 
-Importar/auditar a base-fonte fixada e começar alterações isoladas em branch do projeto Generations; manter o upstream devidamente creditado e verificar a compatibilidade da tradução brasileira. Depois gerar nova build e patch BPS próprios.
+Esta é uma **build de protótipo de gameplay Generations 0.1**, não a versão final.
+- O teste visual/manual no mGBA ainda depende do usuário.
+- A tradução PT-BR completa e os nomes de golpes em inglês ainda não foram portados.
+- A tela EDUFP ainda é conceito; não está integrada ao jogo.
+- O polimento visual de sprites e a auditoria completa das 386 capturas/evoluções ainda estão pendentes.
+
+A ROM comercial não foi incluída no artefato; o download disponibiliza apenas o patch BPS e o relatório.
