@@ -104,6 +104,18 @@ def patch_main_menu() -> None:
     path = "src/main_menu.c"
     src = read_text(path)
 
+    # Forward declarations must precede every task that calls these
+    # static helpers. Keep them at the top of the translation unit:
+    # the helper definitions are intentionally near the end of the file.
+    visual_prototypes = """static void RecolorMainMenuFrameToEmerald(void);
+static void RecolorBirchSpeechFrameToBlueGray(void);
+static void CreateEduMenuLogo(void);
+static void DestroyEduMenuLogo(void);
+
+"""
+    if "static void RecolorMainMenuFrameToEmerald(void);" not in src:
+        src = visual_prototypes + src
+
     # --- Includes: Mystery Gift/Event menus are no longer entered from
     # here; VAR_STARTER_MON and GetStarterPokemon() are needed for the
     # starter shown in the save info. -------------------------------
@@ -1449,18 +1461,8 @@ def patch_menu_visual() -> None:
     path = "src/main_menu.c"
     src = read_text(path)
 
-    # --- Forward declarations for the v1.2 visual helpers. -----------
-    src = replace_exact(
-        src,
-        "static void HighlightSelectedMainMenuItem(u8, u8);",
-        """static void HighlightSelectedMainMenuItem(u8, u8);
-static void RecolorMainMenuFrameToEmerald(void);
-static void RecolorBirchSpeechFrameToBlueGray(void);
-static void CreateEduMenuLogo(void);
-static void DestroyEduMenuLogo(void);""",
-        1,
-        "visual helper declarations",
-    )
+    # The visual helper prototypes are inserted at the top of the file
+    # by patch_main_menu(), before any task can call them.
 
     # --- WIN0/WINOUT cover BG2 too (3 identical blocks: save-file
     # check, battery check, display). The highlight window darkens
