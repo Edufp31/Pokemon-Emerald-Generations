@@ -10,15 +10,25 @@
   },
   "visual_style": "original Pokemon Emerald / Generation III",
   "pokemon": {
-    "generations": [1, 2, 3],
+    "generations": [
+      1,
+      2,
+      3
+    ],
     "national_dex_count": 386,
     "all_obtainable_in_single_game": true,
     "trade_required_evolutions": false,
     "external_event_required": false,
     "starter_choices": [
-      "Bulbasaur", "Charmander", "Squirtle",
-      "Chikorita", "Cyndaquil", "Totodile",
-      "Treecko", "Torchic", "Mudkip"
+      "Bulbasaur",
+      "Charmander",
+      "Squirtle",
+      "Chikorita",
+      "Cyndaquil",
+      "Totodile",
+      "Treecko",
+      "Torchic",
+      "Mudkip"
     ]
   },
   "difficulty": {
@@ -36,5 +46,12 @@
     "header_checksum_valid": true,
     "sha256": "801dbb13523385676d129c837165806f12dcac04080a2272b994613831d385d9"
   },
-  "build_status": "not_compiled"
+  "build_status": "reference_build_success_custom_rom_not_started",
+  "last_verified_run": {
+    "run_id": 47965826938,
+    "conclusion": "success",
+    "date": "2026-12-08",
+    "reference_commit": "ff218fcf18679e87e61a2b2523c83aa9e3f0df69",
+    "retail_base_sha1": "f3ae088181bf583e55daf962a92bb46f4f1d07b7"
+  }
 }
