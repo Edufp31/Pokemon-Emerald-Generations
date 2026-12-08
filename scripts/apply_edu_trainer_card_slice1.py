@@ -2,6 +2,12 @@
 """
 Aplica a Fatia 1 (Cartao de Treinador estilo Sword/Shield - Hoenn expandido)
 em src/trainer_card.c de forma idempotente, com suporte a --dry-run real.
+
+Correcao build #70: os blocos SwSh (textos e helpers) eram inseridos antes
+de suas dependencias serem declaradas (helper antes de sTrainerCardTextColors
+e dos textos; textos depois de PrintTimeOnCard), gerando "undeclared" no
+compilador. Agora textos vao antes de sTrainerCardTextColors e o helper vai
+antes da definicao de PrintAllOnCardFront, depois das cores e dos textos.
 """
 
 from __future__ import annotations
@@ -27,8 +33,34 @@ static const u8 sSwShText_SwShTag[]     = _("SWSH // HOENN");
 {MARKER_END}"""
 
 
+def _extract_marked_block(source: str, begin: str, end: str):
+    """Retorna (bloco, inicio, fim) do bloco marcado, ou (None, -1, -1)."""
+    pattern = re.compile(
+        re.escape(begin) + r".*?" + re.escape(end),
+        flags=re.DOTALL,
+    )
+    m = pattern.search(source)
+    if not m:
+        return None, -1, -1
+    return m.group(0), m.start(), m.end()
+
+
 def _ensure_swsh_strings(source: str) -> tuple[str, bool]:
+    # Correcao build #70: os textos sSwShText_* precisam estar definidos ANTES
+    # de qualquer uso (SwSh_PrintFrontSwShStats e PrintTimeOnCard). A versao
+    # antiga inseria o bloco antes de sText_HofTime (linha ~1198 no vanilla),
+    # ou seja, DEPOIS de PrintTimeOnCard (~1113) e depois do helper. Agora o
+    # bloco vai antes de sTrainerCardTextColors (~286), antes de tudo que usa.
     if MARKER_BEGIN in source and MARKER_END in source:
+        _, b_start, b_end = _extract_marked_block(source, MARKER_BEGIN, MARKER_END)
+        colors_idx = source.find("static const u8 sTrainerCardTextColors[]")
+        if colors_idx >= 0 and b_start > colors_idx:
+            # Bloco no lugar errado (bug da #70): remove e reinsere antes das cores.
+            source = source[:b_start] + source[b_end:]
+            # Remove linhas em branco duplas deixadas para tras, sem quebrar nada.
+            source = source.replace("\n\n\n", "\n\n")
+            anchor = "static const u8 sTrainerCardTextColors[]"
+            return source.replace(anchor, SWSH_STRINGS_BLOCK + "\n\n" + anchor, 1), True
         pattern = re.compile(
             re.escape(MARKER_BEGIN) + r".*?" + re.escape(MARKER_END),
             flags=re.DOTALL,
@@ -36,11 +68,11 @@ def _ensure_swsh_strings(source: str) -> tuple[str, bool]:
         updated, count = pattern.subn(SWSH_STRINGS_BLOCK, source, count=1)
         return updated, (count > 0 and updated != source)
 
-    anchor = "static const u8 sText_HofTime[]"
+    anchor = "static const u8 sTrainerCardTextColors[]"
     if anchor in source:
         return source.replace(anchor, SWSH_STRINGS_BLOCK + "\n\n" + anchor, 1), True
 
-    anchor_alt = "static const u8 sTrainerCardTextColors[]"
+    anchor_alt = "static const u8 sText_HofTime[]"
     if anchor_alt in source:
         return source.replace(anchor_alt, SWSH_STRINGS_BLOCK + "\n\n" + anchor_alt, 1), True
 
@@ -187,7 +219,33 @@ static void SwSh_PrintFrontSwShStats(void)
 }}
 {helper_end}"""
 
+    # Correcao build #70: o helper SwSh_PrintFrontSwShStats usa
+    # sTrainerCardTextColors, sTrainerCardStatColors e sSwShText_*.
+    # A versao antiga procurava "static void PrintNameOnCardFront(void)" com
+    # replace(..., 1), que casa PRIMEIRO com o prototipo (linha ~130 no
+    # vanilla), ANTES das cores (~286) e dos textos SwSh. Por isso o
+    # compilador dizia "undeclared" na linha 165. Agora o helper vai antes
+    # da DEFINICAO de PrintAllOnCardFront (~936), que e quem chama o helper
+    # e fica DEPOIS das cores e dos textos. Inserir antes da definicao de
+    # PrintNameOnCardFront tambem seria tarde demais para PrintAllOnCardFront.
     if helper_begin in source and helper_end in source:
+        _, b_start, b_end = _extract_marked_block(source, helper_begin, helper_end)
+        colors_idx = source.find("static const u8 sTrainerCardTextColors[]")
+        strings_idx = source.find(MARKER_BEGIN)
+        print_front_def = "static bool8 PrintAllOnCardFront(void)\n{"
+        pf_idx = source.find(print_front_def)
+        misplaced = (
+            (colors_idx >= 0 and b_start < colors_idx)
+            or (strings_idx >= 0 and b_start < strings_idx)
+            or (pf_idx >= 0 and b_start > pf_idx)
+        )
+        if misplaced:
+            # Bloco no lugar errado (bug da #70): remove e reinsere no lugar certo.
+            source = source[:b_start] + source[b_end:]
+            source = source.replace("\n\n\n", "\n\n")
+            if print_front_def in source:
+                return source.replace(print_front_def, helper_block + "\n\n" + print_front_def, 1), True
+            return source + "\n\n" + helper_block + "\n", True
         pattern = re.compile(
             re.escape(helper_begin) + r".*?" + re.escape(helper_end),
             flags=re.DOTALL,
@@ -195,9 +253,19 @@ static void SwSh_PrintFrontSwShStats(void)
         updated, count = pattern.subn(helper_block, source, count=1)
         return updated, (count > 0 and updated != source)
 
+    target_def = "static bool8 PrintAllOnCardFront(void)\n{"
+    if target_def in source:
+        return source.replace(target_def, helper_block + "\n\n" + target_def, 1), True
+
+    target_name_def = "static void PrintNameOnCardFront(void)\n{"
+    if target_name_def in source:
+        return source.replace(target_name_def, helper_block + "\n\n" + target_name_def, 1), True
+
     target = "static void PrintNameOnCardFront(void)"
     if target in source:
-        return source.replace(target, helper_block + "\n\n" + target, 1), True
+        # Ultima ocorrencia (definicao), nunca o prototipo do topo.
+        idx = source.rfind(target)
+        return source[:idx] + helper_block + "\n\n" + source[idx:], True
 
     return source + "\n\n" + helper_block + "\n", True
 def _wire_into_print_flow(source: str) -> tuple[str, bool]:
