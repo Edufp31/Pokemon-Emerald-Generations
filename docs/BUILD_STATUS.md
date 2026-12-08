@@ -1,48 +1,33 @@
 # Status de build — 8 de dezembro de 2026
 
-## Resultado: sucesso
+## Build #7 — sucesso
 
-GitHub Actions:
-- Workflow: `Build Emerald reference baseline`
-- Execução manual: #6
-- Run ID: `47965826938`
-- Job: `Compile pinned Modern Emerald reference`
-- Conclusão: `success`
-- Link: https://github.com/Edufp31/Pokemon-Emerald-Generations/actions/runs/47965826938
+- Workflow: Build Emerald reference + test patch
+- Run ID: `47967032985`
+- URL: https://github.com/Edufp31/Pokemon-Emerald-Generations/actions/runs/47967032985
+- Conclusão: success
+- Etapas: checkout, dependências, agbcc, compilação do Modern Emerald, reconstrução/verificação da ROM retail, geração BPS e upload do artefato — todas concluídas.
 
-## Etapas confirmadas
-- Checkout dos metadados do projeto: sucesso
-- Checkout do upstream Modern Emerald fixado: sucesso
-- Instalação das dependências de compilação: sucesso
-- Build do agbcc: sucesso
-- Build do Modern Emerald de referência: sucesso
-- Reconstrução da ROM retail vanilla: sucesso
-- Verificação de `rom.sha1`: sucesso
-- Geração e upload do relatório: sucesso
+## Artefato gerado
 
-## Hashes verificados
-Base retail reconstruída:
-- SHA-1 esperado: `f3ae088181bf583e55daf962a92bb46f4f1d07b7`
-- SHA-1 obtido: `f3ae088181bf583e55daf962a92bb46f4f1d07b7`
-- Resultado: correspondência exata
+- Nome do artefato: `modern-emerald-reference-test-patch`
+- ID: `16126481186`
+- Inclui `Modern_Emerald_reference.bps` e `build-report.txt`
+- SHA-256 do BPS: `81f0c74f033ab28fd579b6c20c33387686c1b92aacd8f56b8d4ac13b9bde61b3`
+- Tamanho: 15,367,994 bytes
 
-Saída Modern Emerald de referência:
-- Tamanho: 16,777,216 bytes
-- SHA-256: `7c142b31038dd6a2e35469343708896a2a1070527168404ced1e6c5908f892e6`
+O BPS foi aplicado e validado contra a ROM retail USA/Europe fornecida. Os checksums BPS conferiram e o resultado produziu SHA-256 `7c142b31038dd6a2e35469343708896a2a1070527168404ced1e6c5908f892e6`, igual à saída compilada Modern Emerald da execução #7.
 
-Artefato do workflow:
-- Nome: `emerald-reference-build-report`
-- ID: `16125717666`
-- Conteúdo: relatório de texto; nenhuma ROM comercial ou ROM compilada foi publicada como artefato.
+## Base retail verificada
+
+- SHA-1: `f3ae088181bf583e55daf962a92bb46f4f1d07b7`
+- CRC32: `1f1c08fb`
+- Tamanho: 16 MiB
 
 ## Interpretação
-A compilação de referência foi bem-sucedida. Isso confirma que o pipeline, a toolchain e o build do código Modern Emerald fixado funcionam no GitHub Actions.
 
-**Ainda não é uma build personalizada de Pokémon Emerald: Generations.** Nenhuma das features exclusivas do projeto (nove iniciais, evoluções alternativas, nomes dos golpes em inglês, balanceamento difícil, obtenção integral dos 386) foi implementada no código da ROM ainda. O workflow atual é um smoke test da base de referência e não publica ROM nem patch.
+Essa é uma **build de referência Modern Emerald**, não a ROM final Pokémon Emerald: Generations. Ainda não foram implementadas todas as regras próprias do projeto, incluindo os nove iniciais selecionáveis, todas as espécies obteníveis conforme nossa distribuição, tabela completa de evoluções sem trade/evento, nomes dos golpes em inglês com restante pt-BR e balanceamento muito difícil próprio.
 
-## Próximo marco
-- Decidir e fixar a base-fonte final.
-- Integrar apenas os componentes necessários do follower e dos encontros visíveis.
-- Portar a localização pt-BR sem sobrescrever os nomes de golpes em inglês.
-- Implementar e testar os sistemas próprios de Generations.
-- Gerar um patch BPS contra a ROM retail compatível e disponibilizar para teste.
+## Próxima etapa
+
+Importar/auditar a base-fonte fixada e começar alterações isoladas em branch do projeto Generations; manter o upstream devidamente creditado e verificar a compatibilidade da tradução brasileira. Depois gerar nova build e patch BPS próprios.
