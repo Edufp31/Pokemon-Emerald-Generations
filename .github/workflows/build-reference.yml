@@ -123,6 +123,14 @@ jobs:
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_edu_fix_starter_blackscreen.py" --repo "$GITHUB_WORKSPACE/upstream"
 
+      - name: Fix starters 100% shiny v1.6
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_fix_starter_shiny.py" --repo "$GITHUB_WORKSPACE/upstream"
+
+      - name: Fix Birch nameplate background v1.5.1
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_fix_birch_nameplate.py" --repo "$GITHUB_WORKSPACE/upstream"
+
       - name: Apply Enhanced reusable TMs v1.4
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_enhanced_reusable_tms.py" --repo "$GITHUB_WORKSPACE/upstream"
@@ -154,6 +162,10 @@ jobs:
       - name: Apply BW battle move box Slice 2 v1.4
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_edu_bw_battle_movebox_slice2.py" --target "$GITHUB_WORKSPACE/upstream/src/battle_bg.c"
+
+      - name: Fix battle background red bug (Bug 4) v1.5.1
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_fix_battle_bg_bug4.py" --repo "$GITHUB_WORKSPACE/upstream"
 
       - name: Generate BW battle assets v1.4
         run: |
