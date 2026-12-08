@@ -15,23 +15,25 @@
 - [x] Reconstruir e conferir o SHA-1 da base retail
 - [x] Gerar e validar um patch BPS de referência
 - [x] Adicionar script inicial de aplicação das mudanças Generations
-- [ ] Executar e aprovar a primeira build com o script Generations
+- [x] Compilar o primeiro protótipo de gameplay Generations
+- [x] Gerar e validar o patch BPS Generations 0.1
 - [ ] Abrir a build modificada no mGBA e testar salvamento
 
 ## Marco 2 — Iniciais e progressão
-- [x] Escrever a implementação de seleção em três páginas para os nove iniciais
-- [ ] Compilar e testar a seleção dos nove iniciais
+- [x] Implementar seleção em três páginas para os nove iniciais
+- [x] Compilar o seletor dos nove iniciais
+- [ ] Testar a seleção dos nove iniciais no mGBA
 - [ ] Validar o primeiro Pokémon recebido e o acompanhante após a escolha
-- [ ] Confirmar que apenas espécies das Gerações I–III estão disponíveis
-- [ ] Criar/confirmar métodos de obtenção internos para as 386 espécies
+- [ ] Confirmar métodos de obtenção para as 386 espécies
 - [ ] Adaptar e testar evoluções dependentes de troca/evento/conectividade
 
 ## Marco 3 — Batalhas
 - [x] Definir modo Normal único, sem seletor Hard/Hardcore
-- [x] Adicionar script para IA mais competente em treinadores importantes
-- [x] Adicionar estoques de itens de cura a líderes e chefes
-- [ ] Compilar e testar os itens de treinador em batalha
-- [ ] Revisar movesets de líderes, rivais, Aqua/Magma, Elite e Campeão
+- [x] Adicionar IA mais competente em treinadores importantes
+- [x] Adicionar estoques de itens de cura a 17 grupos de chefes
+- [x] Compilar os ajustes de IA e itens
+- [ ] Testar o uso dos itens de treinador em batalha
+- [ ] Revisar individualmente movesets de líderes, rivais, Aqua/Magma, Elite e Campeão
 - [ ] Testar progressão e justiça de dificuldade com todos os nove iniciais
 
 ## Marco 4 — Localização
@@ -48,9 +50,11 @@
 - [ ] Testar gráficos, paletas e VRAM em áreas com acompanhantes e selvagens
 
 ## Marco 6 — Distribuição
+- [x] Gerar patch BPS para a build de gameplay 0.1
+- [x] Validar os CRCs internos do patch e o hash da saída
+- [ ] Playtest completo no mGBA
 - [ ] Regressão completa de estabilidade
-- [ ] Testar a ROM final no mGBA
-- [ ] Gerar patch BPS contra a ROM retail compatível
+- [ ] Gerar patch BPS da versão final localizada e balanceada
 - [ ] Publicar notas de versão, hashes e instruções de aplicação
 
-**Status atual:** o primeiro script Generations e a automação de build foram commitados, mas ainda precisam de execução. A localização pt-BR e a tela EDUFP ainda não estão integradas na ROM. Build só será considerada pronta depois de compilação e playtest.
+**Status atual:** o protótipo de gameplay 0.1 compilou e o BPS foi validado tecnicamente. A tradução, tela EDUFP integrada, sprite polish e auditoria completa dos 386 Pokémon ainda estão em desenvolvimento.
