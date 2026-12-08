@@ -13,6 +13,13 @@ do D-Pad) em vez do icone unico vanilla sRegisteredSelect_Gfx, que a
 roda v1.0 removeu. O icone continua sendo desenhado, so muda a
 posicao x (96 -> 128) por causa da lista mais larga.
 
+Correcao de auditoria pre-commit (2026-12-08): os rotulos das abas
+usavam COMPOUND_STRING, que nao existe neste codigo (0 ocorrencias no
+upstream pinado) — o compilador trata como chamada implicita, que nao
+e inicializador constante, e a CI falha. Rotulos agora sao arrays
+nomeados com _(), o idioma do proprio codigo. O script tambem
+substitui o bloco antigo se ele ja estiver aplicado numa arvore.
+
 Regras respeitadas:
 - Geracoes I a III (386 especies), sem Mega, Battle Net ou Costume.
 - Dificuldade fixa, GBA 240x160, <=256 cores por fundo.
@@ -88,31 +95,52 @@ def patch_item_menu_slice1(root: Path, dry_run: bool, report_lines: list[str]) -
     src = read_text(root, path)
 
     marker = "/* === SWSH BAG SLICE 1 START === */"
-    if marker in src:
-        report_lines.append(
-            f"[IGNORADO] {path}: Fatia 1 SwSh ja aplicada anteriormente (sem duplicacao)."
-        )
-        return
+    end_marker = "/* === SWSH BAG SLICE 1 END === */"
 
     # 1) MAX_ITEMS_SHOWN + marcador/helpers de abas SwSh
     old_max_items = (
         "// Up to 8 item slots can be visible at a time\n"
         "#define MAX_ITEMS_SHOWN 8"
     )
+    # Rotulos das abas como arrays nomeados com _(): COMPOUND_STRING nao
+    # existe neste codigo (0 ocorrencias no upstream pinado) e, como
+    # chamada implicita, nao e inicializador constante -> erro de
+    # compilacao na CI (mesmo defeito do menu Start, run #59).
+    # O array em si ainda nao e usado (as abas sao desenhadas por outro
+    # caminho); mantido para uso futuro.
     new_max_items = (
         f"{marker}\n"
         "// Fatia 1 SwSh: ate 6 itens visiveis na area da lista (19x12 tiles),\n"
         "// preservando espaco para abas no topo e descricao larga embaixo.\n"
         "#define MAX_ITEMS_SHOWN 6\n\n"
+        "static const u8 sSwShPocketTabLabel_Itens[] = _(\"ITENS\");\n"
+        "static const u8 sSwShPocketTabLabel_ItensChave[] = _(\"ITENS CHAVE\");\n"
+        "static const u8 sSwShPocketTabLabel_Pokebolas[] = _(\"POKEBOLAS\");\n"
+        "static const u8 sSwShPocketTabLabel_TmHm[] = _(\"TM E HM\");\n"
+        "static const u8 sSwShPocketTabLabel_Berries[] = _(\"BERRIES\");\n\n"
         "static const u8 *const sSwShPocketTabLabels[] = {\n"
-        "    COMPOUND_STRING(\"ITENS\"),\n"
-        "    COMPOUND_STRING(\"ITENS CHAVE\"),\n"
-        "    COMPOUND_STRING(\"POKEBOLAS\"),\n"
-        "    COMPOUND_STRING(\"TM E HM\"),\n"
-        "    COMPOUND_STRING(\"BERRIES\"),\n"
+        "    sSwShPocketTabLabel_Itens,\n"
+        "    sSwShPocketTabLabel_ItensChave,\n"
+        "    sSwShPocketTabLabel_Pokebolas,\n"
+        "    sSwShPocketTabLabel_TmHm,\n"
+        "    sSwShPocketTabLabel_Berries,\n"
         "};\n"
         "/* === SWSH BAG SLICE 1 END === */"
     )
+    if marker in src and end_marker in src:
+        old_block = src[src.index(marker):src.index(end_marker) + len(end_marker)]
+        if "COMPOUND_STRING" in old_block:
+            # Arvore com o bloco antigo: substitui so o cabecalho; os
+            # passos 2-10 ja estao aplicados, entao nao continua.
+            src = src[:src.index(marker)] + new_max_items + src[src.index(end_marker) + len(end_marker):]
+            write_text(root, path, src, dry_run=dry_run)
+            tag = "SIMULADO (--dry-run)" if dry_run else "OK"
+            report_lines.append(f"[{tag}] {path}: bloco de abas antigo (COMPOUND_STRING) substituido pelo bloco corrigido.")
+            return
+        report_lines.append(
+            f"[IGNORADO] {path}: Fatia 1 SwSh ja aplicada anteriormente (sem duplicacao)."
+        )
+        return
     assert_no_accents(new_max_items, "swsh_slice1_header_block")
     src = replace_exact(src, old_max_items, new_max_items, 1, "MAX_ITEMS_SHOWN")
 
