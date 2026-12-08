@@ -158,6 +158,7 @@ static inline void EnhancedFat2_ApplyFixedFeebasSpots(u16 *outCoords, u8 maxCoor
 
 HM_BLOCK = f"""{MARKER_HM_BEGIN}
 #include "global.h"
+#include "event_data.h"
 // HMs aprendidos por insignia e Flash automatico apos obter a insignia correspondente.
 // Nao altera dados de golpes.
 enum
