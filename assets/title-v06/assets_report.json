@@ -1,0 +1,195 @@
+{
+  "edu_v06_logo": {
+    "files": {
+      "edu_v06_logo.4bpp.lz": 5964,
+      "edu_v06_logo.gbapal": 32
+    },
+    "installed_in_rom": false,
+    "palette_opaque_colours_used": 15,
+    "sha256": {
+      "edu_v06_logo.4bpp.lz": "15cc0b853e4ffa94a34d0974bd124737ebc6a04ef21478fa81bf9d1118b383d1",
+      "edu_v06_logo.gbapal": "57242085f44752f21e6c392426cda5c1686ab68efd988e88082e16c7d1feee22"
+    },
+    "size_px": "192x120",
+    "source_distinct_opaque_colours": 10474,
+    "tile_bytes": 11520,
+    "tiles": 360
+  },
+  "edu_v06_menu_bg": {
+    "charblocks_spanned": 2,
+    "files": {
+      "edu_v06_menu_bg.4bpp.lz": 18648,
+      "edu_v06_menu_bg.bin.lz": 1124,
+      "edu_v06_menu_bg.gbapal": 512
+    },
+    "flattened_row_palette_indices": [
+      56,
+      27,
+      88,
+      77,
+      88,
+      131
+    ],
+    "flattened_tile_rows": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "flip_dedup": false,
+    "palette_entries_used": 161,
+    "palette_reserved_indices": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      240,
+      241,
+      242,
+      243,
+      244,
+      245,
+      246,
+      247,
+      248,
+      249,
+      250,
+      251,
+      252,
+      253,
+      254,
+      255
+    ],
+    "sha256": {
+      "edu_v06_menu_bg.4bpp.lz": "1f8c260504d179738d4b40fce3c0d3fcb3207daa588534f4372793d79c483c43",
+      "edu_v06_menu_bg.bin.lz": "e9768f7567e6609c0e76c3beb081fbfbce3c0604d9b7157e66c6278519123e11",
+      "edu_v06_menu_bg.gbapal": "825913bd60442f36386e160734e124ae4038546c8951f9d9d2acfc6b977c1201"
+    },
+    "source": "menu_principal_fundo_gba_240x160.png",
+    "source_distinct_colours": 256,
+    "tile_bytes": 27584,
+    "tilemap_bytes": 2048,
+    "tiles": 431,
+    "tiles_exact": 431,
+    "vram_range": "0x0000-0x6BC0"
+  },
+  "edu_v06_press_start": {
+    "files": {
+      "edu_v06_press_start.4bpp.lz": 992,
+      "edu_v06_press_start.gbapal": 32
+    },
+    "installed_in_rom": true,
+    "palette_opaque_colours_used": 15,
+    "sha256": {
+      "edu_v06_press_start.4bpp.lz": "42bdada82cbdcaf95fa3db43153514a5767ddd70fbb39342b6a6185bf46788e6",
+      "edu_v06_press_start.gbapal": "64adcc5b1004a38f9fc52470efe44f04bb23f5b672592918a71632d31f3e3e28"
+    },
+    "size_px": "128x16",
+    "source_distinct_opaque_colours": 1329,
+    "tile_bytes": 1024,
+    "tiles": 32
+  },
+  "edu_v06_rayquaza_aberto": {
+    "files": {
+      "edu_v06_rayquaza_aberto.4bpp.lz": 512,
+      "edu_v06_rayquaza_aberto.gbapal": 32
+    },
+    "installed_in_rom": false,
+    "palette_opaque_colours_used": 15,
+    "sha256": {
+      "edu_v06_rayquaza_aberto.4bpp.lz": "f520669f5a7621a5e14100940cf1f57cc55dff81da1d706aabdcd36fe63426c0",
+      "edu_v06_rayquaza_aberto.gbapal": "b6ecfe7d98b69054e7b78accbdd2f5b30b1568ba8bd57787a90068f9a867c1aa"
+    },
+    "size_px": "64x32",
+    "source_distinct_opaque_colours": 476,
+    "tile_bytes": 1024,
+    "tiles": 32
+  },
+  "edu_v06_rayquaza_fechado": {
+    "files": {
+      "edu_v06_rayquaza_fechado.4bpp.lz": 512,
+      "edu_v06_rayquaza_fechado.gbapal": 32
+    },
+    "installed_in_rom": false,
+    "palette_opaque_colours_used": 15,
+    "sha256": {
+      "edu_v06_rayquaza_fechado.4bpp.lz": "f7bde6f64329e19b6df050519077af9ae7f637320b9347ac42933db0e8101b2a",
+      "edu_v06_rayquaza_fechado.gbapal": "0c53049a50a48a90a37ce73a53d9f352ed50dcc66352a463d15b96917763265b"
+    },
+    "size_px": "64x32",
+    "source_distinct_opaque_colours": 476,
+    "tile_bytes": 1024,
+    "tiles": 32
+  },
+  "edu_v06_rayquaza_fly": {
+    "files": {
+      "edu_v06_rayquaza_fly.4bpp.lz": 3016,
+      "edu_v06_rayquaza_fly.gbapal": 32
+    },
+    "installed_in_rom": true,
+    "palette_opaque_colours_used": 15,
+    "sha256": {
+      "edu_v06_rayquaza_fly.4bpp.lz": "2c7283406ba0d7f361e95569a854e96ce09549020f87f1f2f59e45448363e249",
+      "edu_v06_rayquaza_fly.gbapal": "3896fe5063d438947cfcb0c5f0e412539fcab2e4951ec4498a87a1cee8c1f35f"
+    },
+    "size_px": "2 frames of 64x64 (longe/perto = frame 0 scaled, cara = frame 1)",
+    "source_distinct_opaque_colours": 4001,
+    "tile_bytes": 4096,
+    "tiles": 128
+  },
+  "edu_v06_title_bg": {
+    "charblocks_spanned": 3,
+    "files": {
+      "edu_v06_title_bg.4bpp.lz": 29704,
+      "edu_v06_title_bg.bin.lz": 1468,
+      "edu_v06_title_bg.gbapal": 512
+    },
+    "flattened_row_palette_indices": [],
+    "flattened_tile_rows": [],
+    "flip_dedup": false,
+    "palette_entries_used": 256,
+    "palette_reserved_indices": [],
+    "sha256": {
+      "edu_v06_title_bg.4bpp.lz": "7e5178a74e3b8165f1228800370fef834ffef9f5055760f2901c075212b87538",
+      "edu_v06_title_bg.bin.lz": "f30dbe16f3de1de6fac68bf800a38b548d8ecb7d8ca7f0187ca25a928f07b9eb",
+      "edu_v06_title_bg.gbapal": "6963533c87639fe837bb9894a9cdc2bc445b4bdba6453d8c06dcc0af3d99898e"
+    },
+    "source": "_title_painted_tmp.png",
+    "source_distinct_colours": 338,
+    "tile_bytes": 38272,
+    "tilemap_bytes": 2048,
+    "tiles": 598,
+    "tiles_exact": 598,
+    "vram_range": "0x0000-0x9580"
+  },
+  "edu_v06_treecko": {
+    "files": {
+      "edu_v06_treecko.4bpp.lz": 1244,
+      "edu_v06_treecko.gbapal": 32
+    },
+    "installed_in_rom": true,
+    "palette_opaque_colours_used": 15,
+    "sha256": {
+      "edu_v06_treecko.4bpp.lz": "6e7623e9fba40249f76e1ba69c8d977e2722437dc23844a11b753184995d38ab",
+      "edu_v06_treecko.gbapal": "e8c67ff43fd1628673faf9706fcdde37be4be18c75393dd61d5d8944eeb240ad"
+    },
+    "size_px": "64x64",
+    "source_distinct_opaque_colours": 1441,
+    "tile_bytes": 2048,
+    "tiles": 64
+  }
+}

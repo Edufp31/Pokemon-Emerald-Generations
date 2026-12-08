@@ -64,7 +64,7 @@ MARKER = "// EDUFIX_MENU_LOGO_REMOVED"
 INCBIN_OLD = 'static const u32 sEduMenuBgGfx[] = INCBIN_U32("graphics/interface/edu_menu_bg.4bpp.lz");\nstatic const u32 sEduMenuBgMap[] = INCBIN_U32("graphics/interface/edu_menu_bg.bin.lz");\nstatic const u16 sEduMenuBgPal[] = INCBIN_U16("graphics/interface/edu_menu_bg.gbapal");\nstatic const u32 sEduMenuLogoGfx[] = INCBIN_U32("graphics/interface/edu_menu_logo.4bpp.lz");\nstatic const u16 sEduMenuLogoPal[] = INCBIN_U16("graphics/interface/edu_menu_logo.gbapal");'
 INCBIN_NEW = 'static const u32 sEduMenuBgGfx[] = INCBIN_U32("graphics/interface/edu_menu_bg.4bpp.lz");\nstatic const u32 sEduMenuBgMap[] = INCBIN_U32("graphics/interface/edu_menu_bg.bin.lz");\nstatic const u16 sEduMenuBgPal[] = INCBIN_U16("graphics/interface/edu_menu_bg.gbapal");'
 DECLS_OLD = 'static void HighlightSelectedMainMenuItem(u8, u8);\nstatic void RecolorMainMenuFrameToEmerald(void);\nstatic void RecolorBirchSpeechFrameToBlueGray(void);\nstatic void CreateEduMenuLogo(void);\nstatic void DestroyEduMenuLogo(void);'
-DECLS_NEW = 'static void HighlightSelectedMainMenuItem(u8, u8);'
+DECLS_NEW = 'static void HighlightSelectedMainMenuItem(u8, u8);\nstatic void RecolorMainMenuFrameToEmerald(void);\nstatic void RecolorBirchSpeechFrameToBlueGray(void);'
 # Layout B (b24af36): apply_edu_main_menu.py inserts visual_prototypes at
 # the top of src/main_menu.c as 4 lines, without the Highlight line.
 # The Highlight declaration lives elsewhere in the file in that layout,

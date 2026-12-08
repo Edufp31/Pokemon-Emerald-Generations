@@ -166,11 +166,19 @@ def apply_slice_3(content: str, force: bool = False) -> tuple[str, list[str]]:
         content = content.replace(old_close_0, new_close_0, 1)
         changes.append("Ajustada velocidade de fechamento (B button) para SWSH_CLOSE_EFFECT_SPEED (16).")
 
-    old_party_call = "    SetPartySlotTilemaps();\n"
-    new_party_call = "    SetPartySlotTilemaps();\n    SwSh_RefinePartyAndSidePanelTilemaps();\n"
+    # P2-1 (fase 2, 2026-12-08): a ancora de 1 linha "SetPartySlotTilemaps();"
+    # aparece 2x no vanilla (InitSupplementalTilemaps e UpdatePartySlotColors);
+    # replace(..., 1) pegava a 1a (a certa), mas sem checagem de contagem — o
+    # mesmo padrao que quebrou as builds #68-#72. Ancora agora no contexto de
+    # 2 linhas, unico no arquivo. Se a ancora nao existir e o hook ainda nao
+    # estiver presente, falha explicito em vez de pular silencioso.
+    old_party_call = "    SetPartySlotTilemaps();\n    if (sInPartyMenu)\n"
+    new_party_call = "    SetPartySlotTilemaps();\n    SwSh_RefinePartyAndSidePanelTilemaps();\n    if (sInPartyMenu)\n"
     if old_party_call in content and "SwSh_RefinePartyAndSidePanelTilemaps();" not in content:
         content = content.replace(old_party_call, new_party_call, 1)
         changes.append("Integrado SwSh_RefinePartyAndSidePanelTilemaps() apos SetPartySlotTilemaps().")
+    elif "SwSh_RefinePartyAndSidePanelTilemaps();" not in content:
+        raise ValueError("Ancora do hook SwSh_RefinePartyAndSidePanelTilemaps nao encontrada em InitSupplementalTilemaps.")
 
     old_show_party_step = "    if (++sStorage->partyMenuMoveTimer == 20)\n"
     new_show_party_step = "    SwSh_TunePcTransitions();\n    if (++sStorage->partyMenuMoveTimer == SWSH_PARTY_SLIDE_STEPS)\n"

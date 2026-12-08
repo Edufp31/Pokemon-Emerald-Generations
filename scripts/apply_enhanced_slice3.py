@@ -27,8 +27,11 @@ TICKETS_HEADER_BLOCK = f"""{MARKER_TICKETS_BEGIN}
 #include "event_data.h"
 
 // Escopo: 386 especies (Geracoes I a III), mecanicas de Gen III, sem acento.
-// Nao altera formato de save e nao inventa falas novas: usa apenas
-// referencias/ponteiros de falas prontas ja existentes no projeto.
+// Nao altera formato de save e nao inventa falas novas. ATENCAO: os 6 extern
+// gEnhancedTicketText_*[] / gEnhancedBirchText_*[] ainda nao tem definicao
+// em lugar nenhum — antes de incluir este header em algum .c, alguem precisa
+// criar essas falas (nao inventar) ou remover os ponteiros (ver ATENCAO
+// (D2, pendente) abaixo).
 enum
 {{
     ENH_TICKET_EON = 0,          // Mae -> INGRESSO EON
@@ -46,45 +49,54 @@ struct EnhancedTicketEventConfig
     const u8 *giverDialoguePtr; // Aponta para fala pronta (nao inventar fala nova)
 }};
 
-// Ponteiros externos a serem ligados as falas prontas do projeto/ChatGPT.
+// Ponteiros externos a serem ligados as falas do projeto/ChatGPT quando
+// existirem (hoje sem definicao — ver ATENCAO (D2, pendente) abaixo).
 extern const u8 gEnhancedTicketText_MomEon[];
 extern const u8 gEnhancedTicketText_SternOldSeaMap[];
 extern const u8 gEnhancedTicketText_StevenMystic[];
 extern const u8 gEnhancedTicketText_SpaceCenterAurora[];
 
+// Tabela em escopo de arquivo (cacada de bugs 2026-12-08, achado D2):
+// static const dentro de funcao e o padrao da #72; em escopo de
+// arquivo ela vai para .rodata.
+// ATENCAO (D2, pendente): os extern gEnhancedTicketText_*[] e
+// gEnhancedBirchText_*[] ainda nao tem definicao em lugar nenhum;
+// antes de incluir este header em algum .c, alguem precisa criar
+// essas falas (nao inventar) ou remover os ponteiros.
+static const struct EnhancedTicketEventConfig sTicketConfigs[ENH_TICKET_COUNT] =
+{{
+    [ENH_TICKET_EON] =
+    {{
+        .ticketId = ENH_TICKET_EON,
+        .itemId = ITEM_EON_TICKET,
+        .givenFlagId = FLAG_RECEIVED_EON_TICKET,
+        .giverDialoguePtr = gEnhancedTicketText_MomEon,
+    }},
+    [ENH_TICKET_OLD_SEA_MAP] =
+    {{
+        .ticketId = ENH_TICKET_OLD_SEA_MAP,
+        .itemId = ITEM_OLD_SEA_MAP,
+        .givenFlagId = FLAG_ENABLE_SHIP_SOUTHERN_ISLAND,
+        .giverDialoguePtr = gEnhancedTicketText_SternOldSeaMap,
+    }},
+    [ENH_TICKET_MYSTIC] =
+    {{
+        .ticketId = ENH_TICKET_MYSTIC,
+        .itemId = ITEM_MYSTIC_TICKET,
+        .givenFlagId = FLAG_ENABLE_SHIP_NAVEL_ROCK,
+        .giverDialoguePtr = gEnhancedTicketText_StevenMystic,
+    }},
+    [ENH_TICKET_AURORA] =
+    {{
+        .ticketId = ENH_TICKET_AURORA,
+        .itemId = ITEM_AURORA_TICKET,
+        .givenFlagId = FLAG_ENABLE_SHIP_BIRTH_ISLAND,
+        .giverDialoguePtr = gEnhancedTicketText_SpaceCenterAurora,
+    }},
+}};
+
 static inline const struct EnhancedTicketEventConfig *EnhancedFat3_GetTicketConfig(u8 ticketId)
 {{
-    static const struct EnhancedTicketEventConfig sTicketConfigs[ENH_TICKET_COUNT] =
-    {{
-        [ENH_TICKET_EON] =
-        {{
-            .ticketId = ENH_TICKET_EON,
-            .itemId = ITEM_EON_TICKET,
-            .givenFlagId = FLAG_SYS_HAS_EON_TICKET,
-            .giverDialoguePtr = gEnhancedTicketText_MomEon,
-        }},
-        [ENH_TICKET_OLD_SEA_MAP] =
-        {{
-            .ticketId = ENH_TICKET_OLD_SEA_MAP,
-            .itemId = ITEM_OLD_SEA_MAP,
-            .givenFlagId = FLAG_ENABLE_SHIP_SOUTHERN_ISLAND,
-            .giverDialoguePtr = gEnhancedTicketText_SternOldSeaMap,
-        }},
-        [ENH_TICKET_MYSTIC] =
-        {{
-            .ticketId = ENH_TICKET_MYSTIC,
-            .itemId = ITEM_MYSTIC_TICKET,
-            .givenFlagId = FLAG_ENABLE_SHIP_NAVEL_ROCK,
-            .giverDialoguePtr = gEnhancedTicketText_StevenMystic,
-        }},
-        [ENH_TICKET_AURORA] =
-        {{
-            .ticketId = ENH_TICKET_AURORA,
-            .itemId = ITEM_AURORA_TICKET,
-            .givenFlagId = FLAG_ENABLE_SHIP_BIRTH_ISLAND,
-            .giverDialoguePtr = gEnhancedTicketText_SpaceCenterAurora,
-        }},
-    }};
 
     if (ticketId >= ENH_TICKET_COUNT)
         return NULL;
@@ -116,7 +128,9 @@ JOHTO_STARTERS_BLOCK = f"""{MARKER_JOHTO_BEGIN}
 #define SPECIES_TOTODILE 158
 #endif
 
-// Ponteiros externos a serem ligados as falas prontas do Prof. Birch (nao inventar fala nova).
+// Ponteiros externos a serem ligados as falas do Prof. Birch quando
+// existirem (hoje sem definicao — ver ATENCAO (D2, pendente); nao
+// inventar fala nova).
 extern const u8 gEnhancedBirchText_JohtoOffer[];
 extern const u8 gEnhancedBirchText_JohtoReceived[];
 
