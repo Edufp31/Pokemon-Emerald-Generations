@@ -1,14 +1,23 @@
 {
   "project": "Pokemon Emerald: Generations",
-  "version": "0.1.0-prebuild",
+  "version": "0.1.0-gameplay-prototype",
   "base_game": "Pokemon Emerald",
+  "base_source": {
+    "repository": "Mickosis/Modern_Emerald",
+    "commit": "ff218fcf18679e87e61a2b2523c83aa9e3f0df69"
+  },
   "region": "Hoenn expanded",
   "platform": "Game Boy Advance",
   "language": {
     "game_text": "pt-BR",
-    "move_names": "en"
+    "move_names": "en",
+    "status": "port_not_implemented"
   },
-  "visual_style": "original Pokemon Emerald / Generation III",
+  "visual_style": "original Generation III / Emerald with EDUFP custom title presentation",
+  "branding": {
+    "creator_name": "EDUFP",
+    "title_screen_concept": "240x160 indexed PNG, 16 colors; not yet integrated"
+  },
   "pokemon": {
     "generations": [
       1,
@@ -19,6 +28,7 @@
     "all_obtainable_in_single_game": true,
     "trade_required_evolutions": false,
     "external_event_required": false,
+    "starter_selection": "three_pages_by_generation",
     "starter_choices": [
       "Bulbasaur",
       "Charmander",
@@ -32,35 +42,21 @@
     ]
   },
   "difficulty": {
-    "profile": "very_hard",
-    "design_goal": "strategic_team_building_not_arbitrary_level_inflation"
+    "profile": "normal_fixed",
+    "selectable": false,
+    "hard_mode": false,
+    "nuzlocke_mode": false,
+    "trainer_challenge": "improved_boss_ai_movesets_and_healing_items",
+    "design_goal": "fair_normal_campaign_with_strategically_stronger_trainer_battles"
   },
   "overworld": {
     "party_slot_1_follower": true,
     "visible_wild_encounters": true
   },
-  "reference_rom": {
-    "filename": "Pokemon - Emerald (BR) (Zambrakas) (www.romsportugues.com).gba",
-    "size_bytes": 16777216,
-    "game_code": "BPEE",
-    "header_checksum_valid": true,
-    "sha256": "801dbb13523385676d129c837165806f12dcac04080a2272b994613831d385d9"
+  "reference_roms": {
+    "clean_usa_europe_sha1": "f3ae088181bf583e55daf962a92bb46f4f1d07b7",
+    "pt_br_reference_sha256": "801dbb13523385676d129c837165806f12dcac04080a2272b994613831d385d9"
   },
-  "build_status": "reference_build_7_success_bps_validated_custom_generations_not_started",
-  "last_verified_run": {
-    "run_id": 47965826938,
-    "conclusion": "success",
-    "date": "2026-12-08",
-    "reference_commit": "ff218fcf18679e87e61a2b2523c83aa9e3f0df69",
-    "retail_base_sha1": "f3ae088181bf583e55daf962a92bb46f4f1d07b7"
-  },
-  "latest_reference_test_patch": {
-    "run_id": 47967032985,
-    "artifact_id": 16126481186,
-    "patch": "Modern_Emerald_reference.bps",
-    "patch_sha256": "81f0c74f033ab28fd579b6c20c33387686c1b92aacd8f56b8d4ac13b9bde61b3",
-    "output_sha256": "7c142b31038dd6a2e35469343708896a2a1070527168404ced1e6c5908f892e6",
-    "base_rom_sha1": "f3ae088181bf583e55daf962a92bb46f4f1d07b7",
-    "status": "bps_application_validated"
-  }
+  "build_status": "generations_gameplay_patch_script_committed_awaiting_ci",
+  "implementation_script": "scripts/apply_generations.py"
 }
