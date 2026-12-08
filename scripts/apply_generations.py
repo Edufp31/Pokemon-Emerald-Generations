@@ -175,8 +175,20 @@ static void SpriteCB_StarterPokemon(struct Sprite *sprite);""",
 
     # --- Windows: region list, starter list, preview box -------------------
     # baseBlocks: region 0x02A8 (88 tiles) -> list 0x0300 (130 tiles) ->
-    # preview 0x0382 (88 tiles) -> ends 0x03DA, inside the 0x400-tile BG0
+    # preview 0x0382 (120 tiles) -> ends 0x03FA, inside the 0x400-tile BG0
     # map. None of them overlap window 0 (0x0200) or the confirm window.
+    # v0.6: the three list/preview panels are PLAIN white rectangles
+    # (FillWindowPixelBuffer + PutWindowTilemap, NO DrawStdFrame call).
+    # That is the look Eduardo asked for, exactly like his example
+    # images: light clean lists over the overworld, no big dark frames.
+    # It also fixes the v0.4 clearing bugs by construction: DrawStdFrame
+    # draws a 1-tile frame ring OUTSIDE the window rectangle, and
+    # ClearWindowTilemap only erases the window itself, so the ring was
+    # left on screen after B (back) and after A (confirm). With no frame
+    # there is no ring to leave behind. Window 0 (the bottom message
+    # box) keeps its normal vanilla frame: it is the standard message
+    # box, it is never removed, and the example images show the bottom
+    # Birch box framed too.
     src = replace_exact(
         src,
         """static const struct WindowTemplate sWindowTemplate_StarterLabel =
@@ -215,9 +227,9 @@ static const struct WindowTemplate sWindowTemplate_Preview =
 {
     .bg = 0,
     .tilemapLeft = 17,
-    .tilemapTop = 2,
-    .width = 11,
-    .height = 8,
+    .tilemapTop = 1,
+    .width = 12,
+    .height = 10,
     .paletteNum = 14,
     .baseBlock = 0x0382
 };
@@ -316,9 +328,15 @@ static u8 sPreviewSpriteId;""",
 }""",
         """// First screen: region list on the left (KANTO / JOHTO / HOENN only).
 // The bottom window keeps Prof. Birch's message, as in the example.
+// The overworld/bag background stays visible behind the lists, like in
+// Eduardo's example images: no new full screen, just clean light panels.
 static void Task_ShowRegionList(u8 taskId)
 {
     gTasks[taskId].tPhase = STARTER_PHASE_REGION;
+    // Defensive: make sure no starter-list/preview window is left on
+    // the BG when coming back with B (v0.4 left their frame rings here).
+    // ClearStarterWindows() is a no-op when nothing is open.
+    ClearStarterWindows();
     DrawRegionList(taskId);
     FillWindowPixelBuffer(0, PIXEL_FILL(1));
     DrawStdFrameWithCustomTileAndPalette(0, FALSE, 0x2A8, 0xD);
@@ -335,8 +353,9 @@ static void DrawRegionList(u8 taskId)
 
     if (sRegionWindowId == WINDOW_NONE)
     {
+        // Plain white panel, no frame: the list sits over the overworld
+        // exactly like the region list in Eduardo's example image.
         sRegionWindowId = AddWindow(&sWindowTemplate_RegionList);
-        DrawStdFrameWithCustomTileAndPalette(sRegionWindowId, FALSE, 0x2A8, 0xD);
     }
     FillWindowPixelBuffer(sRegionWindowId, PIXEL_FILL(1));
     for (i = 0; i < STARTER_PAGE_SIZE; i++)
@@ -345,7 +364,7 @@ static void DrawRegionList(u8 taskId)
             AddTextPrinterParameterized(sRegionWindowId, FONT_NORMAL, sText_ListCursor, 4, 4 + i * 16, 0, NULL);
         AddTextPrinterParameterized(sRegionWindowId, FONT_NORMAL, sRegionNames[i], 16, 4 + i * 16, 0, NULL);
     }
-    AddTextPrinterParameterized(sRegionWindowId, FONT_NARROW, sText_RegionHint, 4, 52, 0, NULL);
+    AddTextPrinterParameterized(sRegionWindowId, FONT_NARROW, sText_RegionHint, 8, 52, 0, NULL);
     PutWindowTilemap(sRegionWindowId);
     ScheduleBgCopyTilemapToVram(0);
 }
@@ -400,15 +419,23 @@ static void DrawStarterList(u8 taskId)
 
     if (sStarterListWindowId == WINDOW_NONE)
     {
+        // Plain white panel, no frame, like the starter list in
+        // Eduardo's example image.
         sStarterListWindowId = AddWindow(&sWindowTemplate_StarterList);
-        DrawStdFrameWithCustomTileAndPalette(sStarterListWindowId, FALSE, 0x2A8, 0xD);
     }
     if (sPreviewWindowId == WINDOW_NONE)
     {
+        // Plain white panel, no frame, like the sprite preview box in
+        // Eduardo's example image. It is 12x10 tiles (96x80 px), bigger
+        // than the 64x64 sprite, so the sprite sits inside it with
+        // white space around it instead of touching the edges.
         sPreviewWindowId = AddWindow(&sWindowTemplate_Preview);
-        DrawStdFrameWithCustomTileAndPalette(sPreviewWindowId, FALSE, 0x2A8, 0xD);
     }
     FillWindowPixelBuffer(sStarterListWindowId, PIXEL_FILL(1));
+    // The preview box MUST be filled white on every redraw. In v0.4 it
+    // was never filled, so its tiles kept whatever was in VRAM and the
+    // bottom of the box showed colourful garbage under the sprite.
+    FillWindowPixelBuffer(sPreviewWindowId, PIXEL_FILL(1));
     AddTextPrinterParameterized(sStarterListWindowId, FONT_NARROW, generationName, 4, 2, 0, NULL);
     for (i = 0; i < STARTER_PAGE_SIZE; i++)
     {
@@ -427,7 +454,8 @@ static void CreatePreviewSprite(u8 taskId)
     u8 spriteId;
 
     DestroyPreviewSprite();
-    spriteId = CreatePokemonFrontSprite(GetStarterPokemon(gTasks[taskId].tStarterSelection), 180, 48);
+    // Centre of the 12x10 preview box (tiles 17,1 -> px x136-232, y8-88).
+    spriteId = CreatePokemonFrontSprite(GetStarterPokemon(gTasks[taskId].tStarterSelection), 184, 48);
     if (spriteId == 0xFF)
         return;
     gSprites[spriteId].callback = SpriteCB_PreviewPokemon;
@@ -452,25 +480,35 @@ static void SpriteCB_PreviewPokemon(struct Sprite *sprite)
 
 static void ClearStarterWindows(void)
 {
+    // Erase each list/preview panel completely. v0.4 used
+    // FillWindowPixelBuffer(0) + ClearWindowTilemap + RemoveWindow,
+    // which only erases the window's own tilemap rectangle. The frame
+    // drawn by DrawStdFrame lives in a 1-tile ring OUTSIDE that
+    // rectangle (see WindowFunc_DrawStdFrameWithCustomTileAndPalette in
+    // src/menu.c), so the ring stayed on screen after B (back to the
+    // region list) and after A (confirm): the empty preview frame on
+    // the right and the dark strip under the region list in Eduardo's
+    // screenshots are exactly those rings. ClearStdWindowAndFrameTo-
+    // Transparent erases the window AND the ring (tilemap rect
+    // tilemapLeft-1, tilemapTop-1, width+2, height+2, filled with tile
+    // 0), and since v0.6 draws no frames at all there is no ring left
+    // to forget in the first place. Belt and braces both.
     DestroyPreviewSprite();
     if (sRegionWindowId != WINDOW_NONE)
     {
-        FillWindowPixelBuffer(sRegionWindowId, PIXEL_FILL(0));
-        ClearWindowTilemap(sRegionWindowId);
+        ClearStdWindowAndFrameToTransparent(sRegionWindowId, FALSE);
         RemoveWindow(sRegionWindowId);
         sRegionWindowId = WINDOW_NONE;
     }
     if (sStarterListWindowId != WINDOW_NONE)
     {
-        FillWindowPixelBuffer(sStarterListWindowId, PIXEL_FILL(0));
-        ClearWindowTilemap(sStarterListWindowId);
+        ClearStdWindowAndFrameToTransparent(sStarterListWindowId, FALSE);
         RemoveWindow(sStarterListWindowId);
         sStarterListWindowId = WINDOW_NONE;
     }
     if (sPreviewWindowId != WINDOW_NONE)
     {
-        FillWindowPixelBuffer(sPreviewWindowId, PIXEL_FILL(0));
-        ClearWindowTilemap(sPreviewWindowId);
+        ClearStdWindowAndFrameToTransparent(sPreviewWindowId, FALSE);
         RemoveWindow(sPreviewWindowId);
         sPreviewWindowId = WINDOW_NONE;
     }
@@ -481,6 +519,13 @@ static void ClearStarterWindows(void)
 // separate lines, 16 px apart. The old label crammed generation +
 // category + name into one 32 px window at y = 0 / 9 / 17, which is why
 // the three lines overlapped in the v0.2/v0.3 mGBA test.
+// v0.6: text starts at x = 8, not x = 0. In v0.4 the first glyph sat
+// exactly on the panel/frame edge (measured in the mGBA screenshot: the
+// "C" of CHIKORITA starts at game px 25, the white panel at px 24),
+// so at the emulator's non-integer scaling it looked cut off. The 8 px
+// margin matches the text inset in Eduardo's example images. The Birch
+// and confirm texts in window 0 stay at vanilla (0, 1): they were not
+// cut, and their longest line only just fits the 192 px window.
 static void UpdateStarterInfoText(u8 taskId)
 {
     u8 categoryText[32];
@@ -488,8 +533,8 @@ static void UpdateStarterInfoText(u8 taskId)
 
     CopyMonCategoryText(SpeciesToNationalPokedexNum(species), categoryText);
     FillWindowPixelBuffer(0, PIXEL_FILL(1));
-    AddTextPrinterParameterized(0, FONT_NORMAL, gSpeciesNames[species], 0, 1, 0, NULL);
-    AddTextPrinterParameterized(0, FONT_NARROW, categoryText, 0, 17, 0, NULL);
+    AddTextPrinterParameterized(0, FONT_NORMAL, gSpeciesNames[species], 8, 1, 0, NULL);
+    AddTextPrinterParameterized(0, FONT_NARROW, categoryText, 8, 17, 0, NULL);
     PutWindowTilemap(0);
     ScheduleBgCopyTilemapToVram(0);
 }
@@ -505,12 +550,13 @@ static void Task_HandleStarterInput(u8 taskId)
         ClearStarterWindows();
 
         // Create white circle background at the preview position
-        spriteId = CreateSprite(&sSpriteTemplate_StarterCircle, 180, 48, 1);
+        // (centre of the 12x10 preview box, px 184,48).
+        spriteId = CreateSprite(&sSpriteTemplate_StarterCircle, 184, 48, 1);
         gTasks[taskId].tCircleSpriteId = spriteId;
 
         // Create Pokémon sprite at the preview position; the vanilla
         // callback animates it to the centre of the screen.
-        spriteId = CreatePokemonFrontSprite(GetStarterPokemon(gTasks[taskId].tStarterSelection), 180, 48);
+        spriteId = CreatePokemonFrontSprite(GetStarterPokemon(gTasks[taskId].tStarterSelection), 184, 48);
         gSprites[spriteId].affineAnims = &sAffineAnims_StarterPokemon;
         gSprites[spriteId].callback = SpriteCB_StarterPokemon;
 
