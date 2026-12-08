@@ -419,6 +419,42 @@ def _load_charmap_constants() -> dict:
     return consts
 
 
+_CHARMAP_CHARS_CACHE = None
+
+
+def _load_charmap_chars() -> set:
+    """Single characters the build's preproc can map (charmap.txt).
+
+    Parses the `'X' = NN` entries of charmap.txt in the tree. The
+    apostrophe entry is written escaped (`'\\'' = B4`); the
+    `'\\n'` / `'\\p'` / `'\\l'` entries are escape sequences, not
+    literal characters, and are skipped. A character with no entry
+    makes the preproc fail with "unknown character U+...." (CI Run
+    #47, v0.8: the backtick in `d`agua` in the Vaporeon and Linoone
+    Pokedex entries — backtick has no charmap mapping, and the
+    straight apostrophe ' (0xB4) is the mapped equivalent).
+    """
+    global _CHARMAP_CHARS_CACHE
+    if _CHARMAP_CHARS_CACHE is not None:
+        return _CHARMAP_CHARS_CACHE
+    path = ROOT / "charmap.txt"
+    if not path.is_file():
+        raise SystemExit(f"charmap.txt not found in tree: {path}")
+    chars: set = set()
+    for line in path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = line.split("@")[0].strip()
+        if not line.startswith("'"):
+            continue
+        if line.startswith("'\\''"):
+            chars.add("'")
+            continue
+        m = re.match(r"^'(.)'\s*=", line)
+        if m:
+            chars.add(m.group(1))
+    _CHARMAP_CHARS_CACHE = chars
+    return chars
+
+
 def rendered_c_bytes(pt: str) -> int:
     """Byte length of a Portuguese text as a GBA string, +1 for the EOS.
 
@@ -735,6 +771,20 @@ def load_tsv(path: Path) -> list[dict]:
         # must be the curly “ ” (CI Run #44 follow-up, v0.8).
         if '"' in pt:
             raise SystemExit(f"{path}:{lineno}: straight double quote in Portuguese text for {file_path} {ident}: {pt!r}")
+        # Every other character must have a charmap mapping, or the
+        # build's preproc fails with "unknown character U+...." (CI
+        # Run #47, v0.8: backtick in `d`agua` in the Vaporeon and
+        # Linoone Pokedex entries). {...} tokens and the \n \p \l
+        # control codes are not literal characters.
+        stripped = re.sub(r"\{[^}]*\}", "", pt)
+        stripped = re.sub(r"\\[npl]", "", stripped)
+        allowed_chars = _load_charmap_chars()
+        for ch in stripped:
+            if ch not in allowed_chars:
+                raise SystemExit(
+                    f"{path}:{lineno}: character U+{ord(ch):04X} {ch!r} has no charmap mapping "
+                    f"in Portuguese text for {file_path} {ident}: {pt!r}"
+                )
         rows.append({"file": file_path, "identifier": ident, "en": en, "pt": pt, "src": src})
     return rows
 
