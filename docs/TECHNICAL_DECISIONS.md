@@ -30,3 +30,15 @@ O workflow upstream menciona Ubuntu 22.04, `gcc-arm-none-eabi`, `binutils-arm-no
 
 ## Limites atuais
 O GitHub foi conectado e este repositório privado está acessível para leitura e escrita. O código-fonte upstream ainda não foi importado para este repositório. Nenhuma compilação de ROM personalizada foi executada.
+
+
+## ROM retail e alinhamento da base
+A ROM USA/Europe enviada pelo usuário tem SHA-1 `f3ae088181bf583e55daf962a92bb46f4f1d07b7`. O arquivo `rom.sha1` no repositório Modern Emerald usa exatamente esse mesmo SHA-1 para `pokeemerald.gba`. Isso estabelece alinhamento entre a ROM enviada e a base retail que o processo de build upstream espera.
+
+## Reprodutibilidade
+- Repositório de referência: `Mickosis/Modern_Emerald`
+- Commit fixado: `ff218fcf18679e87e61a2b2523c83aa9e3f0df69`
+- Workflow local: `.github/workflows/build-reference.yml`
+- O workflow compila o upstream de referência, reconstrói a base vanilla a partir do commit histórico indicado pelo upstream e confere `rom.sha1`.
+- O workflow envia somente um relatório de build como artefato; não envia ROM completa nem armazena ROM comercial no repositório.
+- Este é um smoke test da base técnica, ainda não a build customizada Generations.
