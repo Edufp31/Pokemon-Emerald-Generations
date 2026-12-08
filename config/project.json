@@ -46,12 +46,21 @@
     "header_checksum_valid": true,
     "sha256": "801dbb13523385676d129c837165806f12dcac04080a2272b994613831d385d9"
   },
-  "build_status": "reference_build_success_custom_rom_not_started",
+  "build_status": "reference_build_7_success_bps_validated_custom_generations_not_started",
   "last_verified_run": {
     "run_id": 47965826938,
     "conclusion": "success",
     "date": "2026-12-08",
     "reference_commit": "ff218fcf18679e87e61a2b2523c83aa9e3f0df69",
     "retail_base_sha1": "f3ae088181bf583e55daf962a92bb46f4f1d07b7"
+  },
+  "latest_reference_test_patch": {
+    "run_id": 47967032985,
+    "artifact_id": 16126481186,
+    "patch": "Modern_Emerald_reference.bps",
+    "patch_sha256": "81f0c74f033ab28fd579b6c20c33387686c1b92aacd8f56b8d4ac13b9bde61b3",
+    "output_sha256": "7c142b31038dd6a2e35469343708896a2a1070527168404ced1e6c5908f892e6",
+    "base_rom_sha1": "f3ae088181bf583e55daf962a92bb46f4f1d07b7",
+    "status": "bps_application_validated"
   }
 }
