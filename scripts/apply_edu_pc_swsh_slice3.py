@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""
+Aplica a Fatia 3 do PC Sword/Shield (tilesets/tilemaps do painel lateral e barra
+da equipe + ajustes finos de animacao de transicao) em pokemon_storage_system.c.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+SLICE_START = "// [GEN_SWSH_PC_SLICE_3]"
+SLICE_END = "// [/GEN_SWSH_PC_SLICE_3]"
+
+SLICE_3_BLOCK = """// [GEN_SWSH_PC_SLICE_3] Acabamento lateral/equipe e transicoes finas Sword/Shield
+#define SWSH_OPEN_EFFECT_SPEED       16
+#define SWSH_CLOSE_EFFECT_SPEED      16
+#define SWSH_PARTY_SLIDE_STEP_PX     8
+#define SWSH_PARTY_SLIDE_STEPS       20
+
+static const u16 sSwShSidePanelAndPartyPal[16] =
+{
+    RGB(4, 6, 11),    RGB(7, 10, 18),   RGB(11, 16, 26),  RGB(16, 22, 31),
+    RGB(0, 22, 28),   RGB(0, 28, 31),   RGB(24, 9, 15),   RGB(31, 13, 20),
+    RGB(19, 24, 30),  RGB(26, 29, 31),  RGB(8, 12, 20),   RGB(14, 19, 29),
+    RGB(3, 4, 8),     RGB(20, 25, 31),  RGB(12, 17, 27),  RGB(31, 31, 31)
+};
+
+static void SwSh_RefinePartyAndSidePanelTilemaps(void)
+{
+    u16 idx;
+
+    if (sStorage == NULL)
+        return;
+
+    // Aplica paleta de acabamento Sword/Shield no slot auxiliar BG1 sem tocar em BG0/BG3
+    LoadPalette(sSwShSidePanelAndPartyPal, BG_PLTT_ID(2), sizeof(sSwShSidePanelAndPartyPal));
+
+    // Garante bit de paleta consistente nas linhas dos slots da barra da equipe
+    for (idx = 0; idx < ARRAY_COUNT(sStorage->partyMenuTilemapBuffer); idx++)
+    {
+        if (sStorage->partyMenuTilemapBuffer[idx] != 0)
+            sStorage->partyMenuTilemapBuffer[idx] = (u16)((sStorage->partyMenuTilemapBuffer[idx] & 0x0FFFu) | (1u << 12));
+    }
+
+    TilemapUtil_Update(TILEMAPID_PARTY_MENU);
+    ScheduleBgCopyTilemapToVram(1);
+}
+
+static void SwSh_TunePcTransitions(void)
+{
+    if (sStorage == NULL)
+        return;
+
+    if (sStorage->partyMenuMoveTimer > SWSH_PARTY_SLIDE_STEPS)
+        sStorage->partyMenuMoveTimer = SWSH_PARTY_SLIDE_STEPS;
+}
+// [/GEN_SWSH_PC_SLICE_3]
+"""
+def apply_slice_3(content: str, force: bool = False) -> tuple[str, list[str]]:
+    changes: list[str] = []
+
+    if SLICE_START in content and SLICE_END in content:
+        if not force:
+            changes.append("Bloco [GEN_SWSH_PC_SLICE_3] ja presente; nenhuma alteracao aplicada (idempotente).")
+            return content, changes
+        start_idx = content.index(SLICE_START)
+        end_idx = content.index(SLICE_END) + len(SLICE_END)
+        if end_idx < len(content) and content[end_idx:end_idx + 1] == "\n":
+            end_idx += 1
+        content = content[:start_idx] + content[end_idx:]
+        changes.append("Bloco [GEN_SWSH_PC_SLICE_3] existente removido para reaplicacao (--force).")
+
+    anchor_slice2 = "// [/GEN_SWSH_PC_SLICE_2]\n"
+    if anchor_slice2 in content:
+        content = content.replace(anchor_slice2, anchor_slice2 + SLICE_3_BLOCK, 1)
+        changes.append("Inserido bloco declarativo e helpers [GEN_SWSH_PC_SLICE_3] apos [/GEN_SWSH_PC_SLICE_2].")
+    else:
+        anchor_init = "static void InitPalettesAndSprites(void);\n"
+        if anchor_init not in content:
+            raise ValueError("Ancora de insercao nao encontrada no arquivo alvo.")
+        content = content.replace(anchor_init, SLICE_3_BLOCK + "\n" + anchor_init, 1)
+        changes.append("Inserido bloco [GEN_SWSH_PC_SLICE_3] antes de InitPalettesAndSprites.")
+
+    old_open = "ComputerScreenOpenEffect(20, 0, 1);"
+    new_open = "ComputerScreenOpenEffect(SWSH_OPEN_EFFECT_SPEED, 0, 1);"
+    if old_open in content:
+        content = content.replace(old_open, new_open, 1)
+        changes.append("Ajustada velocidade de abertura do PC para SWSH_OPEN_EFFECT_SPEED (16).")
+
+    old_close_1 = "ComputerScreenCloseEffect(20, 0, 1);"
+    new_close_1 = "ComputerScreenCloseEffect(SWSH_CLOSE_EFFECT_SPEED, 0, 1);"
+    if old_close_1 in content:
+        content = content.replace(old_close_1, new_close_1, 1)
+        changes.append("Ajustada velocidade de fechamento (Close Box) para SWSH_CLOSE_EFFECT_SPEED (16).")
+
+    old_close_0 = "ComputerScreenCloseEffect(20, 0, 0);"
+    new_close_0 = "ComputerScreenCloseEffect(SWSH_CLOSE_EFFECT_SPEED, 0, 0);"
+    if old_close_0 in content:
+        content = content.replace(old_close_0, new_close_0, 1)
+        changes.append("Ajustada velocidade de fechamento (B button) para SWSH_CLOSE_EFFECT_SPEED (16).")
+
+    old_party_call = "    SetPartySlotTilemaps();\n"
+    new_party_call = "    SetPartySlotTilemaps();\n    SwSh_RefinePartyAndSidePanelTilemaps();\n"
+    if old_party_call in content and "SwSh_RefinePartyAndSidePanelTilemaps();" not in content:
+        content = content.replace(old_party_call, new_party_call, 1)
+        changes.append("Integrado SwSh_RefinePartyAndSidePanelTilemaps() apos SetPartySlotTilemaps().")
+
+    old_show_party_step = "    if (++sStorage->partyMenuMoveTimer == 20)\n"
+    new_show_party_step = "    SwSh_TunePcTransitions();\n    if (++sStorage->partyMenuMoveTimer == SWSH_PARTY_SLIDE_STEPS)\n"
+    if old_show_party_step in content and "SwSh_TunePcTransitions();" not in content:
+        content = content.replace(old_show_party_step, new_show_party_step, 1)
+        changes.append("Integrado SwSh_TunePcTransitions() e SWSH_PARTY_SLIDE_STEPS no ShowPartyMenu().")
+
+    return content, changes
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Aplica Fatia 3 do PC Sword/Shield.")
+    parser.add_argument("--target", required=True, help="Caminho para o arquivo .c do sistema de armazenamento")
+    parser.add_argument("--dry-run", action="store_true", help="Simula sem gravar alteracoes no disco")
+    parser.add_argument("--force", action="store_true", help="Reaplica o bloco [GEN_SWSH_PC_SLICE_3] se ja existir")
+    args = parser.parse_args()
+
+    target_path = Path(args.target)
+    if not target_path.is_file():
+        print(f"Erro: arquivo nao encontrado: {target_path}", file=sys.stderr)
+        return 1
+
+    original = target_path.read_text(encoding="utf-8")
+    updated, changes = apply_slice_3(original, force=args.force)
+
+    print(f"Alvo: {target_path}")
+    print(f"Modo: {'DRY-RUN (sem gravacao)' if args.dry_run else 'ESCRITA'}")
+    for item in changes:
+        print(f"  - {item}")
+
+    if args.dry_run:
+        print(f"Bytes originais: {len(original)} | Bytes resultantes: {len(updated)} | Modificado: {updated != original}")
+        return 0
+
+    if updated != original:
+        target_path.write_text(updated, encoding="utf-8")
+        print("Arquivo atualizado com sucesso.")
+    else:
+        print("Nenhuma escrita necessaria.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
