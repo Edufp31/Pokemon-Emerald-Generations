@@ -8,6 +8,21 @@ de suas dependencias serem declaradas (helper antes de sTrainerCardTextColors
 e dos textos; textos depois de PrintTimeOnCard), gerando "undeclared" no
 compilador. Agora textos vao antes de sTrainerCardTextColors e o helper vai
 antes da definicao de PrintAllOnCardFront, depois das cores e dos textos.
+
+Correcao v1.6 (item 6 - trainer card torto): reposicionamento dos textos
+SwSh, sem mudar o visual. Causa raiz: os textos eram impressos por cima de
+elementos fixos do tilemap vanilla (front.bin), que o script nao levava em
+conta. Coordenadas de tela = coordenada do script + 8 (janela WIN_CARD_TEXT
+em tilemapLeft=1, tilemapTop=1). Elementos fixos do tilemap (tela):
+banner "TRAINER CARD" y 16-31, sublinhado do nome y 60-61, rotulo "BADGES"
+y 112-119, molduras das insignias y 120-135. Por isso: tag "SWSH // HOENN"
+em y=18 caia sobre a borda inferior do banner; "POKEMON VISTOS" em y=95
+colidia com o "BADGES" do tilemap; "POKEMON CAPTURADOS" em y=115 e a
+contagem em y=113 caiam DENTRO da fileira das molduras (a contagem vermelha
+"0" cobria o "5" gravado na caixa 5). Novo layout (script): tag 22,
+NOME 35, TEMPO 53, INSIGNIAS 71, VISTOS 81, CAPTURADOS 92; contagens
+alinhadas na mesma coluna (71/83/95). Detalhes em
+correcoes-minhas-v16/findings-trainercard.md.
 """
 
 from __future__ import annotations
@@ -188,34 +203,44 @@ static void SwSh_PrintFrontSwShStats(void)
     s32 xRight;
 
     // Cabecalho estilo Sword/Shield (regiao Hoenn)
-    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_SMALL, 16, 18, sTrainerCardTextColors, TEXT_SKIP_DRAW, sSwShText_SwShTag);
+    // v1.6: y=22 (era 18). O banner "TRAINER CARD" do tilemap ocupa a tela
+    // y 16-31; em y=18 a tag era impressa sobre a borda inferior do banner.
+    // Em y=22 a tag fica entre o banner (termina 31) e NOME (tela y 43).
+    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_SMALL, 16, 22, sTrainerCardTextColors, TEXT_SKIP_DRAW, sSwShText_SwShTag);
 
-    // NOME
-    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, 16, 33, sTrainerCardTextColors, TEXT_SKIP_DRAW, sSwShText_NameLabel);
+    // NOME (v1.6: y=35, era 33 — desce 2px para abrir espaco para a tag)
+    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, 16, 35, sTrainerCardTextColors, TEXT_SKIP_DRAW, sSwShText_NameLabel);
     StringCopy(numBuf, sData->trainerCard.playerName);
     ConvertInternationalString(numBuf, sData->language);
-    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, 68, 33, sTrainerCardTextColors, TEXT_SKIP_DRAW, numBuf);
+    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, 68, 35, sTrainerCardTextColors, TEXT_SKIP_DRAW, numBuf);
 
     // TEMPO (mantem colon blink via PrintTimeOnCard; imprime rotulo TEMPO)
     AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, 16, 53, sTrainerCardTextColors, TEXT_SKIP_DRAW, sSwShText_TimeLabel);
 
-    // INSIGNIAS
-    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, 16, 73, sTrainerCardTextColors, TEXT_SKIP_DRAW, sSwShText_BadgesLabel);
+    // INSIGNIAS (v1.6: y=71, era 73 — sobe 2px para abrir espaco abaixo)
+    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, 16, 71, sTrainerCardTextColors, TEXT_SKIP_DRAW, sSwShText_BadgesLabel);
     ConvertIntToDecimalStringN(badgeBuf, SwSh_GetEarnedBadgesCount(), STR_CONV_MODE_RIGHT_ALIGN, 2);
     xRight = GetStringRightAlignXOffset(FONT_NORMAL, badgeBuf, 136);
-    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, xRight, 73, sTrainerCardStatColors, TEXT_SKIP_DRAW, badgeBuf);
+    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, xRight, 71, sTrainerCardStatColors, TEXT_SKIP_DRAW, badgeBuf);
 
-    // POKEMON VISTOS
-    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_SMALL, 16, 95, sTrainerCardTextColors, TEXT_SKIP_DRAW, sSwShText_SeenLabel);
+    // POKEMON VISTOS (v1.6: rotulo y=81, era 95; contagem y=83, era 93).
+    // O rotulo "BADGES" do tilemap ocupa a tela y 112-119; em y=95 o rotulo
+    // VISTOS (tela y 103-111 + sombra) colidia com ele. Em y=81/83 as duas
+    // linhas ficam acima do "BADGES", com folga de 1-2px.
+    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_SMALL, 16, 81, sTrainerCardTextColors, TEXT_SKIP_DRAW, sSwShText_SeenLabel);
     ConvertIntToDecimalStringN(numBuf, SwSh_GetSeenMonsCount(), STR_CONV_MODE_RIGHT_ALIGN, 3);
     xRight = GetStringRightAlignXOffset(FONT_NORMAL, numBuf, 136);
-    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, xRight, 93, sTrainerCardTextColors, TEXT_SKIP_DRAW, numBuf);
+    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, xRight, 83, sTrainerCardTextColors, TEXT_SKIP_DRAW, numBuf);
 
-    // POKEMON CAPTURADOS
-    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_SMALL, 16, 115, sTrainerCardTextColors, TEXT_SKIP_DRAW, sSwShText_CaughtLabel);
+    // POKEMON CAPTURADOS (v1.6: rotulo y=92, era 115; contagem y=95, era 113).
+    // As molduras das insignias do tilemap ocupam a tela y 120-135; em
+    // y=115/113 o rotulo e a contagem caiam DENTRO das molduras (a contagem
+    // vermelha "0" cobria o "5" gravado na caixa 5). Em y=92/95 ficam acima
+    // das molduras e abaixo do "BADGES" do tilemap, com folga de 1px.
+    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_SMALL, 16, 92, sTrainerCardTextColors, TEXT_SKIP_DRAW, sSwShText_CaughtLabel);
     ConvertIntToDecimalStringN(numBuf, sData->trainerCard.caughtMonsCount, STR_CONV_MODE_RIGHT_ALIGN, 3);
     xRight = GetStringRightAlignXOffset(FONT_NORMAL, numBuf, 136);
-    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, xRight, 113, sTrainerCardStatColors, TEXT_SKIP_DRAW, numBuf);
+    AddTextPrinterParameterized3(WIN_CARD_TEXT, FONT_NORMAL, xRight, 95, sTrainerCardStatColors, TEXT_SKIP_DRAW, numBuf);
 }}
 {helper_end}"""
 

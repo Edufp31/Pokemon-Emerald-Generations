@@ -4,6 +4,12 @@ Aplica a Fatia 1 (Visual das Caixas estilo Sword/Shield) em src/pokemon_storage_
 Uso:
   python3 apply_pc_swsh_slice1.py --dry-run
   python3 apply_pc_swsh_slice1.py
+CORRIGIDO bug5-PC 2026-12-08 (v1.5): a cor 2 da paleta do tema estava escura
+(RGB 7,10,17), mas a cor 2 e a cor do TEXTO do painel WIN_DISPLAY_INFO
+(paleta BG 3; padrao do text printer: fg 2, bg 1, sombra 3) — o texto do
+painel ficava invisivel sobre o fundo escuro. Cor 2 agora e quase branca
+(RGB 27,29,31). Os tiles do fundo rolante (BG3) so usam as cores 8, 9 e 10
+da paleta 3, entao o fundo rolante nao muda.
 """
 
 import argparse
@@ -16,11 +22,19 @@ THEME_CODE = """
 // [GEN_SWSH_PC_SLICE_1] Tema visual das caixas no estilo Sword/Shield (GBA 15-bit RGB)
 static const u16 sSwShScrollingBgPal[16] =
 {
-    RGB(3, 4, 8),    RGB(5, 7, 13),   RGB(7, 10, 17),  RGB(9, 13, 21),
+    RGB(3, 4, 8),    RGB(5, 7, 13),   RGB(27, 29, 31), RGB(9, 13, 21),
     RGB(11, 16, 25), RGB(4, 6, 11),   RGB(6, 9, 15),   RGB(8, 12, 19),
     RGB(13, 18, 28), RGB(2, 3, 6),    RGB(15, 21, 30), RGB(10, 14, 23),
     RGB(5, 8, 14),   RGB(7, 11, 18),  RGB(12, 17, 26), RGB(18, 24, 31)
 };
+// CORRECAO bug5-PC 2026-12-08: a cor 2 era RGB(7, 10, 17) (azul-marinho
+// escuro). A paleta BG 3 e compartilhada pelo fundo rolante (BG3) e pelo
+// painel WIN_DISPLAY_INFO (paletteNum 3); o text printer usa fg = cor 2,
+// bg = cor 1, sombra = cor 3 (gflib/text.c). Com fg escuro sobre fill
+// escuro, o texto do painel (nome/especie/nivel/item) ficava invisivel.
+// Cor 2 agora e quase branca (RGB 27,29,31). Os tiles do fundo rolante
+// (graphics/pokemon_storage/scrolling_bg.png) so usam as cores 8, 9 e 10,
+// entao o fundo rolante nao muda nada com esta correcao.
 
 static void ApplySwShBoxVisualTheme(void)
 {
@@ -77,7 +91,6 @@ def apply_patch(file_path: Path, dry_run: bool) -> int:
     if dry_run:
         print(f"[DRY-RUN] Alteracoes seriam aplicadas em: {file_path}")
         print("  + Adicionada paleta sSwShScrollingBgPal (tema escuro SwSh)")
-        print("  + Adicionada paleta sSwShInterfaceAccentPal (destaques ciano/vermelho)")
         print("  + Adicionada funcao ApplySwShBoxVisualTheme()")
         print("  + Chamada ApplySwShBoxVisualTheme() inserida em InitPalettesAndSprites()")
         return 0
