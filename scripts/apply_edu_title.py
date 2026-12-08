@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
-"""Apply the EDUFP animated title screen to the pinned Modern Emerald source."""
+"""Apply the EDUFP animated title screen to the pinned Modern Emerald source.
+
+Title background is 256 colours (8bpp): the background files in the assets
+zip are 8bpp tile data kept under the historical ``.4bpp.lz`` filenames, so
+the INCBIN paths below are unchanged. The original title loads (Pokemon
+logo, Rayquaza, clouds) are removed from ``CB2_InitTitleScreen`` case 1:
+in 8bpp the background spans charblocks 0-2 and would collide with them.
+The logo shine is also neutralised: ``StartPokemonLogoShine`` writes to
+``gPlttBufferFaded[0]`` (BG palette 0, colour 0) and ends on RGB_BLACK,
+which erased colour 0 of the EDUFP background palette.
+"""
 
 from __future__ import annotations
 
-import shutil
 import sys
 import zipfile
 from pathlib import Path
@@ -33,7 +42,7 @@ def replace_exact(content: str, old: str, new: str, expected: int, label: str) -
 
 
 def install_graphics() -> None:
-    pack = PROJECT_ROOT / "assets" / "edu_fp_title" / "Edufp_Title_GBA_Assets_16color.zip"
+    pack = PROJECT_ROOT / "assets" / "edu_fp_title" / "Edufp_Title_GBA_Assets_256color.zip"
     if not pack.is_file():
         raise SystemExit(f"EDUFP title graphics pack not found: {pack}")
 
@@ -161,18 +170,29 @@ static const struct SpritePalette sSpritePalette_EdufpTitleLetters[] =
 
     src = replace_exact(
         src,
-        """        LZ77UnCompVram(gTitleScreenCloudsTilemap, (void *)(BG_SCREEN_ADDR(27)));
+        """        // bg2
+        LZ77UnCompVram(gTitleScreenPokemonLogoGfx, (void *)(BG_CHAR_ADDR(0)));
+        LZ77UnCompVram(gTitleScreenPokemonLogoTilemap, (void *)(BG_SCREEN_ADDR(9)));
+        LoadPalette(gTitleScreenBgPalettes, BG_PLTT_ID(0), 15 * PLTT_SIZE_4BPP);
+        // bg3
+        LZ77UnCompVram(sTitleScreenRayquazaGfx, (void *)(BG_CHAR_ADDR(2)));
+        LZ77UnCompVram(sTitleScreenRayquazaTilemap, (void *)(BG_SCREEN_ADDR(26)));
+        // bg1
+        LZ77UnCompVram(sTitleScreenCloudsGfx, (void *)(BG_CHAR_ADDR(3)));
+        LZ77UnCompVram(gTitleScreenCloudsTilemap, (void *)(BG_SCREEN_ADDR(27)));
         ScanlineEffect_Stop();""",
-        """        LZ77UnCompVram(gTitleScreenCloudsTilemap, (void *)(BG_SCREEN_ADDR(27)));
-
-        // EDUFP custom 240x160 Hoenn background.
+        """        // EDUFP custom 240x160 Hoenn background, 256 colours (8bpp).
+        // The original title loads (logo, Rayquaza, clouds) are removed:
+        // in 8bpp the background spans charblocks 0-2 (596 tiles, 38144
+        // bytes, 0x0000-0x9500) and would collide with them in BG VRAM.
+        // The background is loaded last and alone, so nothing overwrites it.
         LZ77UnCompVram(sEdufpTitleBgGfx, (void *)(BG_CHAR_ADDR(0)));
         LZ77UnCompVram(sEdufpTitleBgTilemap, (void *)(BG_SCREEN_ADDR(31)));
         LoadPalette(sEdufpTitleBgPal, BG_PLTT_ID(0), sizeof(sEdufpTitleBgPal));
 
         ScanlineEffect_Stop();""",
         1,
-        "EDUFP title background loading",
+        "EDUFP title background loading (256-color, dead loads removed)",
     )
     src = replace_exact(
         src,
@@ -195,11 +215,55 @@ static const struct SpritePalette sSpritePalette_EdufpTitleLetters[] =
     src = replace_exact(
         src,
         "SetGpuReg(REG_OFFSET_BG0CNT, BGCNT_PRIORITY(3) | BGCNT_CHARBASE(2) | BGCNT_SCREENBASE(26) | BGCNT_16COLOR | BGCNT_TXT256x256);\n        SetGpuReg(REG_OFFSET_BG1CNT, BGCNT_PRIORITY(2) | BGCNT_CHARBASE(3) | BGCNT_SCREENBASE(27) | BGCNT_16COLOR | BGCNT_TXT256x256);\n        SetGpuReg(REG_OFFSET_BG2CNT, BGCNT_PRIORITY(1) | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(9) | BGCNT_256COLOR | BGCNT_AFF256x256);",
-        """SetGpuReg(REG_OFFSET_BG0CNT, BGCNT_PRIORITY(3) | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(31) | BGCNT_16COLOR | BGCNT_TXT256x256);
+        """SetGpuReg(REG_OFFSET_BG0CNT, BGCNT_PRIORITY(3) | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(31) | BGCNT_256COLOR | BGCNT_TXT256x256);
         SetGpuReg(REG_OFFSET_BG1CNT, 0);
         SetGpuReg(REG_OFFSET_BG2CNT, 0);""",
         1,
         "EDUFP title background registers",
+    )
+    # Case 4 leftovers from the original title: BG2 is off and no window
+    # is enabled, so the affine pan/zoom, window registers and the BG2
+    # lighten blend did nothing visible -- but BLDCNT/BLDY targeted BG2
+    # and the window registers stayed armed. Neutralise them all.
+    src = replace_exact(
+        src,
+        """        PanFadeAndZoomScreen(DISPLAY_WIDTH / 2, DISPLAY_HEIGHT / 2, 0x100, 0);
+        SetGpuReg(REG_OFFSET_BG2X_L, -29 * 256);
+        SetGpuReg(REG_OFFSET_BG2X_H, -1);
+        SetGpuReg(REG_OFFSET_BG2Y_L, -32 * 256);
+        SetGpuReg(REG_OFFSET_BG2Y_H, -1);""",
+        """        // BG2 is unused on the EDUFP title (see DISPCNT below), so
+        // the original affine pan/zoom setup is dropped.""",
+        1,
+        "remove original BG2 pan/zoom setup",
+    )
+    src = replace_exact(
+        src,
+        "SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG_ALL | WININ_WIN0_OBJ | WININ_WIN1_BG_ALL | WININ_WIN1_OBJ);",
+        "SetGpuReg(REG_OFFSET_WININ, 0);",
+        1,
+        "clear original window-in register",
+    )
+    src = replace_exact(
+        src,
+        "SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WIN01_BG_ALL | WINOUT_WIN01_OBJ | WINOUT_WINOBJ_ALL);",
+        "SetGpuReg(REG_OFFSET_WINOUT, 0);",
+        1,
+        "clear original window-out register",
+    )
+    src = replace_exact(
+        src,
+        "SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_LIGHTEN);",
+        "SetGpuReg(REG_OFFSET_BLDCNT, 0);",
+        1,
+        "clear original BG2 lighten blend",
+    )
+    src = replace_exact(
+        src,
+        "SetGpuReg(REG_OFFSET_BLDY, 12);",
+        "SetGpuReg(REG_OFFSET_BLDY, 0);",
+        1,
+        "clear original blend level",
     )
     src = replace_exact(
         src,
@@ -324,6 +388,30 @@ static void CreateEdufpTitleLetters(void)
     )
     phase1 = replace_exact(
         phase1,
+        """    if (gTasks[taskId].tCounter != 0)
+    {
+        u16 frameNum = gTasks[taskId].tCounter;
+        if (frameNum == 176)
+            StartPokemonLogoShine(SHINE_MODE_DOUBLE);
+        else if (frameNum == 64)
+            StartPokemonLogoShine(SHINE_MODE_SINGLE);
+
+        gTasks[taskId].tCounter--;
+    }""",
+        """    if (gTasks[taskId].tCounter != 0)
+    {
+        // No logo shine: StartPokemonLogoShine writes to
+        // gPlttBufferFaded[0] (BG palette 0, colour 0) and ends on
+        // RGB_BLACK, which erased colour 0 of the EDUFP background
+        // palette. The shine belonged to the Pokemon logo, which no
+        // longer exists on this title screen.
+        gTasks[taskId].tCounter--;
+    }""",
+        1,
+        "remove logo shine from title phase 1",
+    )
+    phase1 = replace_exact(
+        phase1,
         """    else
     {
         u8 spriteId;
@@ -368,7 +456,7 @@ static void CreateEdufpTitleLetters(void)
     src = src[:phase2_start] + phase2 + src[phase2_end:]
 
     write_text(path, src)
-    print("Title screen pass: EDUFP background installed; letters fall in sequence; blinking PRESS START appears afterward.")
+    print("Title screen pass: EDUFP 256-color background installed; dead original title loads removed; logo shine neutralised; letters fall in sequence; blinking PRESS START appears afterward.")
 
 
 def main() -> None:
