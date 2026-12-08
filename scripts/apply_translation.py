@@ -382,17 +382,57 @@ def format_c_literal(pt: str) -> str:
     return "\n".join(out)
 
 
-def rendered_c_bytes(pt: str) -> int:
-    """Byte length of a Portuguese text as a GBA string, +1 for the NUL.
+_CHARMAP_CONSTANTS_CACHE = None
 
-    Visible characters are 1 byte each; control codes (\\n \\p \\l) and
-    the $ terminator are 1 byte each; a {...} control token is counted
-    as 2 bytes (opcode + one argument byte, e.g. {CLEAR_TO 0x38}).
-    Tokens that expand to player-controlled text ({PLAYER} etc.) are
-    counted as 2 bytes too — this is a lower bound, so the check can
-    only catch clear overflows, never false-positive on a good string.
+
+def _load_charmap_constants() -> dict:
+    """NAME -> byte length for every charmap constant in charmap.txt.
+
+    The build's preproc expands each identifier inside {...} through
+    this table (tools/preproc/string_parser.cpp: ReadBracketedConstants)
+    and appends 0xFF for _(). Most constants are 1-2 bytes, but some
+    are longer ({POKEBLOCK} = 5 bytes, {TALL_PLUS} = 3), and a token
+    can hold several parts ({COLOR RED} = 2 + 1 = 3). Counting every
+    {...} as a flat 2 bytes undercounted {POKEBLOCK} by 3 and let
+    "ESTOJO DE {POKEBLOCK}" (16 real bytes) pass a 14-byte field,
+    which failed CI Run #46 (gItems[273].name, v0.8). Lines starting
+    with @ in charmap.txt are comments (tools/preproc/charmap.cpp:
+    RemoveComments), so only the hex bytes before @ count.
     """
-    total = 1  # NUL terminator
+    global _CHARMAP_CONSTANTS_CACHE
+    if _CHARMAP_CONSTANTS_CACHE is not None:
+        return _CHARMAP_CONSTANTS_CACHE
+    consts: dict = {}
+    try:
+        text = (ROOT / "charmap.txt").read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        text = ""
+    for line in text.splitlines():
+        line = line.split("@")[0].strip()
+        m = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$", line)
+        if not m:
+            continue
+        rest = m.group(2).strip()
+        if re.fullmatch(r"[0-9A-Fa-f ]+", rest):
+            consts[m.group(1)] = len(rest.split())
+    _CHARMAP_CONSTANTS_CACHE = consts
+    return consts
+
+
+def rendered_c_bytes(pt: str) -> int:
+    """Byte length of a Portuguese text as a GBA string, +1 for the EOS.
+
+    Mirrors the build's preproc (tools/preproc): visible characters are
+    1 byte each (every single-char charmap entry is 1 byte); control
+    codes (\\n \\p \\l) and the $ terminator are 1 byte each; each
+    identifier inside {...} expands to its charmap constant length
+    ({POKEBLOCK} = 5, {PKMN} = 2, {PLAYER} = 2, {LV} = 1) and each
+    integer literal inside {...} is 1/2/4 bytes by value; _() appends
+    0xFF. An unknown token still counts as 2 bytes (the old lower
+    bound) so the guard never false-positives on a good string.
+    """
+    total = 1  # EOS 0xFF appended by the preproc for _()
+    consts = _load_charmap_constants()
     i = 0
     while i < len(pt):
         c = pt[i]
@@ -406,7 +446,14 @@ def rendered_c_bytes(pt: str) -> int:
                 total += 1
                 i += 1
             else:
-                total += 2
+                for tok in pt[i + 1:j].split():
+                    if re.fullmatch(r"(0[xX][0-9A-Fa-f]+|\d+)", tok):
+                        v = int(tok, 16) if tok.lower().startswith("0x") else int(tok, 10)
+                        total += 1 if v <= 0xFF else (2 if v <= 0xFFFF else 4)
+                    elif re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", tok):
+                        total += consts.get(tok, 2)
+                    else:
+                        total += 1
                 i = j + 1
             continue
         total += 1

@@ -10588,7 +10588,7 @@ src/data/items.h	ITEM_MYSTIC_TICKET_name	MYSTICTICKET	BILHETE MISTI	translate_fu
 src/data/items.h	ITEM_NEVER_MELT_ICE_name	NEVERMELTICE	GELO ETERNO	translate_full
 src/data/items.h	ITEM_OLD_SEA_MAP_name	OLD SEA MAP	MAPA ANTIGO	translate_full
 src/data/items.h	ITEM_PARALYZE_HEAL_name	PARLYZ HEAL	CURA PARALISI	translate_full
-src/data/items.h	ITEM_POKEBLOCK_CASE_name	{POKEBLOCK} CASE	ESTOJO DE {POKEBLOCK}	translate_full
+src/data/items.h	ITEM_POKEBLOCK_CASE_name	{POKEBLOCK} CASE	ESTOJO {POKEBLOCK}	translate_full
 src/data/items.h	ITEM_ROOM_1_KEY_name	RM. 1 KEY	CH. QUARTO 1	translate_full
 src/data/items.h	ITEM_ROOM_2_KEY_name	RM. 2 KEY	CH. QUARTO 2	translate_full
 src/data/items.h	ITEM_ROOM_4_KEY_name	RM. 4 KEY	CH. QUARTO 4	translate_full
