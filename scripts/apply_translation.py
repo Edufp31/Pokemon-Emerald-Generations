@@ -9,7 +9,10 @@ Usage:
 
 The TSV (translations_ptbr_full.tsv, shipped beside this script) has one row
 per translated string: file_path, identifier, english_text,
-portuguese_text_final, source. The Portuguese text is already in final
+portuguese_text_final, source. v1.1 adds the 286 deferred review rows
+(Jo5-K candidates, repaginated to the English \\p/\\l skeleton) and
+the 26 data/event_scripts.s rows the export missed (14,259 rows total;
+7 dead line_* rows excluded, see PREPARE_V11.md). The Portuguese text is already in final
 ROM form: no accents, curly quotes kept (they are in charmap.txt),
 control codes (\\n \\p \\l $) and placeholders ({PLAYER}, {KUN},
 {STR_VAR_1}, ...) preserved, pagination (\\p / \\l counts) identical to
@@ -815,7 +818,9 @@ def main() -> int:
     for relative in sorted(by_file):
         file_rows = by_file[relative]
         print(f"{relative}: {len(file_rows)} row(s){' [dry-run]' if args.dry_run else ''}")
-        if relative.endswith(".inc"):
+        if relative.endswith((".inc", ".s")):
+            # .s files (data/event_scripts.s) are label + .string blocks,
+            # exactly like .inc files; the C handler would look for _().
             apply_inc_file(relative, file_rows, args.dry_run, stats)
         else:
             apply_c_file(relative, file_rows, args.dry_run, stats)
