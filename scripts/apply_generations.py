@@ -222,10 +222,17 @@ static const struct WindowTemplate sWindowTemplate_Preview =
     .baseBlock = 0x0382
 };
 
-static u8 sRegionWindowId = WINDOW_NONE;
-static u8 sStarterListWindowId = WINDOW_NONE;
-static u8 sPreviewWindowId = WINDOW_NONE;
-static u8 sPreviewSpriteId = 0xFF;""",
+// NOTE: these are deliberately left uninitialised (they live in .bss).
+// This project's linker script (ld_script_modern.ld) has no .data output
+// section and discards .data, so an initialised writable static such as
+// "static u8 sRegionWindowId = WINDOW_NONE;" fails the link with
+// ".data referenced in section .text ... defined in discarded section
+// .data". The 0xFF values are set at runtime in CB2_ChooseStarter below,
+// exactly as vanilla did for sStarterLabelWindowId.
+static u8 sRegionWindowId;
+static u8 sStarterListWindowId;
+static u8 sPreviewWindowId;
+static u8 sPreviewSpriteId;""",
         1,
         "starter list window templates",
     )
@@ -282,7 +289,15 @@ static u8 sPreviewSpriteId = 0xFF;""",
         """    taskId = CreateTask(Task_ShowRegionList, 0);
     gTasks[taskId].tStarterSelection = 0;
     gTasks[taskId].tRegion = 0;
-    gTasks[taskId].tPhase = STARTER_PHASE_REGION;""",
+    gTasks[taskId].tPhase = STARTER_PHASE_REGION;
+
+    // Initialise the window/sprite ids here (see the note above their
+    // declarations): they must not be initialised at file scope, or the
+    // link fails on the discarded .data section.
+    sRegionWindowId = WINDOW_NONE;
+    sStarterListWindowId = WINDOW_NONE;
+    sPreviewWindowId = WINDOW_NONE;
+    sPreviewSpriteId = 0xFF;""",
         1,
         "starter screen task setup",
     )
