@@ -429,6 +429,9 @@ STRUCT_FIELD_LIMITS = {
     # (file, identifier suffix): max rendered bytes including the NUL.
     ("src/data/items.h", "_name"): 14,            # struct Item .name[ITEM_NAME_LENGTH]
     ("src/data/pokemon/pokedex_entries.h", "_categoryName"): 12,  # .categoryName[12]
+    ("src/berry.c", "_name"): 7,                  # struct Berry .name[BERRY_NAME_LENGTH + 1], BERRY_NAME_LENGTH = 6 (CI Run #45, v0.8)
+    ("src/data/decoration/header.h", "_name"): 16,  # struct Decoration .name[16] (CI Run #45 follow-up, v0.8)
+    ("src/data/battle_frontier/trainer_hill.h", "_name"): 11,  # struct TrainerHillTrainer .name[TRAINER_NAME_LENGTH + 1]; not in TSV (proper nouns), guard only
 }
 
 _DEFINE_CACHE = None

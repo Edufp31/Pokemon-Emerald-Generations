@@ -5527,49 +5527,49 @@ src/battle_message.c	sText_SpAtk2	SP. ATK	ATQ. ESP.	jo5k:ui
 src/battle_message.c	sText_SpDef	SP. DEF	DEF. ESP.	jo5k:ui
 src/battle_message.c	sText_SpDef2	SP. DEF	DEF. ESP.	jo5k:ui
 src/battle_message.c	sText_Speed	SPEED	VELOCIDADE	jo5k:ui
-src/berry.c	ITEM_AGUAV_BERRY_name	AGUAV	FRUTA GOIA	jo5k:item_name
-src/berry.c	ITEM_APICOT_BERRY_name	APICOT	FRUTA DASCO	jo5k:item_name
-src/berry.c	ITEM_ASPEAR_BERRY_name	ASPEAR	FRUTA AREPA	jo5k:item_name
-src/berry.c	ITEM_BELUE_BERRY_name	BELUE	FRUTA TIRMILO	jo5k:item_name
-src/berry.c	ITEM_BLUK_BERRY_name	BLUK	FRUTA ROAMA	jo5k:item_name
-src/berry.c	ITEM_CHERI_BERRY_name	CHERI	FRUTA CERE	jo5k:item_name
-src/berry.c	ITEM_CHESTO_BERRY_name	CHESTO	FRUTA CASTO	jo5k:item_name
-src/berry.c	ITEM_CORNN_BERRY_name	CORNN	FRUTA PIGA	jo5k:item_name
-src/berry.c	ITEM_DURIN_BERRY_name	DURIN	FRUTA DURIO	jo5k:item_name
-src/berry.c	ITEM_ENIGMA_BERRY_name	ENIGMA	FRUTA ENIGMA	jo5k:item_name
-src/berry.c	ITEM_FIGY_BERRY_name	FIGY	FRUTA FIGUE	jo5k:item_name
-src/berry.c	ITEM_GANLON_BERRY_name	GANLON	FRUTA GANLONA	jo5k:item_name
-src/berry.c	ITEM_GREPA_BERRY_name	GREPA	FRUTA AVU	jo5k:item_name
-src/berry.c	ITEM_HONDEW_BERRY_name	HONDEW	FRUTA LEMAO	jo5k:item_name
-src/berry.c	ITEM_IAPAPA_BERRY_name	IAPAPA	FRUTA IAPAPA	jo5k:item_name
-src/berry.c	ITEM_KELPSY_BERRY_name	KELPSY	FRUTA GALMA	jo5k:item_name
-src/berry.c	ITEM_LANSAT_BERRY_name	LANSAT	FRUTA PITAM	jo5k:item_name
-src/berry.c	ITEM_LEPPA_BERRY_name	LEPPA	FRUTA CIEMA	jo5k:item_name
-src/berry.c	ITEM_LIECHI_BERRY_name	LIECHI	FRUTA CHILIA	jo5k:item_name
-src/berry.c	ITEM_LUM_BERRY_name	LUM	FRUTA MEIXA	jo5k:item_name
-src/berry.c	ITEM_MAGOST_BERRY_name	MAGOST	FRUTA GOMAN	jo5k:item_name
-src/berry.c	ITEM_MAGO_BERRY_name	MAGO	FRUTA ANGA	jo5k:item_name
-src/berry.c	ITEM_NANAB_BERRY_name	NANAB	FRUTA ANABA	jo5k:item_name
-src/berry.c	ITEM_NOMEL_BERRY_name	NOMEL	FRUTA OLIMA	jo5k:item_name
-src/berry.c	ITEM_ORAN_BERRY_name	ORAN	FRUTA LANJA	jo5k:item_name
-src/berry.c	ITEM_PAMTRE_BERRY_name	PAMTRE	FRUTA PALMI	jo5k:item_name
-src/berry.c	ITEM_PECHA_BERRY_name	PECHA	FRUTA PEGO	jo5k:item_name
-src/berry.c	ITEM_PERSIM_BERRY_name	PERSIM	FRUTA CAKI	jo5k:item_name
-src/berry.c	ITEM_PETAYA_BERRY_name	PETAYA	FRUTA TAPIYA	jo5k:item_name
-src/berry.c	ITEM_PINAP_BERRY_name	PINAP	FRUTA CAXI	jo5k:item_name
-src/berry.c	ITEM_POMEG_BERRY_name	POMEG	FRUTA MORA	jo5k:item_name
-src/berry.c	ITEM_QUALOT_BERRY_name	QUALOT	FRUTA NESPA	jo5k:item_name
-src/berry.c	ITEM_RABUTA_BERRY_name	RABUTA	FRUTA RABUTA	jo5k:item_name
-src/berry.c	ITEM_RAWST_BERRY_name	RAWST	FRUTA GORAN	jo5k:item_name
-src/berry.c	ITEM_RAZZ_BERRY_name	RAZZ	FRUTA FRAMBO	jo5k:item_name
-src/berry.c	ITEM_SALAC_BERRY_name	SALAC	FRUTA SALAC	jo5k:item_name
-src/berry.c	ITEM_SITRUS_BERRY_name	SITRUS	FRUTA CITRA	jo5k:item_name
-src/berry.c	ITEM_SPELON_BERRY_name	SPELON	FRUTA NOKI	jo5k:item_name
-src/berry.c	ITEM_STARF_BERRY_name	STARF	FRUTA CABOLA	jo5k:item_name
-src/berry.c	ITEM_TAMATO_BERRY_name	TAMATO	FRUTA TAMATE	jo5k:item_name
-src/berry.c	ITEM_WATMEL_BERRY_name	WATMEL	FRUTA MELCIA	jo5k:item_name
-src/berry.c	ITEM_WEPEAR_BERRY_name	WEPEAR	FRUTA REIPA	jo5k:item_name
-src/berry.c	ITEM_WIKI_BERRY_name	WIKI	FRUTA WIKI	jo5k:item_name
+src/berry.c	ITEM_AGUAV_BERRY_name	AGUAV	GOIA	jo5k:item_name
+src/berry.c	ITEM_APICOT_BERRY_name	APICOT	DASCO	jo5k:item_name
+src/berry.c	ITEM_ASPEAR_BERRY_name	ASPEAR	AREPA	jo5k:item_name
+src/berry.c	ITEM_BELUE_BERRY_name	BELUE	TIRMIL	jo5k:item_name
+src/berry.c	ITEM_BLUK_BERRY_name	BLUK	ROAMA	jo5k:item_name
+src/berry.c	ITEM_CHERI_BERRY_name	CHERI	CERE	jo5k:item_name
+src/berry.c	ITEM_CHESTO_BERRY_name	CHESTO	CASTO	jo5k:item_name
+src/berry.c	ITEM_CORNN_BERRY_name	CORNN	PIGA	jo5k:item_name
+src/berry.c	ITEM_DURIN_BERRY_name	DURIN	DURIO	jo5k:item_name
+src/berry.c	ITEM_ENIGMA_BERRY_name	ENIGMA	ENIGMA	jo5k:item_name
+src/berry.c	ITEM_FIGY_BERRY_name	FIGY	FIGUE	jo5k:item_name
+src/berry.c	ITEM_GANLON_BERRY_name	GANLON	GANLON	jo5k:item_name
+src/berry.c	ITEM_GREPA_BERRY_name	GREPA	AVU	jo5k:item_name
+src/berry.c	ITEM_HONDEW_BERRY_name	HONDEW	LEMAO	jo5k:item_name
+src/berry.c	ITEM_IAPAPA_BERRY_name	IAPAPA	IAPAPA	jo5k:item_name
+src/berry.c	ITEM_KELPSY_BERRY_name	KELPSY	GALMA	jo5k:item_name
+src/berry.c	ITEM_LANSAT_BERRY_name	LANSAT	PITAM	jo5k:item_name
+src/berry.c	ITEM_LEPPA_BERRY_name	LEPPA	CIEMA	jo5k:item_name
+src/berry.c	ITEM_LIECHI_BERRY_name	LIECHI	CHILIA	jo5k:item_name
+src/berry.c	ITEM_LUM_BERRY_name	LUM	MEIXA	jo5k:item_name
+src/berry.c	ITEM_MAGOST_BERRY_name	MAGOST	GOMAN	jo5k:item_name
+src/berry.c	ITEM_MAGO_BERRY_name	MAGO	ANGA	jo5k:item_name
+src/berry.c	ITEM_NANAB_BERRY_name	NANAB	ANABA	jo5k:item_name
+src/berry.c	ITEM_NOMEL_BERRY_name	NOMEL	OLIMA	jo5k:item_name
+src/berry.c	ITEM_ORAN_BERRY_name	ORAN	LANJA	jo5k:item_name
+src/berry.c	ITEM_PAMTRE_BERRY_name	PAMTRE	PALMI	jo5k:item_name
+src/berry.c	ITEM_PECHA_BERRY_name	PECHA	PEGO	jo5k:item_name
+src/berry.c	ITEM_PERSIM_BERRY_name	PERSIM	CAKI	jo5k:item_name
+src/berry.c	ITEM_PETAYA_BERRY_name	PETAYA	TAPIYA	jo5k:item_name
+src/berry.c	ITEM_PINAP_BERRY_name	PINAP	CAXI	jo5k:item_name
+src/berry.c	ITEM_POMEG_BERRY_name	POMEG	MORA	jo5k:item_name
+src/berry.c	ITEM_QUALOT_BERRY_name	QUALOT	NESPA	jo5k:item_name
+src/berry.c	ITEM_RABUTA_BERRY_name	RABUTA	RABUTA	jo5k:item_name
+src/berry.c	ITEM_RAWST_BERRY_name	RAWST	GORAN	jo5k:item_name
+src/berry.c	ITEM_RAZZ_BERRY_name	RAZZ	FRAMBO	jo5k:item_name
+src/berry.c	ITEM_SALAC_BERRY_name	SALAC	SALAC	jo5k:item_name
+src/berry.c	ITEM_SITRUS_BERRY_name	SITRUS	CITRA	jo5k:item_name
+src/berry.c	ITEM_SPELON_BERRY_name	SPELON	NOKI	jo5k:item_name
+src/berry.c	ITEM_STARF_BERRY_name	STARF	CABOLA	jo5k:item_name
+src/berry.c	ITEM_TAMATO_BERRY_name	TAMATO	TAMATE	jo5k:item_name
+src/berry.c	ITEM_WATMEL_BERRY_name	WATMEL	MELCIA	jo5k:item_name
+src/berry.c	ITEM_WEPEAR_BERRY_name	WEPEAR	REIPA	jo5k:item_name
+src/berry.c	ITEM_WIKI_BERRY_name	WIKI	WIKI	jo5k:item_name
 src/data/items.h	ITEM_ACRO_BIKE_name	ACRO BIKE	ACROCICLETA	jo5k:item_name
 src/data/items.h	ITEM_AGUAV_BERRY_name	AGUAV BERRY	FRUTA GOIA	jo5k:item_name
 src/data/items.h	ITEM_AMULET_COIN_name	AMULET COIN	MOEDA-AMULETO	jo5k:item_name
@@ -10452,41 +10452,41 @@ src/data/decoration/header.h	DECOR_BALL_CUSHION_name	BALL CUSHION	ALMOFADA BOLA	
 src/data/decoration/header.h	DECOR_BALL_POSTER_name	BALL POSTER	POSTER BOLA	translate_full
 src/data/decoration/header.h	DECOR_BALTOY_DOLL_name	BALTOY DOLL	BONECO BALTOY	translate_full
 src/data/decoration/header.h	DECOR_BIG_PLANT_name	BIG PLANT	PLANTA GRANDE	translate_full
-src/data/decoration/header.h	DECOR_BLASTOISE_DOLL_name	BLASTOISE DOLL	BONECO BLASTOISE	translate_full
+src/data/decoration/header.h	DECOR_BLASTOISE_DOLL_name	BLASTOISE DOLL	BONECO BLASTOIS	translate_full
 src/data/decoration/header.h	DECOR_BLUE_BALLOON_name	BLUE BALLOON	BALAO AZUL	translate_full
 src/data/decoration/header.h	DECOR_BLUE_BRICK_name	BLUE BRICK	TIJOLO AZUL	translate_full
 src/data/decoration/header.h	DECOR_BLUE_POSTER_name	BLUE POSTER	POSTER AZUL	translate_full
 src/data/decoration/header.h	DECOR_BLUE_TENT_name	BLUE TENT	BARRACA AZUL	translate_full
 src/data/decoration/header.h	DECOR_BREAKABLE_DOOR_name	BREAKABLE DOOR	PORTA QUEBRAVEL	translate_full
-src/data/decoration/header.h	DECOR_BRICK_CHAIR_name	BRICK CHAIR	CADEIRA DE TIJOLO	translate_full
+src/data/decoration/header.h	DECOR_BRICK_CHAIR_name	BRICK CHAIR	CADEIRA TIJOLO	translate_full
 src/data/decoration/header.h	DECOR_BRICK_DESK_name	BRICK DESK	MESA DE TIJOLO	translate_full
 src/data/decoration/header.h	DECOR_B_NOTE_MAT_name	B NOTE MAT	TAPETE NOTA SI	translate_full
-src/data/decoration/header.h	DECOR_CAMP_CHAIR_name	CAMP CHAIR	CADEIRA DE ACAMPAMENTO	translate_full
-src/data/decoration/header.h	DECOR_CAMP_DESK_name	CAMP DESK	MESA DE ACAMPAMENTO	translate_full
-src/data/decoration/header.h	DECOR_CHARIZARD_DOLL_name	CHARIZARD DOLL	BONECO CHARIZARD	translate_full
-src/data/decoration/header.h	DECOR_CHIKORITA_DOLL_name	CHIKORITA DOLL	BONECO CHIKORITA	translate_full
+src/data/decoration/header.h	DECOR_CAMP_CHAIR_name	CAMP CHAIR	CADEIRA ACAMP.	translate_full
+src/data/decoration/header.h	DECOR_CAMP_DESK_name	CAMP DESK	MESA ACAMP.	translate_full
+src/data/decoration/header.h	DECOR_CHARIZARD_DOLL_name	CHARIZARD DOLL	BONECO CHARIZAR	translate_full
+src/data/decoration/header.h	DECOR_CHIKORITA_DOLL_name	CHIKORITA DOLL	BONECO CHIKORIT	translate_full
 src/data/decoration/header.h	DECOR_CLEFAIRY_DOLL_name	CLEFAIRY DOLL	BONECO CLEFAIRY	translate_full
 src/data/decoration/header.h	DECOR_COLORFUL_PLANT_name	COLORFUL PLANT	PLANTA COLORIDA	translate_full
-src/data/decoration/header.h	DECOR_COMFORT_CHAIR_name	COMFORT CHAIR	CADEIRA CONFORTAVEL	translate_full
-src/data/decoration/header.h	DECOR_COMFORT_DESK_name	COMFORT DESK	MESA CONFORTAVEL	translate_full
+src/data/decoration/header.h	DECOR_COMFORT_CHAIR_name	COMFORT CHAIR	CADEIRA CONFORT	translate_full
+src/data/decoration/header.h	DECOR_COMFORT_DESK_name	COMFORT DESK	MESA CONFORT.	translate_full
 src/data/decoration/header.h	DECOR_CUTE_POSTER_name	CUTE POSTER	POSTER FOFO	translate_full
 src/data/decoration/header.h	DECOR_CUTE_TV_name	CUTE TV	TV FOFA	translate_full
-src/data/decoration/header.h	DECOR_CYNDAQUIL_DOLL_name	CYNDAQUIL DOLL	BONECO CYNDAQUIL	translate_full
-src/data/decoration/header.h	DECOR_C_HIGH_NOTE_MAT_name	C High NOTE MAT	TAPETE NOTA DO AGUDO	translate_full
-src/data/decoration/header.h	DECOR_C_LOW_NOTE_MAT_name	C Low NOTE MAT	TAPETE NOTA DO GRAVE	translate_full
-src/data/decoration/header.h	DECOR_DIAMOND_CUSHION_name	DIAMOND CUSHION	ALMOFADA DIAMANTE	translate_full
+src/data/decoration/header.h	DECOR_CYNDAQUIL_DOLL_name	CYNDAQUIL DOLL	BONECO CYNDAQUI	translate_full
+src/data/decoration/header.h	DECOR_C_HIGH_NOTE_MAT_name	C High NOTE MAT	NOTA DO AGUDO	translate_full
+src/data/decoration/header.h	DECOR_C_LOW_NOTE_MAT_name	C Low NOTE MAT	NOTA DO GRAVE	translate_full
+src/data/decoration/header.h	DECOR_DIAMOND_CUSHION_name	DIAMOND CUSHION	ALMOFADA DIAM.	translate_full
 src/data/decoration/header.h	DECOR_DITTO_DOLL_name	DITTO DOLL	BONECO DITTO	translate_full
 src/data/decoration/header.h	DECOR_DUSKULL_DOLL_name	DUSKULL DOLL	BONECO DUSKULL	translate_full
 src/data/decoration/header.h	DECOR_D_NOTE_MAT_name	D NOTE MAT	TAPETE NOTA RE	translate_full
 src/data/decoration/header.h	DECOR_E_NOTE_MAT_name	E NOTE MAT	TAPETE NOTA MI	translate_full
 src/data/decoration/header.h	DECOR_FENCE_LENGTH_name	FENCE LENGTH	CERCA COMPRIDA	translate_full
 src/data/decoration/header.h	DECOR_FENCE_WIDTH_name	FENCE WIDTH	CERCA LARGA	translate_full
-src/data/decoration/header.h	DECOR_FIRE_BLAST_MAT_name	FIRE BLAST MAT	TAPETE FIRE BLAST	translate_full
+src/data/decoration/header.h	DECOR_FIRE_BLAST_MAT_name	FIRE BLAST MAT	TAPETE FIRE BL	translate_full
 src/data/decoration/header.h	DECOR_FIRE_CUSHION_name	FIRE CUSHION	ALMOFADA FOGO	translate_full
 src/data/decoration/header.h	DECOR_FISSURE_MAT_name	FISSURE MAT	TAPETE FISSURE	translate_full
 src/data/decoration/header.h	DECOR_F_NOTE_MAT_name	F NOTE MAT	TAPETE NOTA FA	translate_full
-src/data/decoration/header.h	DECOR_GLASS_ORNAMENT_name	GLASS ORNAMENT	ENFEITE DE VIDRO	translate_full
-src/data/decoration/header.h	DECOR_GLITTER_MAT_name	GLITTER MAT	TAPETE BRILHANTE	translate_full
+src/data/decoration/header.h	DECOR_GLASS_ORNAMENT_name	GLASS ORNAMENT	ENFEITE VIDRO	translate_full
+src/data/decoration/header.h	DECOR_GLITTER_MAT_name	GLITTER MAT	TAPETE BRILHANT	translate_full
 src/data/decoration/header.h	DECOR_GOLD_SHIELD_name	GOLD SHIELD	ESCUDO DE OURO	translate_full
 src/data/decoration/header.h	DECOR_GORGEOUS_PLANT_name	GORGEOUS PLANT	PLANTA LINDA	translate_full
 src/data/decoration/header.h	DECOR_GRASS_CUSHION_name	GRASS CUSHION	ALMOFADA GRAMA	translate_full
@@ -10497,7 +10497,7 @@ src/data/decoration/header.h	DECOR_HARD_CHAIR_name	HARD CHAIR	CADEIRA DURA	trans
 src/data/decoration/header.h	DECOR_HARD_DESK_name	HARD DESK	MESA DURA	translate_full
 src/data/decoration/header.h	DECOR_HEAVY_CHAIR_name	HEAVY CHAIR	CADEIRA PESADA	translate_full
 src/data/decoration/header.h	DECOR_HEAVY_DESK_name	HEAVY DESK	MESA PESADA	translate_full
-src/data/decoration/header.h	DECOR_JIGGLYPUFF_DOLL_name	JIGGLYPUFF DOLL	BONECO JIGGLYPUFF	translate_full
+src/data/decoration/header.h	DECOR_JIGGLYPUFF_DOLL_name	JIGGLYPUFF DOLL	BONECO JIGGLYPU	translate_full
 src/data/decoration/header.h	DECOR_JUMP_MAT_name	JUMP MAT	TAPETE PULO	translate_full
 src/data/decoration/header.h	DECOR_KECLEON_DOLL_name	KECLEON DOLL	BONECO KECLEON	translate_full
 src/data/decoration/header.h	DECOR_KISS_CUSHION_name	KISS CUSHION	ALMOFADA BEIJO	translate_full
@@ -10516,24 +10516,24 @@ src/data/decoration/header.h	DECOR_PIKA_CUSHION_name	PIKA CUSHION	ALMOFADA PIKA	
 src/data/decoration/header.h	DECOR_PIKA_POSTER_name	PIKA POSTER	POSTER PIKA	translate_full
 src/data/decoration/header.h	DECOR_POKEMON_CHAIR_name	POKéMON CHAIR	CADEIRA POKEMON	translate_full
 src/data/decoration/header.h	DECOR_POKEMON_DESK_name	POKéMON DESK	MESA POKEMON	translate_full
-src/data/decoration/header.h	DECOR_POWDER_SNOW_MAT_name	POWDER SNOW MAT	TAPETE POWDER SNOW	translate_full
+src/data/decoration/header.h	DECOR_POWDER_SNOW_MAT_name	POWDER SNOW MAT	TAPETE POWDER	translate_full
 src/data/decoration/header.h	DECOR_PRETTY_CHAIR_name	PRETTY CHAIR	CADEIRA BONITA	translate_full
 src/data/decoration/header.h	DECOR_PRETTY_DESK_name	PRETTY DESK	MESA BONITA	translate_full
 src/data/decoration/header.h	DECOR_PRETTY_FLOWERS_name	PRETTY FLOWERS	FLORES BONITAS	translate_full
-src/data/decoration/header.h	DECOR_RAGGED_CHAIR_name	RAGGED CHAIR	CADEIRA DE MADEIRA	translate_full
+src/data/decoration/header.h	DECOR_RAGGED_CHAIR_name	RAGGED CHAIR	CADEIRA MADEIRA	translate_full
 src/data/decoration/header.h	DECOR_RAGGED_DESK_name	RAGGED DESK	MESA DE MADEIRA	translate_full
 src/data/decoration/header.h	DECOR_RED_BALLOON_name	RED BALLOON	BALAO VERMELHO	translate_full
 src/data/decoration/header.h	DECOR_RED_BRICK_name	RED BRICK	TIJOLO VERMELHO	translate_full
 src/data/decoration/header.h	DECOR_RED_PLANT_name	RED PLANT	PLANTA VERMELHA	translate_full
 src/data/decoration/header.h	DECOR_RED_POSTER_name	RED POSTER	POSTER VERMELHO	translate_full
-src/data/decoration/header.h	DECOR_RED_TENT_name	RED TENT	BARRACA VERMELHA	translate_full
+src/data/decoration/header.h	DECOR_RED_TENT_name	RED TENT	BARRACA VERMELH	translate_full
 src/data/decoration/header.h	DECOR_REGICE_DOLL_name	REGICE DOLL	BONECO REGICE	translate_full
 src/data/decoration/header.h	DECOR_REGIROCK_DOLL_name	REGIROCK DOLL	BONECO REGIROCK	translate_full
-src/data/decoration/header.h	DECOR_REGISTEEL_DOLL_name	REGISTEEL DOLL	BONECO REGISTEEL	translate_full
+src/data/decoration/header.h	DECOR_REGISTEEL_DOLL_name	REGISTEEL DOLL	BONECO REGISTEE	translate_full
 src/data/decoration/header.h	DECOR_RHYDON_DOLL_name	RHYDON DOLL	BONECO RHYDON	translate_full
-src/data/decoration/header.h	DECOR_ROUND_CUSHION_name	ROUND CUSHION	ALMOFADA REDONDA	translate_full
+src/data/decoration/header.h	DECOR_ROUND_CUSHION_name	ROUND CUSHION	ALMOFADA REDOND	translate_full
 src/data/decoration/header.h	DECOR_ROUND_TV_name	ROUND TV	TV REDONDA	translate_full
-src/data/decoration/header.h	DECOR_SAND_ORNAMENT_name	SAND ORNAMENT	ENFEITE DE AREIA	translate_full
+src/data/decoration/header.h	DECOR_SAND_ORNAMENT_name	SAND ORNAMENT	ENFEITE AREIA	translate_full
 src/data/decoration/header.h	DECOR_SEA_POSTER_name	SEA POSTER	POSTER DO MAR	translate_full
 src/data/decoration/header.h	DECOR_SEEDOT_DOLL_name	SEEDOT DOLL	BONECO SEEDOT	translate_full
 src/data/decoration/header.h	DECOR_SILVER_SHIELD_name	SILVER SHIELD	ESCUDO DE PRATA	translate_full
@@ -10546,8 +10546,8 @@ src/data/decoration/header.h	DECOR_SMOOCHUM_DOLL_name	SMOOCHUM DOLL	BONECO SMOOC
 src/data/decoration/header.h	DECOR_SNORLAX_DOLL_name	SNORLAX DOLL	BONECO SNORLAX	translate_full
 src/data/decoration/header.h	DECOR_SOLID_BOARD_name	SOLID BOARD	TABUA FIRME	translate_full
 src/data/decoration/header.h	DECOR_SPIKES_MAT_name	SPIKES MAT	TAPETE SPIKES	translate_full
-src/data/decoration/header.h	DECOR_SPIN_CUSHION_name	SPIN CUSHION	ALMOFADA GIRATORIA	translate_full
-src/data/decoration/header.h	DECOR_SPIN_MAT_name	SPIN MAT	TAPETE GIRATORIO	translate_full
+src/data/decoration/header.h	DECOR_SPIN_CUSHION_name	SPIN CUSHION	ALMOFADA GIRATO	translate_full
+src/data/decoration/header.h	DECOR_SPIN_MAT_name	SPIN MAT	TAPETE GIRATORI	translate_full
 src/data/decoration/header.h	DECOR_STAND_name	STAND	PEDESTAL	translate_full
 src/data/decoration/header.h	DECOR_SURF_MAT_name	SURF MAT	TAPETE SURF	translate_full
 src/data/decoration/header.h	DECOR_SWABLU_DOLL_name	SWABLU DOLL	BONECO SWABLU	translate_full
