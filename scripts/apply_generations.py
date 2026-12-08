@@ -43,6 +43,20 @@ def patch_starters() -> None:
     )
     src = replace_exact(
         src,
+        "static const u8 sPokeballCoords[STARTER_MON_COUNT][2]",
+        "static const u8 sPokeballCoords[STARTER_PAGE_SIZE][2]",
+        1,
+        "starter ball coordinate table size",
+    )
+    src = replace_exact(
+        src,
+        "static const u8 sStarterLabelCoords[STARTER_MON_COUNT][2]",
+        "static const u8 sStarterLabelCoords[STARTER_PAGE_SIZE][2]",
+        1,
+        "starter label coordinate table size",
+    )
+    src = replace_exact(
+        src,
         """static const u16 sStarterMon[STARTER_MON_COUNT] =
 {
     SPECIES_TREECKO,
