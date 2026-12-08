@@ -1,0 +1,31 @@
+# Compiled ROMs and patches — never commit copyrighted base ROMs
+*.gba
+*.gbc
+*.gb
+*.ips
+*.bps
+*.ups
+*.sav
+*.srm
+*.state
+*.elf
+*.map
+*.sym
+
+# Build output
+/build/
+/tools/**/build/
+*.o
+*.d
+
+# Local ROM references and files
+/roms/
+/vanilla_emerald.gba
+/pokeemerald.gba
+/pokeemerald_modern.gba
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
