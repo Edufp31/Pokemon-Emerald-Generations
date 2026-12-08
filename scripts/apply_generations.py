@@ -34,6 +34,7 @@ def patch_starters() -> None:
     path = "src/starter_choose.c"
     src = read_text(path)
 
+    # --- Generations data: 9 starters, 3 per region -----------------------
     src = replace_exact(
         src,
         "#define STARTER_MON_COUNT   3",
@@ -79,11 +80,25 @@ def patch_starters() -> None:
     SPECIES_MUDKIP,
 };
 
+// Region names shown in the region list (first screen).
+static const u8 sText_RegionKanto[] = _("KANTO");
+static const u8 sText_RegionJohto[] = _("JOHTO");
+static const u8 sText_RegionHoenn[] = _("HOENN");
+
+static const u8 *const sRegionNames[STARTER_PAGE_SIZE] =
+{
+    sText_RegionKanto,
+    sText_RegionJohto,
+    sText_RegionHoenn,
+};
+
+// Generation headers shown above the starter list (second screen).
 static const u8 sText_StarterKanto[] = _("KANTO - GEN I");
 static const u8 sText_StarterJohto[] = _("JOHTO - GEN II");
 static const u8 sText_StarterHoenn[] = _("HOENN - GEN III");
 
-static const u8 sText_StarterControls[] = _("ESQ/DIR: INICIAL\\nCIMA/BAIXO: GERACAO");""",
+static const u8 sText_RegionHint[] = _("A: ESCOLHER");
+static const u8 sText_ListCursor[] = _(">");""",
         1,
         "nine starter species table",
     )
@@ -94,22 +109,432 @@ static const u8 sText_StarterControls[] = _("ESQ/DIR: INICIAL\\nCIMA/BAIXO: GERA
         1,
         "starter bounds check",
     )
+
+    # --- Forward declarations: old label / ball-cursor flow is gone --------
     src = replace_exact(
         src,
-        "gTasks[taskId].tStarterSelection = 1;",
-        "gTasks[taskId].tStarterSelection = 0;",
+        """static void CB2_StarterChoose(void);
+static void ClearStarterLabel(void);
+static void Task_StarterChoose(u8 taskId);
+static void Task_HandleStarterChooseInput(u8 taskId);
+static void Task_WaitForStarterSprite(u8 taskId);
+static void Task_AskConfirmStarter(u8 taskId);
+static void Task_HandleConfirmStarterInput(u8 taskId);
+static void Task_DeclineStarter(u8 taskId);
+static void Task_MoveStarterChooseCursor(u8 taskId);
+static void Task_CreateStarterLabel(u8 taskId);
+static void CreateStarterPokemonLabel(u8 selection);
+static u8 CreatePokemonFrontSprite(u16 species, u8 x, u8 y);
+static void SpriteCB_SelectionHand(struct Sprite *sprite);
+static void SpriteCB_Pokeball(struct Sprite *sprite);
+static void SpriteCB_StarterPokemon(struct Sprite *sprite);""",
+        """static void CB2_StarterChoose(void);
+static void Task_ShowRegionList(u8 taskId);
+static void Task_HandleRegionInput(u8 taskId);
+static void Task_ShowStarterList(u8 taskId);
+static void Task_HandleStarterInput(u8 taskId);
+static void Task_WaitForStarterSprite(u8 taskId);
+static void Task_AskConfirmStarter(u8 taskId);
+static void Task_HandleConfirmStarterInput(u8 taskId);
+static void Task_DeclineStarter(u8 taskId);
+static void DrawRegionList(u8 taskId);
+static void DrawStarterList(u8 taskId);
+static void CreatePreviewSprite(u8 taskId);
+static void DestroyPreviewSprite(void);
+static void ClearStarterWindows(void);
+static void UpdateStarterInfoText(u8 taskId);
+static void SpriteCB_PreviewPokemon(struct Sprite *sprite);
+static u8 CreatePokemonFrontSprite(u16 species, u8 x, u8 y);
+static void SpriteCB_SelectionHand(struct Sprite *sprite);
+static void SpriteCB_Pokeball(struct Sprite *sprite);
+static void SpriteCB_StarterPokemon(struct Sprite *sprite);""",
         1,
-        "default starter selection",
-    )
-    src = replace_exact(
-        src,
-        "AddTextPrinterParameterized(0, FONT_NORMAL, gText_BirchInTrouble, 0, 1, 0, NULL);",
-        "AddTextPrinterParameterized(0, FONT_NARROW, sText_StarterControls, 0, 1, 0, NULL);",
-        1,
-        "starter navigation hint",
+        "starter task declarations",
     )
 
-    old_input = """static void Task_HandleStarterChooseInput(u8 taskId)
+    # --- Task data: region + phase, on top of the vanilla fields -----------
+    src = replace_exact(
+        src,
+        """// Data for Task_StarterChoose
+#define tStarterSelection   data[0]
+#define tPkmnSpriteId       data[1]
+#define tCircleSpriteId     data[2]""",
+        """// Data for the starter-selection tasks
+#define tStarterSelection   data[0]
+#define tPkmnSpriteId       data[1]
+#define tCircleSpriteId     data[2]
+#define tRegion             data[3]
+#define tPhase              data[4]
+
+// Selection phases: pick a region first, then a starter from that region.
+#define STARTER_PHASE_REGION  0
+#define STARTER_PHASE_STARTER 1""",
+        1,
+        "starter task data",
+    )
+
+    # --- Windows: region list, starter list, preview box -------------------
+    # baseBlocks: region 0x02A8 (88 tiles) -> list 0x0300 (130 tiles) ->
+    # preview 0x0382 (88 tiles) -> ends 0x03DA, inside the 0x400-tile BG0
+    # map. None of them overlap window 0 (0x0200) or the confirm window.
+    src = replace_exact(
+        src,
+        """static const struct WindowTemplate sWindowTemplate_StarterLabel =
+{
+    .bg = 0,
+    .tilemapLeft = 0,
+    .tilemapTop = 0,
+    .width = 13,
+    .height = 4,
+    .paletteNum = 14,
+    .baseBlock = 0x0274
+};""",
+        """static const struct WindowTemplate sWindowTemplate_RegionList =
+{
+    .bg = 0,
+    .tilemapLeft = 1,
+    .tilemapTop = 2,
+    .width = 11,
+    .height = 8,
+    .paletteNum = 14,
+    .baseBlock = 0x02A8
+};
+
+static const struct WindowTemplate sWindowTemplate_StarterList =
+{
+    .bg = 0,
+    .tilemapLeft = 1,
+    .tilemapTop = 2,
+    .width = 13,
+    .height = 10,
+    .paletteNum = 14,
+    .baseBlock = 0x0300
+};
+
+static const struct WindowTemplate sWindowTemplate_Preview =
+{
+    .bg = 0,
+    .tilemapLeft = 17,
+    .tilemapTop = 2,
+    .width = 11,
+    .height = 8,
+    .paletteNum = 14,
+    .baseBlock = 0x0382
+};
+
+static u8 sRegionWindowId = WINDOW_NONE;
+static u8 sStarterListWindowId = WINDOW_NONE;
+static u8 sPreviewWindowId = WINDOW_NONE;
+static u8 sPreviewSpriteId = 0xFF;""",
+        1,
+        "starter list window templates",
+    )
+    src = replace_exact(
+        src,
+        "static u16 sStarterLabelWindowId;\n",
+        "",
+        1,
+        "remove old starter label window id",
+    )
+
+    # --- CB2 setup: no hand / Poké Ball sprites, no window darkening -------
+    src = replace_exact(
+        src,
+        """    SetGpuReg(REG_OFFSET_WININ, WININ_WIN0_BG_ALL | WININ_WIN0_OBJ | WININ_WIN0_CLR);
+    SetGpuReg(REG_OFFSET_WINOUT, WINOUT_WIN01_BG_ALL | WINOUT_WIN01_OBJ);
+    SetGpuReg(REG_OFFSET_WIN0H, 0);
+    SetGpuReg(REG_OFFSET_WIN0V, 0);
+    SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ | BLDCNT_TGT1_BD | BLDCNT_EFFECT_DARKEN);
+    SetGpuReg(REG_OFFSET_BLDALPHA, 0);
+    SetGpuReg(REG_OFFSET_BLDY, 7);
+    SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_WIN0_ON | DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);""",
+        """    // No window clipping or darkening: the list windows and the preview
+    // sprite are meant to be fully bright over the bag background.
+    SetGpuReg(REG_OFFSET_BLDCNT, 0);
+    SetGpuReg(REG_OFFSET_BLDY, 0);
+    SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);""",
+        1,
+        "starter screen display registers",
+    )
+    src = replace_exact(
+        src,
+        """    taskId = CreateTask(Task_StarterChoose, 0);
+    gTasks[taskId].tStarterSelection = 1;
+
+    // Create hand sprite
+    spriteId = CreateSprite(&sSpriteTemplate_Hand, 120, 56, 2);
+    gSprites[spriteId].data[0] = taskId;
+
+    // Create three Poké Ball sprites
+    spriteId = CreateSprite(&sSpriteTemplate_Pokeball, sPokeballCoords[0][0], sPokeballCoords[0][1], 2);
+    gSprites[spriteId].sTaskId = taskId;
+    gSprites[spriteId].sBallId = 0;
+
+    spriteId = CreateSprite(&sSpriteTemplate_Pokeball, sPokeballCoords[1][0], sPokeballCoords[1][1], 2);
+    gSprites[spriteId].sTaskId = taskId;
+    gSprites[spriteId].sBallId = 1;
+
+    spriteId = CreateSprite(&sSpriteTemplate_Pokeball, sPokeballCoords[2][0], sPokeballCoords[2][1], 2);
+    gSprites[spriteId].sTaskId = taskId;
+    gSprites[spriteId].sBallId = 2;
+
+    sStarterLabelWindowId = WINDOW_NONE;""",
+        """    taskId = CreateTask(Task_ShowRegionList, 0);
+    gTasks[taskId].tStarterSelection = 0;
+    gTasks[taskId].tRegion = 0;
+    gTasks[taskId].tPhase = STARTER_PHASE_REGION;""",
+        1,
+        "starter screen task setup",
+    )
+
+    # --- New two-screen flow, replacing the old single-screen flow --------
+    src = replace_exact(
+        src,
+        """static void Task_StarterChoose(u8 taskId)
+{
+    CreateStarterPokemonLabel(gTasks[taskId].tStarterSelection);
+    DrawStdFrameWithCustomTileAndPalette(0, FALSE, 0x2A8, 0xD);
+    AddTextPrinterParameterized(0, FONT_NORMAL, gText_BirchInTrouble, 0, 1, 0, NULL);
+    PutWindowTilemap(0);
+    ScheduleBgCopyTilemapToVram(0);
+    gTasks[taskId].func = Task_HandleStarterChooseInput;
+}""",
+        """// First screen: region list on the left (KANTO / JOHTO / HOENN only).
+// The bottom window keeps Prof. Birch's message, as in the example.
+static void Task_ShowRegionList(u8 taskId)
+{
+    gTasks[taskId].tPhase = STARTER_PHASE_REGION;
+    DrawRegionList(taskId);
+    FillWindowPixelBuffer(0, PIXEL_FILL(1));
+    DrawStdFrameWithCustomTileAndPalette(0, FALSE, 0x2A8, 0xD);
+    AddTextPrinterParameterized(0, FONT_NORMAL, gText_BirchInTrouble, 0, 1, 0, NULL);
+    PutWindowTilemap(0);
+    ScheduleBgCopyTilemapToVram(0);
+    gTasks[taskId].func = Task_HandleRegionInput;
+}
+
+static void DrawRegionList(u8 taskId)
+{
+    u8 i;
+    u8 row = gTasks[taskId].tRegion;
+
+    if (sRegionWindowId == WINDOW_NONE)
+    {
+        sRegionWindowId = AddWindow(&sWindowTemplate_RegionList);
+        DrawStdFrameWithCustomTileAndPalette(sRegionWindowId, FALSE, 0x2A8, 0xD);
+    }
+    FillWindowPixelBuffer(sRegionWindowId, PIXEL_FILL(1));
+    for (i = 0; i < STARTER_PAGE_SIZE; i++)
+    {
+        if (i == row)
+            AddTextPrinterParameterized(sRegionWindowId, FONT_NORMAL, sText_ListCursor, 4, 4 + i * 16, 0, NULL);
+        AddTextPrinterParameterized(sRegionWindowId, FONT_NORMAL, sRegionNames[i], 16, 4 + i * 16, 0, NULL);
+    }
+    AddTextPrinterParameterized(sRegionWindowId, FONT_NARROW, sText_RegionHint, 4, 52, 0, NULL);
+    PutWindowTilemap(sRegionWindowId);
+    ScheduleBgCopyTilemapToVram(0);
+}
+
+static void Task_HandleRegionInput(u8 taskId)
+{
+    if (JOY_NEW(DPAD_UP) && gTasks[taskId].tRegion > 0)
+    {
+        gTasks[taskId].tRegion--;
+        PlaySE(SE_SELECT);
+        DrawRegionList(taskId);
+    }
+    else if (JOY_NEW(DPAD_DOWN) && gTasks[taskId].tRegion < STARTER_PAGE_SIZE - 1)
+    {
+        gTasks[taskId].tRegion++;
+        PlaySE(SE_SELECT);
+        DrawRegionList(taskId);
+    }
+    else if (JOY_NEW(A_BUTTON))
+    {
+        PlaySE(SE_SELECT);
+        ClearStarterWindows();
+        gTasks[taskId].tStarterSelection = gTasks[taskId].tRegion * STARTER_PAGE_SIZE;
+        gTasks[taskId].func = Task_ShowStarterList;
+    }
+}
+
+// Second screen: the chosen region's 3 starters in a list on the left,
+// with a sprite preview box on the right showing the selected Pokémon.
+static void Task_ShowStarterList(u8 taskId)
+{
+    gTasks[taskId].tPhase = STARTER_PHASE_STARTER;
+    DrawStarterList(taskId);
+    CreatePreviewSprite(taskId);
+    UpdateStarterInfoText(taskId);
+    gTasks[taskId].func = Task_HandleStarterInput;
+}
+
+static void DrawStarterList(u8 taskId)
+{
+    u8 i;
+    u8 region = gTasks[taskId].tRegion;
+    u8 slot = gTasks[taskId].tStarterSelection % STARTER_PAGE_SIZE;
+    const u8 *generationName;
+
+    if (region == 0)
+        generationName = sText_StarterKanto;
+    else if (region == 1)
+        generationName = sText_StarterJohto;
+    else
+        generationName = sText_StarterHoenn;
+
+    if (sStarterListWindowId == WINDOW_NONE)
+    {
+        sStarterListWindowId = AddWindow(&sWindowTemplate_StarterList);
+        DrawStdFrameWithCustomTileAndPalette(sStarterListWindowId, FALSE, 0x2A8, 0xD);
+    }
+    if (sPreviewWindowId == WINDOW_NONE)
+    {
+        sPreviewWindowId = AddWindow(&sWindowTemplate_Preview);
+        DrawStdFrameWithCustomTileAndPalette(sPreviewWindowId, FALSE, 0x2A8, 0xD);
+    }
+    FillWindowPixelBuffer(sStarterListWindowId, PIXEL_FILL(1));
+    AddTextPrinterParameterized(sStarterListWindowId, FONT_NARROW, generationName, 4, 2, 0, NULL);
+    for (i = 0; i < STARTER_PAGE_SIZE; i++)
+    {
+        u16 species = sStarterMon[region * STARTER_PAGE_SIZE + i];
+        if (i == slot)
+            AddTextPrinterParameterized(sStarterListWindowId, FONT_NORMAL, sText_ListCursor, 4, 18 + i * 16, 0, NULL);
+        AddTextPrinterParameterized(sStarterListWindowId, FONT_NORMAL, gSpeciesNames[species], 16, 18 + i * 16, 0, NULL);
+    }
+    PutWindowTilemap(sStarterListWindowId);
+    PutWindowTilemap(sPreviewWindowId);
+    ScheduleBgCopyTilemapToVram(0);
+}
+
+static void CreatePreviewSprite(u8 taskId)
+{
+    u8 spriteId;
+
+    DestroyPreviewSprite();
+    spriteId = CreatePokemonFrontSprite(GetStarterPokemon(gTasks[taskId].tStarterSelection), 180, 48);
+    if (spriteId == 0xFF)
+        return;
+    gSprites[spriteId].callback = SpriteCB_PreviewPokemon;
+    sPreviewSpriteId = spriteId;
+}
+
+static void DestroyPreviewSprite(void)
+{
+    if (sPreviewSpriteId != 0xFF)
+    {
+        FreeOamMatrix(gSprites[sPreviewSpriteId].oam.matrixNum);
+        FreeAndDestroyMonPicSprite(sPreviewSpriteId);
+        sPreviewSpriteId = 0xFF;
+    }
+}
+
+static void SpriteCB_PreviewPokemon(struct Sprite *sprite)
+{
+    // The preview sprite stays in its box; it does not drift anywhere.
+    (void)sprite;
+}
+
+static void ClearStarterWindows(void)
+{
+    DestroyPreviewSprite();
+    if (sRegionWindowId != WINDOW_NONE)
+    {
+        FillWindowPixelBuffer(sRegionWindowId, PIXEL_FILL(0));
+        ClearWindowTilemap(sRegionWindowId);
+        RemoveWindow(sRegionWindowId);
+        sRegionWindowId = WINDOW_NONE;
+    }
+    if (sStarterListWindowId != WINDOW_NONE)
+    {
+        FillWindowPixelBuffer(sStarterListWindowId, PIXEL_FILL(0));
+        ClearWindowTilemap(sStarterListWindowId);
+        RemoveWindow(sStarterListWindowId);
+        sStarterListWindowId = WINDOW_NONE;
+    }
+    if (sPreviewWindowId != WINDOW_NONE)
+    {
+        FillWindowPixelBuffer(sPreviewWindowId, PIXEL_FILL(0));
+        ClearWindowTilemap(sPreviewWindowId);
+        RemoveWindow(sPreviewWindowId);
+        sPreviewWindowId = WINDOW_NONE;
+    }
+    ScheduleBgCopyTilemapToVram(0);
+}
+
+// Bottom window on the starter screen: species name and category on two
+// separate lines, 16 px apart. The old label crammed generation +
+// category + name into one 32 px window at y = 0 / 9 / 17, which is why
+// the three lines overlapped in the v0.2/v0.3 mGBA test.
+static void UpdateStarterInfoText(u8 taskId)
+{
+    u8 categoryText[32];
+    u16 species = GetStarterPokemon(gTasks[taskId].tStarterSelection);
+
+    CopyMonCategoryText(SpeciesToNationalPokedexNum(species), categoryText);
+    FillWindowPixelBuffer(0, PIXEL_FILL(1));
+    AddTextPrinterParameterized(0, FONT_NORMAL, gSpeciesNames[species], 0, 1, 0, NULL);
+    AddTextPrinterParameterized(0, FONT_NARROW, categoryText, 0, 17, 0, NULL);
+    PutWindowTilemap(0);
+    ScheduleBgCopyTilemapToVram(0);
+}
+
+static void Task_HandleStarterInput(u8 taskId)
+{
+    u8 slot = gTasks[taskId].tStarterSelection % STARTER_PAGE_SIZE;
+
+    if (JOY_NEW(A_BUTTON))
+    {
+        u8 spriteId;
+
+        ClearStarterWindows();
+
+        // Create white circle background at the preview position
+        spriteId = CreateSprite(&sSpriteTemplate_StarterCircle, 180, 48, 1);
+        gTasks[taskId].tCircleSpriteId = spriteId;
+
+        // Create Pokémon sprite at the preview position; the vanilla
+        // callback animates it to the centre of the screen.
+        spriteId = CreatePokemonFrontSprite(GetStarterPokemon(gTasks[taskId].tStarterSelection), 180, 48);
+        gSprites[spriteId].affineAnims = &sAffineAnims_StarterPokemon;
+        gSprites[spriteId].callback = SpriteCB_StarterPokemon;
+
+        gTasks[taskId].tPkmnSpriteId = spriteId;
+        gTasks[taskId].func = Task_WaitForStarterSprite;
+    }
+    else if (JOY_NEW(DPAD_UP) && slot > 0)
+    {
+        gTasks[taskId].tStarterSelection--;
+        PlaySE(SE_SELECT);
+        DrawStarterList(taskId);
+        CreatePreviewSprite(taskId);
+        UpdateStarterInfoText(taskId);
+    }
+    else if (JOY_NEW(DPAD_DOWN) && slot < STARTER_PAGE_SIZE - 1)
+    {
+        gTasks[taskId].tStarterSelection++;
+        PlaySE(SE_SELECT);
+        DrawStarterList(taskId);
+        CreatePreviewSprite(taskId);
+        UpdateStarterInfoText(taskId);
+    }
+    else if (JOY_NEW(B_BUTTON))
+    {
+        // Back to the region list.
+        PlaySE(SE_SELECT);
+        ClearStarterWindows();
+        gTasks[taskId].tPhase = STARTER_PHASE_REGION;
+        gTasks[taskId].func = Task_ShowRegionList;
+    }
+}""",
+        1,
+        "two-screen starter selection flow",
+    )
+
+    # --- Delete the old single-screen input handler and label code ---------
+    src = replace_exact(
+        src,
+        """static void Task_HandleStarterChooseInput(u8 taskId)
 {
     u8 selection = gTasks[taskId].tStarterSelection;
 
@@ -141,84 +566,25 @@ static const u8 sText_StarterControls[] = _("ESQ/DIR: INICIAL\\nCIMA/BAIXO: GERA
         gTasks[taskId].tStarterSelection++;
         gTasks[taskId].func = Task_MoveStarterChooseCursor;
     }
-}"""
-    new_input = """static void Task_HandleStarterChooseInput(u8 taskId)
+}""",
+        "",
+        1,
+        "remove old starter input handler",
+    )
+    src = replace_exact(
+        src,
+        """    gTasks[taskId].func = Task_StarterChoose;
+}""",
+        """    gTasks[taskId].func = Task_ShowStarterList;
+}""",
+        1,
+        "declined starter returns to the starter list",
+    )
+    src = replace_exact(
+        src,
+        """static void CreateStarterPokemonLabel(u8 selection)
 {
-    u8 selection = gTasks[taskId].tStarterSelection;
-    u8 slot = selection % STARTER_PAGE_SIZE;
-
-    if (JOY_NEW(A_BUTTON))
-    {
-        u8 spriteId;
-
-        ClearStarterLabel();
-
-        // Create white circle background
-        spriteId = CreateSprite(&sSpriteTemplate_StarterCircle, sPokeballCoords[slot][0], sPokeballCoords[slot][1], 1);
-        gTasks[taskId].tCircleSpriteId = spriteId;
-
-        // Create Pokémon sprite
-        spriteId = CreatePokemonFrontSprite(GetStarterPokemon(selection), sPokeballCoords[slot][0], sPokeballCoords[slot][1]);
-        gSprites[spriteId].affineAnims = &sAffineAnims_StarterPokemon;
-        gSprites[spriteId].callback = SpriteCB_StarterPokemon;
-
-        gTasks[taskId].tPkmnSpriteId = spriteId;
-        gTasks[taskId].func = Task_WaitForStarterSprite;
-    }
-    else if (JOY_NEW(DPAD_LEFT) && slot > 0)
-    {
-        gTasks[taskId].tStarterSelection--;
-        gTasks[taskId].func = Task_MoveStarterChooseCursor;
-    }
-    else if (JOY_NEW(DPAD_RIGHT) && slot < STARTER_PAGE_SIZE - 1)
-    {
-        gTasks[taskId].tStarterSelection++;
-        gTasks[taskId].func = Task_MoveStarterChooseCursor;
-    }
-    else if (JOY_NEW(DPAD_UP) && selection < STARTER_MON_COUNT - STARTER_PAGE_SIZE)
-    {
-        gTasks[taskId].tStarterSelection += STARTER_PAGE_SIZE;
-        gTasks[taskId].func = Task_MoveStarterChooseCursor;
-    }
-    else if (JOY_NEW(DPAD_DOWN) && selection >= STARTER_PAGE_SIZE)
-    {
-        gTasks[taskId].tStarterSelection -= STARTER_PAGE_SIZE;
-        gTasks[taskId].func = Task_MoveStarterChooseCursor;
-    }
-}"""
-    src = replace_exact(src, old_input, new_input, 1, "three-page starter selection")
-
-    # Starter label coordinates and cursor/ball animation use the selected slot within a generation.
-    src = replace_exact(
-        src,
-        "winTemplate.tilemapLeft = sStarterLabelCoords[selection][0];\n    winTemplate.tilemapTop = sStarterLabelCoords[selection][1];",
-        "winTemplate.tilemapLeft = sStarterLabelCoords[selection % STARTER_PAGE_SIZE][0];\n    winTemplate.tilemapTop = sStarterLabelCoords[selection % STARTER_PAGE_SIZE][1];",
-        1,
-        "starter label position",
-    )
-    src = replace_exact(
-        src,
-        "labelLeft = sStarterLabelCoords[selection][0] * 8 - 4;\n    labelRight = (sStarterLabelCoords[selection][0] + 13) * 8 + 4;\n    labelTop = sStarterLabelCoords[selection][1] * 8;\n    labelBottom = (sStarterLabelCoords[selection][1] + 4) * 8;",
-        "labelLeft = sStarterLabelCoords[selection % STARTER_PAGE_SIZE][0] * 8 - 4;\n    labelRight = (sStarterLabelCoords[selection % STARTER_PAGE_SIZE][0] + 13) * 8 + 4;\n    labelTop = sStarterLabelCoords[selection % STARTER_PAGE_SIZE][1] * 8;\n    labelBottom = (sStarterLabelCoords[selection % STARTER_PAGE_SIZE][1] + 4) * 8;",
-        1,
-        "starter label clipping window",
-    )
-    src = replace_exact(
-        src,
-        "sprite->x = sCursorCoords[gTasks[sprite->data[0]].tStarterSelection][0];\n    sprite->y = sCursorCoords[gTasks[sprite->data[0]].tStarterSelection][1];",
-        "sprite->x = sCursorCoords[gTasks[sprite->data[0]].tStarterSelection % STARTER_PAGE_SIZE][0];\n    sprite->y = sCursorCoords[gTasks[sprite->data[0]].tStarterSelection % STARTER_PAGE_SIZE][1];",
-        1,
-        "starter cursor slot",
-    )
-    src = replace_exact(
-        src,
-        "if (gTasks[sprite->sTaskId].tStarterSelection == sprite->sBallId)",
-        "if (gTasks[sprite->sTaskId].tStarterSelection % STARTER_PAGE_SIZE == sprite->sBallId)",
-        1,
-        "starter ball selection animation",
-    )
-
-    label_old = """    u8 categoryText[32];
+    u8 categoryText[32];
     struct WindowTemplate winTemplate;
     const u8 *speciesName;
     s32 width;
@@ -228,40 +594,66 @@ static const u8 sText_StarterControls[] = _("ESQ/DIR: INICIAL\\nCIMA/BAIXO: GERA
     CopyMonCategoryText(SpeciesToNationalPokedexNum(species), categoryText);
     speciesName = gSpeciesNames[species];
 
-    winTemplate = sWindowTemplate_StarterLabel;"""
-    label_new = """    u8 categoryText[32];
-    struct WindowTemplate winTemplate;
-    const u8 *speciesName;
-    const u8 *generationName;
-    s32 width;
-    u8 labelLeft, labelRight, labelTop, labelBottom;
+    winTemplate = sWindowTemplate_StarterLabel;
+    winTemplate.tilemapLeft = sStarterLabelCoords[selection][0];
+    winTemplate.tilemapTop = sStarterLabelCoords[selection][1];
 
-    u16 species = GetStarterPokemon(selection);
-    CopyMonCategoryText(SpeciesToNationalPokedexNum(species), categoryText);
-    speciesName = gSpeciesNames[species];
-    if (selection < STARTER_PAGE_SIZE)
-        generationName = sText_StarterKanto;
-    else if (selection < STARTER_PAGE_SIZE * 2)
-        generationName = sText_StarterJohto;
-    else
-        generationName = sText_StarterHoenn;
+    sStarterLabelWindowId = AddWindow(&winTemplate);
+    FillWindowPixelBuffer(sStarterLabelWindowId, PIXEL_FILL(0));
 
-    winTemplate = sWindowTemplate_StarterLabel;"""
-    src = replace_exact(src, label_old, label_new, 1, "starter generation label data")
-    label_render_old = """    width = GetStringCenterAlignXOffset(FONT_NARROW, categoryText, 0x68);
+    width = GetStringCenterAlignXOffset(FONT_NARROW, categoryText, 0x68);
     AddTextPrinterParameterized3(sStarterLabelWindowId, FONT_NARROW, width, 1, sTextColors, 0, categoryText);
 
     width = GetStringCenterAlignXOffset(FONT_NORMAL, speciesName, 0x68);
-    AddTextPrinterParameterized3(sStarterLabelWindowId, FONT_NORMAL, width, 17, sTextColors, 0, speciesName);"""
-    label_render_new = """    width = GetStringCenterAlignXOffset(FONT_NARROW, generationName, 0x68);
-    AddTextPrinterParameterized3(sStarterLabelWindowId, FONT_NARROW, width, 0, sTextColors, 0, generationName);
+    AddTextPrinterParameterized3(sStarterLabelWindowId, FONT_NORMAL, width, 17, sTextColors, 0, speciesName);
 
-    width = GetStringCenterAlignXOffset(FONT_NARROW, categoryText, 0x68);
-    AddTextPrinterParameterized3(sStarterLabelWindowId, FONT_NARROW, width, 9, sTextColors, 0, categoryText);
+    PutWindowTilemap(sStarterLabelWindowId);
+    ScheduleBgCopyTilemapToVram(0);
 
-    width = GetStringCenterAlignXOffset(FONT_NORMAL, speciesName, 0x68);
-    AddTextPrinterParameterized3(sStarterLabelWindowId, FONT_NORMAL, width, 17, sTextColors, 0, speciesName);"""
-    src = replace_exact(src, label_render_old, label_render_new, 1, "starter generation label rendering")
+    labelLeft = sStarterLabelCoords[selection][0] * 8 - 4;
+    labelRight = (sStarterLabelCoords[selection][0] + 13) * 8 + 4;
+    labelTop = sStarterLabelCoords[selection][1] * 8;
+    labelBottom = (sStarterLabelCoords[selection][1] + 4) * 8;
+    SetGpuReg(REG_OFFSET_WIN0H, WIN_RANGE(labelLeft, labelRight));
+    SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(labelTop, labelBottom));
+}""",
+        "",
+        1,
+        "remove old overlapping starter label",
+    )
+    src = replace_exact(
+        src,
+        """static void ClearStarterLabel(void)
+{
+    FillWindowPixelBuffer(sStarterLabelWindowId, PIXEL_FILL(0));
+    ClearWindowTilemap(sStarterLabelWindowId);
+    RemoveWindow(sStarterLabelWindowId);
+    sStarterLabelWindowId = WINDOW_NONE;
+    SetGpuReg(REG_OFFSET_WIN0H, 0);
+    SetGpuReg(REG_OFFSET_WIN0V, 0);
+    ScheduleBgCopyTilemapToVram(0);
+}""",
+        "",
+        1,
+        "remove old starter label cleanup",
+    )
+    src = replace_exact(
+        src,
+        """static void Task_MoveStarterChooseCursor(u8 taskId)
+{
+    ClearStarterLabel();
+    gTasks[taskId].func = Task_CreateStarterLabel;
+}
+
+static void Task_CreateStarterLabel(u8 taskId)
+{
+    CreateStarterPokemonLabel(gTasks[taskId].tStarterSelection);
+    gTasks[taskId].func = Task_HandleStarterChooseInput;
+}""",
+        "",
+        1,
+        "remove old starter cursor tasks",
+    )
 
     write_text(path, src)
 
