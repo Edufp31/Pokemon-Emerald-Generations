@@ -41,7 +41,7 @@ A tela usará três páginas de três Pokémon. Esquerda/direita seleciona dentr
 
 - A build de referência Modern Emerald e a verificação da base retail foram aprovadas no GitHub Actions.
 - O script inicial de Generations foi adicionado: nove iniciais em três páginas, modo Normal fixo e IA/itens melhores para treinadores importantes.
-- A próxima build precisa executar o script e validar a ROM no mGBA.
+- A build #25 compilou as mudanças de gameplay e gerou um patch BPS validado por checksum; o teste visual no mGBA ainda está pendente.
 - **Ainda pendente:** localização completa pt-BR, integração da tela EDUFP, polimento de sprites e auditoria individual dos 386 métodos de obtenção/evolução.
 
 ## Documentação
