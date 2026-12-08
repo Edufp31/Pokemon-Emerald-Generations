@@ -6,7 +6,10 @@ estilo Pokemon Journey (v1.3) no projeto Pokemon Emerald: Generations.
 Opcoes ligadas (as 3 nativas - velocidade do texto, estilo de batalha e som -
 ja sao salvas em SaveBlock2 pelo menu):
   - Corrida automatica: andar ja corre sem segurar B (apos as Running Shoes).
-  - Texto instantaneo: dialogos aparecem inteiros de uma vez.
+  - Texto instantaneo: dialogos aparecem inteiros de uma vez (v1.6, item 9:
+    nao renderiza mais de forma sincrona dentro de AddTextPrinter, e sim na
+    primeira chamada de RunTextPrinters, depois que a caixa de dialogo ja
+    foi desenhada - a versao anterior apagava o texto).
   - Compartilhar EXP: toda a equipe ganha EXP (como o EXP. ALL).
   - Salvamento automatico: salva sozinho apos curar no Centro Pokemon.
   - Atalho de corrida: R no mapa liga/desliga a corrida automatica.
@@ -18,11 +21,21 @@ ja sao salvas em SaveBlock2 pelo menu):
   - Exigir insignia para progredir: com OFF, HMs funcionam sem insignia.
   - Dano de veneno fora da batalha: com OFF, nao ha dano ao caminhar.
 
+Trava das opcoes (v1.6, item 10): as 10 opcoes novas sao escolhidas UMA VEZ
+ao iniciar um novo jogo - depois da fala do Prof. Birch e da escolha do
+nome, o menu de configuracoes abre uma vez antes de o jogo comecar - e
+depois ficam travadas: no menu de opcoes elas aparecem apagadas, sem setas,
+e nao mudam mais (nem pelo atalho R). So as 3 opcoes nativas (velocidade do
+texto, estilo de batalha e som) continuam mudaveis. A trava usa o ultimo
+byte livre do filler_90 (optionsExtraChosen, 0xA5); saves da v1.5 tem esse
+byte em 0, entao as opcoes deles continuam editaveis ate o proximo novo jogo.
+
 Persistencia (sem quebrar saves): as 10 opcoes vao para o `filler_90[0x8]`
 de SaveBlock2 (padding nao usado), empacotadas em 2 bits cada, mais o
-contador do combo. sizeof(SaveBlock2) nao muda (0xF2C). Saves da v1.3
-carregam normalmente e ganham os valores padrao. As opcoes sao preferencias
-do jogador e passam para um novo jogo; so o combo zera no novo jogo.
+contador do combo e a trava da escolha unica. sizeof(SaveBlock2) nao muda
+(0xF2C). Saves da v1.3 carregam normalmente e ganham os valores padrao. As
+opcoes sao preferencias do jogador e passam para um novo jogo como valores
+iniciais da tela de escolha unica; so o combo zera no novo jogo.
 
 Pre-requisito: o script do menu de configuracoes (apply_edu_settings_menu.py,
 marcador JOURNEY_OPTION_MENU_V1) ja aplicado. Rodar DEPOIS dele.
@@ -166,6 +179,34 @@ void OptionMenu_NoteCaughtMon(u16 species)
     }
 }
 
+// GEN_SETTINGS_WIRING_V1 (item 10): one-time QoL choice. The new-game flow
+// calls OptionMenu_BeginNewGameChoice() before opening the options menu;
+// when that menu saves, the choice is marked in the save block and the 10
+// QoL options become locked. The 3 native options (text speed, battle
+// style, sound) stay editable. A v1.5 save has optionsExtraChosen == 0, so
+// its options stay editable until the next new game.
+void OptionMenu_BeginNewGameChoice(void)
+{
+    sNewGameChoiceActive = TRUE;
+}
+
+bool8 OptionMenu_AreExtraOptionsLocked(void)
+{
+    return gSaveBlock2Ptr->optionsExtraMagic == OPTIONS_EXTRA_MAGIC
+        && gSaveBlock2Ptr->optionsExtraChosen == OPTIONS_EXTRA_CHOSEN;
+}
+
+// TRUE for the 10 QoL options that lock after the new-game choice; the 3
+// native options are never locked.
+static bool8 OptionIsLocked(u8 optionId)
+{
+    if (optionId == OPT_ID_TEXT_SPEED
+        || optionId == OPT_ID_BATTLE_STYLE
+        || optionId == OPT_ID_SOUND)
+        return FALSE;
+    return OptionMenu_AreExtraOptionsLocked();
+}
+
 """
 
 SHINY_HELPER_POKEMON_C = r"""// GEN_SETTINGS_WIRING_V1: shiny odds from the settings menu (1/4096 / 1/2048 /
@@ -307,7 +348,7 @@ REPLACEMENTS = [
         "             u8 optionsExtraPacked[3]; // 10 extra QoL options, 2 bits each, in OPT_ID order (see option_menu.h)\n"
         "             u16 catchComboSpecies; // species of last caught mon for catch combo\n"
         "             u8 catchComboCount; // current catch combo (0-99)\n"
-        "             u8 filler_90_unused; // 1 byte spare",
+        "             u8 optionsExtraChosen; // 0xA5 when the one-time new-game QoL choice was made (item 10, v1.6)",
         1,
     ),
     # --- option_menu.h: new public functions ---
@@ -320,7 +361,10 @@ REPLACEMENTS = [
         "u16 OptionMenu_GetCatchComboSpecies(void);\n"
         "u8 OptionMenu_GetCatchComboCount(void);\n"
         "void OptionMenu_SetCatchCombo(u16 species, u8 count);\n"
-        "void OptionMenu_NoteCaughtMon(u16 species);\n\n"
+        "void OptionMenu_NoteCaughtMon(u16 species);\n"
+        "// GEN_SETTINGS_WIRING_V1 (item 10): one-time new-game QoL choice and lock.\n"
+        "void OptionMenu_BeginNewGameChoice(void);\n"
+        "bool8 OptionMenu_AreExtraOptionsLocked(void);\n\n"
         "#endif // GUARD_OPTION_MENU_H",
         1,
     ),
@@ -334,7 +378,11 @@ REPLACEMENTS = [
         "static void Options_LoadToTask(u8 taskId);\n"
         "static void Options_SaveFromTask(u8 taskId);\n"
         "static bool8 OptionsExtra_LoadFromSave(void);\n"
-        "static void OptionsExtra_SaveToSave(void);",
+        "static void OptionsExtra_SaveToSave(void);\n"
+        "// GEN_SETTINGS_WIRING_V1 (item 10): 0xA5 in optionsExtraChosen marks the one-time new-game QoL choice.\n"
+        "#define OPTIONS_EXTRA_CHOSEN 0xA5\n"
+        "// GEN_SETTINGS_WIRING_V1 (item 10): TRUE while the new-game choice menu is open; cleared when it saves.\n"
+        "EWRAM_DATA static bool8 sNewGameChoiceActive = FALSE;",
         1,
     ),
     # --- option_menu.c: load saved values on first use, else defaults ---
@@ -371,6 +419,14 @@ REPLACEMENTS = [
         "    gSaveBlock2Ptr->optionsSound       = gTasks[taskId].data[tOptBase + OPT_ID_SOUND];\n"
         "    SetPokemonCryStereo(gSaveBlock2Ptr->optionsSound);\n"
         "    OptionsExtra_SaveToSave();\n"
+        "    // GEN_SETTINGS_WIRING_V1 (item 10): mark the one-time new-game QoL choice.\n"
+        "    // Only the new-game flow sets sNewGameChoiceActive, so an ordinary\n"
+        "    // options save (title screen or Start menu) never locks anything.\n"
+        "    if (sNewGameChoiceActive)\n"
+        "    {\n"
+        "        gSaveBlock2Ptr->optionsExtraChosen = OPTIONS_EXTRA_CHOSEN;\n"
+        "        sNewGameChoiceActive = FALSE;\n"
+        "    }\n"
         "}",
         1,
     ),
@@ -390,6 +446,128 @@ REPLACEMENTS = [
         'static const u8 sHelp_RunShortcut2[]     = _("desligar a corrida automatica.");',
         1,
     ),
+    # --- option_menu.c: help lines shown for a locked QoL option (item 10) ---
+    (
+        "src/option_menu.c",
+        'static const u8 sText_HelpFinish1[]     = _("Salva todas as configuracoes");\n'
+        'static const u8 sText_HelpFinish2[]     = _("e retorna para o jogo.");',
+        'static const u8 sText_HelpFinish1[]     = _("Salva todas as configuracoes");\n'
+        'static const u8 sText_HelpFinish2[]     = _("e retorna para o jogo.");\n'
+        '\n'
+        '// GEN_SETTINGS_WIRING_V1 (item 10): help shown for a locked QoL option.\n'
+        'static const u8 sText_HelpLocked1[]     = _("Opcao travada: foi escolhida");\n'
+        'static const u8 sText_HelpLocked2[]     = _("no inicio do jogo e nao muda mais.");',
+        1,
+    ),
+    # --- option_menu.c: locked QoL options draw muted, without arrows (item 10) ---
+    (
+        "src/option_menu.c",
+        "        const struct OptionDef *opt = &tab->options[i];\n"
+        "        u8 val = gTasks[taskId].data[tOptBase + opt->id];\n"
+        "        bool8 isSelected = (i == selection);\n"
+        "        u8 rowY = i * 16;\n"
+        "        u8 rowBg = isSelected ? 6 : ((i & 1) ? 5 : 4);\n"
+        "        const u8 *valStr = opt->choices[val];\n"
+        "        s32 valOffset = GetStringCenterAlignXOffset(FONT_SMALL, valStr, 54);\n"
+        "        u8 arrowColor = isSelected ? 7 : 15;\n"
+        "\n"
+        "        FillWindowPixelRect(WIN_OPTIONS, rowBg, 0, rowY, 224, 15);\n"
+        "        FillWindowPixelRect(WIN_OPTIONS, 10, 0, rowY + 15, 224, 1);\n"
+        "\n"
+        "        if (isSelected)\n"
+        "            FillWindowPixelRect(WIN_OPTIONS, 7, 0, rowY, 3, 15);\n"
+        "\n"
+        "        AddTextPrinterParameterized3(WIN_OPTIONS, FONT_SMALL, 6, rowY + 2, sColorDarkText, TEXT_SKIP_DRAW, opt->name);\n"
+        "\n"
+        "        // Valor a direita com setas\n"
+        "        DrawLeftArrow(WIN_OPTIONS, 150, rowY + 4, arrowColor);\n"
+        "        AddTextPrinterParameterized3(\n"
+        "            WIN_OPTIONS,\n"
+        "            FONT_SMALL,\n"
+        "            156 + valOffset,\n"
+        "            rowY + 2,\n"
+        "            isSelected ? sColorAccentText : sColorDarkText,\n"
+        "            TEXT_SKIP_DRAW,\n"
+        "            valStr\n"
+        "        );\n"
+        "        DrawRightArrow(WIN_OPTIONS, 212, rowY + 4, arrowColor);",
+        "        const struct OptionDef *opt = &tab->options[i];\n"
+        "        u8 val = gTasks[taskId].data[tOptBase + opt->id];\n"
+        "        bool8 isSelected = (i == selection);\n"
+        "        // GEN_SETTINGS_WIRING_V1 (item 10): locked QoL options are drawn muted, without arrows.\n"
+        "        bool8 isLocked = OptionIsLocked(opt->id);\n"
+        "        const u8 *nameColor = isLocked ? sColorMutedText : sColorDarkText;\n"
+        "        const u8 *valColor = isLocked ? sColorMutedText : (isSelected ? sColorAccentText : sColorDarkText);\n"
+        "        u8 rowY = i * 16;\n"
+        "        u8 rowBg = isSelected ? 6 : ((i & 1) ? 5 : 4);\n"
+        "        const u8 *valStr = opt->choices[val];\n"
+        "        s32 valOffset = GetStringCenterAlignXOffset(FONT_SMALL, valStr, 54);\n"
+        "        u8 arrowColor = isSelected ? 7 : 15;\n"
+        "\n"
+        "        FillWindowPixelRect(WIN_OPTIONS, rowBg, 0, rowY, 224, 15);\n"
+        "        FillWindowPixelRect(WIN_OPTIONS, 10, 0, rowY + 15, 224, 1);\n"
+        "\n"
+        "        if (isSelected)\n"
+        "            FillWindowPixelRect(WIN_OPTIONS, 7, 0, rowY, 3, 15);\n"
+        "\n"
+        "        AddTextPrinterParameterized3(WIN_OPTIONS, FONT_SMALL, 6, rowY + 2, nameColor, TEXT_SKIP_DRAW, opt->name);\n"
+        "\n"
+        "        // Valor a direita com setas (sem setas quando a opcao esta travada)\n"
+        "        if (!isLocked)\n"
+        "            DrawLeftArrow(WIN_OPTIONS, 150, rowY + 4, arrowColor);\n"
+        "        AddTextPrinterParameterized3(\n"
+        "            WIN_OPTIONS,\n"
+        "            FONT_SMALL,\n"
+        "            156 + valOffset,\n"
+        "            rowY + 2,\n"
+        "            valColor,\n"
+        "            TEXT_SKIP_DRAW,\n"
+        "            valStr\n"
+        "        );\n"
+        "        if (!isLocked)\n"
+        "            DrawRightArrow(WIN_OPTIONS, 212, rowY + 4, arrowColor);",
+        1,
+    ),
+    # --- option_menu.c: help footer explains the lock (item 10) ---
+    (
+        "src/option_menu.c",
+        "    if (selection < tab->optionCount)\n"
+        "    {\n"
+        "        line1 = tab->options[selection].helpLine1;\n"
+        "        line2 = tab->options[selection].helpLine2;\n"
+        "    }\n"
+        "    else if (activeTab < OPT_TAB_COUNT - 1)",
+        "    // GEN_SETTINGS_WIRING_V1 (item 10): a locked QoL option explains the lock instead of its normal help.\n"
+        "    if (selection < tab->optionCount && OptionIsLocked(tab->options[selection].id))\n"
+        "    {\n"
+        "        line1 = sText_HelpLocked1;\n"
+        "        line2 = sText_HelpLocked2;\n"
+        "    }\n"
+        "    else if (selection < tab->optionCount)\n"
+        "    {\n"
+        "        line1 = tab->options[selection].helpLine1;\n"
+        "        line2 = tab->options[selection].helpLine2;\n"
+        "    }\n"
+        "    else if (activeTab < OPT_TAB_COUNT - 1)",
+        1,
+    ),
+    # --- option_menu.c: locked QoL options ignore value changes (item 10) ---
+    (
+        "src/option_menu.c",
+        "    if (JOY_NEW(DPAD_RIGHT | A_BUTTON) || JOY_NEW(DPAD_LEFT))\n"
+        "    {\n"
+        "        const struct OptionDef *opt = &tab->options[selection];\n"
+        "        s16 currentVal = gTasks[taskId].data[tOptBase + opt->id];",
+        "    if (JOY_NEW(DPAD_RIGHT | A_BUTTON) || JOY_NEW(DPAD_LEFT))\n"
+        "    {\n"
+        "        const struct OptionDef *opt = &tab->options[selection];\n"
+        "        s16 currentVal = gTasks[taskId].data[tOptBase + opt->id];\n"
+        "\n"
+        "        // GEN_SETTINGS_WIRING_V1 (item 10): locked QoL options cannot be changed here.\n"
+        "        if (OptionIsLocked(opt->id))\n"
+        "            return;",
+        1,
+    ),
     # --- field_player_avatar.c: Auto Run ---
     (
         "src/field_player_avatar.c",
@@ -400,31 +578,89 @@ REPLACEMENTS = [
         "     && IsRunningDisallowed(gObjectEvents[gPlayerAvatar.objectEventId].currentMetatileBehavior) == 0)",
         1,
     ),
-    # --- gflib/text.c: Instant Text ---
+    # --- gflib/text.c: Instant Text (item 9, v1.6) ---
+    # Root cause (verified against upstream gflib/text.c, src/menu.c and
+    # src/field_message_box.c): the v1.5 code forced speed = 0 here, which
+    # takes the synchronous render-all branch of AddTextPrinter. But the
+    # field message box draws its frame AFTER AddTextPrinter returns
+    # (Task_DrawFieldMessage states 0-1 call DrawDialogueFrame, which refills
+    # the window pixel buffer with PIXEL_FILL(1)), so the synchronously
+    # rendered glyphs were wiped before ever being seen: empty white box.
+    # The vanilla ScrCmd_messageinstant does it the other way round (frame
+    # first, then speed 0) and works. Fix: with Instant Text on, register
+    # the printer on the normal async path with textSpeed 0 (no per-char
+    # delay); RenderText then draws the whole page on the first
+    # RunTextPrinters frame, after the frame exists. Callers that already
+    # pass speed 0 (messageinstant, battle sub-windows) keep the vanilla
+    # synchronous behaviour, and TEXT_SKIP_DRAW callers are untouched.
     (
         "gflib/text.c",
-        "bool16 AddTextPrinter(struct TextPrinterTemplate *printerTemplate, u8 speed, void (*callback)(struct TextPrinterTemplate *, u16))\n"
-        "{\n"
-        "    int i;\n"
-        "    u16 j;\n"
-        "\n"
-        "    if (!gFonts)\n"
-        "        return FALSE;\n"
-        "\n"
-        "    sTempTextPrinter.active = TRUE;",
-        "bool16 AddTextPrinter(struct TextPrinterTemplate *printerTemplate, u8 speed, void (*callback)(struct TextPrinterTemplate *, u16))\n"
-        "{\n"
-        "    int i;\n"
-        "    u16 j;\n"
-        "\n"
-        "    if (!gFonts)\n"
-        "        return FALSE;\n"
-        "\n"
-        "    // GEN_SETTINGS_WIRING_V1: Instant Text renders the whole text at once (speed 0).\n"
-        "    if (OptionMenu_IsInstantTextEnabled())\n"
-        "        speed = 0;\n"
-        "\n"
-        "    sTempTextPrinter.active = TRUE;",
+        "    GenerateFontHalfRowLookupTable(printerTemplate->fgColor, printerTemplate->bgColor, printerTemplate->shadowColor);\n"
+        "    if (speed != TEXT_SKIP_DRAW && speed != 0)\n"
+        "    {\n"
+        "        --sTempTextPrinter.textSpeed;\n"
+        "        sTextPrinters[printerTemplate->windowId] = sTempTextPrinter;\n"
+        "    }",
+        "    GenerateFontHalfRowLookupTable(printerTemplate->fgColor, printerTemplate->bgColor, printerTemplate->shadowColor);\n"
+        "    if (OptionMenu_IsInstantTextEnabled() && speed != TEXT_SKIP_DRAW && speed != 0)\n"
+        "    {\n"
+        "        // GEN_SETTINGS_WIRING_V1 (item 9): Instant Text shows the whole text at\n"
+        "        // once, but it must NOT render synchronously here. The field message\n"
+        "        // box task draws the dialogue frame (DrawDialogueFrame refills the\n"
+        "        // window pixel buffer) AFTER AddTextPrinter returns, so text rendered\n"
+        "        // here would be wiped before it is ever displayed (empty message\n"
+        "        // box). Register the printer normally with no per-char delay instead;\n"
+        "        // RenderText draws the whole page on the first RunTextPrinters frame,\n"
+        "        // after the frame exists (see the repeats change below).\n"
+        "        sTempTextPrinter.textSpeed = 0;\n"
+        "        sTextPrinters[printerTemplate->windowId] = sTempTextPrinter;\n"
+        "    }\n"
+        "    else if (speed != TEXT_SKIP_DRAW && speed != 0)\n"
+        "    {\n"
+        "        --sTempTextPrinter.textSpeed;\n"
+        "        sTextPrinters[printerTemplate->windowId] = sTempTextPrinter;\n"
+        "    }",
+        1,
+    ),
+    # --- gflib/text.c: RenderText renders a whole page per call (item 9) ---
+    # With textSpeed 0 the per-char delay is already skipped; the only thing
+    # still spreading the text over frames is `repeats` (1-2 glyphs per call,
+    # from GetPlayerTextSpeed). Render the whole page in one call instead.
+    # Wait/scroll/clear/pause states still return RENDER_UPDATE, so a
+    # multi-page message still pauses for input at each prompt.
+    (
+        "gflib/text.c",
+        "\t\tswitch (GetPlayerTextSpeed())\n"
+        "\t\t{\n"
+        "\t\t\tcase OPTIONS_TEXT_SPEED_SLOW:\n"
+        "\t\t\t\trepeats = 1;\n"
+        "\t\t\t\tbreak;\n"
+        "\t\t\tcase OPTIONS_TEXT_SPEED_MID:\n"
+        "\t\t\t\trepeats = 1;\n"
+        "\t\t\t\tbreak;\n"
+        "\t\t\tcase OPTIONS_TEXT_SPEED_FAST:\n"
+        "\t\t\t\trepeats = 2;\n"
+        "\t\t\t\tbreak;\n"
+        "        }",
+        "\t\tswitch (GetPlayerTextSpeed())\n"
+        "\t\t{\n"
+        "\t\t\tcase OPTIONS_TEXT_SPEED_SLOW:\n"
+        "\t\t\t\trepeats = 1;\n"
+        "\t\t\t\tbreak;\n"
+        "\t\t\tcase OPTIONS_TEXT_SPEED_MID:\n"
+        "\t\t\t\trepeats = 1;\n"
+        "\t\t\t\tbreak;\n"
+        "\t\t\tcase OPTIONS_TEXT_SPEED_FAST:\n"
+        "\t\t\t\trepeats = 2;\n"
+        "\t\t\t\tbreak;\n"
+        "        }\n"
+        "\t\t// GEN_SETTINGS_WIRING_V1 (item 9): with Instant Text on, render as\n"
+        "\t\t// many glyphs as fit in one call, so the whole page appears on the\n"
+        "\t\t// first RunTextPrinters frame instead of one or two letters per\n"
+        "\t\t// frame. A registered printer only has textSpeed 0 through the\n"
+        "\t\t// Instant Text branch of AddTextPrinter above.\n"
+        "\t\tif (textPrinter->textSpeed == 0 && OptionMenu_IsInstantTextEnabled())\n"
+        "\t\t\trepeats = 0xFF;",
         1,
     ),
     # --- battle_script_commands.c: Exp Share toggle ---
@@ -581,7 +817,8 @@ REPLACEMENTS = [
         "    }\n"
         "\n"
         "    // GEN_SETTINGS_WIRING_V1: R toggles Auto Run when the Run Shortcut option is on (not on a bike).\n"
-        "    if (input->pressedRButton && !TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_MACH_BIKE | PLAYER_AVATAR_FLAG_ACRO_BIKE) && OptionMenu_IsRunShortcutEnabled())\n"
+        "    // With the QoL options locked (item 10, v1.6), R no longer changes Auto Run.\n"
+        "    if (input->pressedRButton && !TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_MACH_BIKE | PLAYER_AVATAR_FLAG_ACRO_BIKE) && OptionMenu_IsRunShortcutEnabled() && !OptionMenu_AreExtraOptionsLocked())\n"
         "    {\n"
         "        OptionMenu_ToggleAutoRun();\n"
         "        PlaySE(SE_SELECT);\n"
@@ -648,6 +885,51 @@ REPLACEMENTS = [
         "    gSaveBlock2Ptr->catchComboSpecies = SPECIES_NONE;\n"
         "    gSaveBlock2Ptr->catchComboCount = 0;\n"
         "    nuzlockePrev ? FlagSet(FLAG_NUZLOCKE) : FlagClear(FLAG_NUZLOCKE);",
+        1,
+    ),
+    # --- main_menu.c: one-time QoL choice at new game (item 10, v1.6) ---
+    # There was no settings screen in the new-game flow: the options menu
+    # was only reachable from the title screen (ACTION_OPTION) and the Start
+    # menu. After the Birch speech and the naming screen, the game went
+    # straight to CB2_NewGame. Hook that single handoff: open the options
+    # menu once (full menu, all 13 options) and return to CB2_NewGame when
+    # it closes. Saving that menu marks the choice (see Options_SaveFromTask)
+    # and locks the 10 QoL options from then on.
+    (
+        "src/main_menu.c",
+        "static void Task_NewGameBirchSpeech_Cleanup(u8 taskId)\n"
+        "{\n"
+        "    if (!gPaletteFade.active)\n"
+        "    {\n"
+        "        FreeAllWindowBuffers();\n"
+        "        FreeAndDestroyMonPicSprite(gTasks[taskId].tLotadSpriteId);\n"
+        "        ResetAllPicSprites();\n"
+        "        SetMainCallback2(CB2_NewGame);\n"
+        "        DestroyTask(taskId);\n"
+        "    }\n"
+        "}",
+        "static void Task_NewGameBirchSpeech_Cleanup(u8 taskId)\n"
+        "{\n"
+        "    if (!gPaletteFade.active)\n"
+        "    {\n"
+        "        FreeAllWindowBuffers();\n"
+        "        FreeAndDestroyMonPicSprite(gTasks[taskId].tLotadSpriteId);\n"
+        "        ResetAllPicSprites();\n"
+        "        // GEN_SETTINGS_WIRING_V1 (item 10): one-time QoL choice. After the\n"
+        "        // Birch speech and naming, open the options menu once so the player\n"
+        "        // chooses the 10 QoL options (Shiny Rate, Catch Combo, Time Speed,\n"
+        "        // Exp Share, Auto Run, Instant Text, Auto Save, Run Shortcut,\n"
+        "        // Require Badge, Poison Damage) before the game starts. Saving that\n"
+        "        // menu marks the choice; from then on those options are locked and\n"
+        "        // only the 3 native options stay editable. Returns here via\n"
+        "        // gMain.savedCallback when the menu closes. (B saves at once, so\n"
+        "        // the player can keep the defaults with a single press.)\n"
+        "        OptionMenu_BeginNewGameChoice();\n"
+        "        gMain.savedCallback = CB2_NewGame;\n"
+        "        SetMainCallback2(CB2_InitOptionMenu);\n"
+        "        DestroyTask(taskId);\n"
+        "    }\n"
+        "}",
         1,
     ),
 ]

@@ -6,6 +6,15 @@ CORRIGIDO cacada-bugs 2026-12-08 (ver findings-pc-battle.md, achado PC-3):
 removido o load da paleta em BG_PLTT_ID(2) + array sSwShSidePanelAndPartyPal
 (sobrescrevia a paleta do painel "Pkmn Data"). Base: versao do repo main
 (com correcao #71 e migracao do bloco antigo), SHA 5d3ac979d0341ac4a292ab6eed93e66b89474a30cd4ec3ae50a28a66b387018e.
+CORRIGIDO bug5-PC 2026-12-08 (v1.5, "PC totalmente bugado / listras ciano"):
+removido o TilemapUtil_Update(TILEMAPID_PARTY_MENU) + ScheduleBgCopyTilemapToVram(1)
+de SwSh_RefinePartyAndSidePanelTilemaps(). Nesse ponto de InitSupplementalTilemaps
+o retangulo corrente do mapa ainda e o mapa INTEIRO (12x22); o Update desenhava o
+mapa inteiro da equipe sobre a area das caixas em visao de caixa (o vanilla so
+desenha as linhas 20-21 no topo). O retangulo certo e desenhado logo depois pelo
+proprio InitSupplementalTilemaps, que tambem agenda a copia para a VRAM — o
+Update/Schedule do refine era redundante E corrompia a tela. A migracao abaixo
+tambem atualiza blocos antigos que ainda tenham o Update prematuro.
 """
 
 from __future__ import annotations
@@ -18,12 +27,10 @@ SLICE_START = "// [GEN_SWSH_PC_SLICE_3]"
 SLICE_END = "// [/GEN_SWSH_PC_SLICE_3]"
 
 SLICE_3_BLOCK = """// [GEN_SWSH_PC_SLICE_3] Acabamento lateral/equipe e transicoes finas Sword/Shield
-// Correcao build #71: TilemapUtil_Update e usada por
-// SwSh_RefinePartyAndSidePanelTilemaps() logo abaixo, mas o bloco e inserido
-// antes dos prototipos TilemapUtil do arquivo (o prototipo vanilla fica
-// depois do ponto de insercao). Sem esta declaracao o agbcc diz
-// "implicit declaration" e trata o aviso como erro. Declaracao identica a
-// do vanilla, repetida aqui para garantir que o uso ja esteja declarado.
+// Correcao build #71: o bloco e inserido antes dos prototipos TilemapUtil do
+// arquivo (o prototipo vanilla fica depois do ponto de insercao). A declaracao
+// abaixo e mantida como marcador da #71; SwSh_RefinePartyAndSidePanelTilemaps()
+// NAO chama mais TilemapUtil_Update (ver CORRECAO bug5-PC dentro dela).
 static void TilemapUtil_Update(u8);
 #define SWSH_OPEN_EFFECT_SPEED       16
 #define SWSH_CLOSE_EFFECT_SPEED      16
@@ -54,8 +61,19 @@ static void SwSh_RefinePartyAndSidePanelTilemaps(void)
             sStorage->partyMenuTilemapBuffer[idx] = (u16)((sStorage->partyMenuTilemapBuffer[idx] & 0x0FFFu) | (1u << 12));
     }
 
-    TilemapUtil_Update(TILEMAPID_PARTY_MENU);
-    ScheduleBgCopyTilemapToVram(1);
+    // CORRECAO bug5-PC 2026-12-08 (causa raiz das "listras ciano"):
+    // NAO chamar TilemapUtil_Update(TILEMAPID_PARTY_MENU) aqui. Neste ponto
+    // de InitSupplementalTilemaps o retangulo corrente do mapa ainda e o mapa
+    // INTEIRO (12x22, definido por TilemapUtil_SetMap + SetPos); so DEPOIS
+    // desta chamada o else (visao de caixa, sInPartyMenu == FALSE) restringe
+    // o retangulo para as linhas 20-21 com TilemapUtil_SetRect. Um Update
+    // aqui desenhava o mapa inteiro da equipe (fill listrado ciano + cards
+    // dos slots) sobre a area das caixas em BG1 (x 80..175, y 0..175),
+    // cobrindo o papel de parede (BG2) e os icones da caixa (prioridade 2
+    // < BG1 prioridade 1). O proprio InitSupplementalTilemaps chama
+    // TilemapUtil_Update(TILEMAPID_PARTY_MENU) com o retangulo certo logo
+    // abaixo (nos dois ramos) e ScheduleBgCopyTilemapToVram(1) no fim — nao
+    // falta nenhum desenho nem copia por nao atualizar aqui.
 }
 
 static void SwSh_TunePcTransitions(void)
@@ -86,7 +104,15 @@ def apply_slice_3(content: str, force: bool = False) -> tuple[str, list[str]]:
                 content, flags=_re.DOTALL,
             )
             _old_block = _m.group(0) if _m else ""
-            if "static void TilemapUtil_Update(u8);" not in _old_block:
+            # Migracao: bloco pre-#71 (sem a declaracao) OU bloco com o
+            # TilemapUtil_Update prematuro (bug5-PC: desenhava o mapa inteiro
+            # da equipe sobre as caixas). O bloco novo mantem a declaracao
+            # (marcador da #71) e nao tem o Update prematuro.
+            _needs_migration = (
+                "static void TilemapUtil_Update(u8);" not in _old_block
+                or "TilemapUtil_Update(TILEMAPID_PARTY_MENU);" in _old_block
+            )
+            if _needs_migration:
                 pattern = _re.compile(
                     _re.escape(SLICE_START) + r".*?" + _re.escape(SLICE_END),
                     flags=_re.DOTALL,
@@ -94,7 +120,7 @@ def apply_slice_3(content: str, force: bool = False) -> tuple[str, list[str]]:
                 updated, count = pattern.subn(SLICE_3_BLOCK, content, count=1)
                 if count > 0 and updated != content:
                     content = updated
-                    changes.append("Bloco [GEN_SWSH_PC_SLICE_3] antigo atualizado com a declaracao de TilemapUtil_Update (build #71).")
+                    changes.append("Bloco [GEN_SWSH_PC_SLICE_3] antigo atualizado (declaracao de TilemapUtil_Update, build #71, e/ou remocao do Update prematuro, bug5-PC).")
                     block_present = True
                 else:
                     changes.append("Bloco [GEN_SWSH_PC_SLICE_3] ja presente; nenhuma alteracao aplicada (idempotente).")

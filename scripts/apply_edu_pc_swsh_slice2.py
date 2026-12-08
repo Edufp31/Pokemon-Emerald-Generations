@@ -5,6 +5,15 @@ em src/pokemon_storage_system.c.
 Uso:
   python3 apply_pc_swsh_slice2.py --dry-run
   python3 apply_pc_swsh_slice2.py --target src/pokemon_storage_system.c
+CORRIGIDO bug5-PC 2026-12-08 (v1.5, "PC totalmente bugado"): o painel
+WIN_DISPLAY_INFO movido para a direita (20,2,10x10) colidia com 3 coisas ao
+mesmo tempo — o botao CLOSE BOX (BG1 21..29 x 0..3, desenhado depois da janela
+no caso 7), a barra da equipe quando aberta (faixa x 20..21) e os icones da
+grade nova (cols 4-5, linhas 0-2, escondidos atras da janela opaca, BG1 pri 1
+> sprite pri 2) — e o sprite do mon exibido (196,46) ficava sobre o texto do
+painel. Geometria da janela e posicoes do sprite/mon exibido e do marking
+combo voltaram aos valores vanilla; a grade 6x5, o cursor e os icones de item
+foram mantidos (nao quebram nada).
 """
 
 from __future__ import annotations
@@ -21,10 +30,15 @@ SLICE2_HELPER_BLOCK = """
 #define SWSH_BOX_GRID_Y_BASE   42
 #define SWSH_BOX_GRID_X_STEP   22
 #define SWSH_BOX_GRID_Y_STEP   23
-#define SWSH_DISPLAY_MON_X     196
-#define SWSH_DISPLAY_MON_Y     46
-#define SWSH_MARKING_COMBO_X   188
-#define SWSH_MARKING_COMBO_Y   112
+#define SWSH_DISPLAY_MON_X     40
+#define SWSH_DISPLAY_MON_Y     48
+#define SWSH_MARKING_COMBO_X   40
+#define SWSH_MARKING_COMBO_Y   150
+// CORRECAO bug5-PC 2026-12-08: valores vanilla restaurados. Os valores
+// anteriores (196,46) / (188,112) punham o sprite de 64x64 do mon exibido
+// (prioridade 0) sobre o texto do painel lateral e sobre os icones da grade;
+// o marking combo ficava deslocado junto. Com o painel de volta a geometria
+// vanilla (abaixo), as posicoes vanilla voltam a ser as certas.
 
 static inline s16 SwSh_GetBoxSlotX(u8 col)
 {
@@ -87,13 +101,22 @@ REPLACEMENTS: list[tuple[str, str]] = [
     },""",
         """static const struct WindowTemplate sWindowTemplates[] =
 {
-    // [GEN_SWSH_PC_SLICE_2] Painel lateral direito estilo Sword/Shield
+    // CORRECAO bug5-PC 2026-12-08: geometria vanilla restaurada. O painel
+    // lateral direito (tilemapLeft 20, tilemapTop 2, 10x10) colidia com o
+    // botao CLOSE BOX (BG1 cols 21..29, linhas 0..3 — desenhado no caso 7,
+    // depois da janela no caso 2, e reescrito a cada UpdateCloseBoxButton),
+    // com a barra da equipe quando aberta (cols 20..21, linhas 2..11) e
+    // escondia os icones da grade nova (cols 4-5, linhas 0-2) atras da
+    // janela opaca em BG1 (prioridade 1 > prioridade 2 dos icones). A
+    // posicao vanilla (abaixo do mon exibido, canto inferior esquerdo) e a
+    // unica livre de conflitos: nao toca nos icones (x >= 84) nem no botao.
+    // O painel fica 9x7 de novo, baseBlock 0xC0 inalterado.
     [WIN_DISPLAY_INFO] = {
         .bg = 1,
-        .tilemapLeft = 20,
-        .tilemapTop = 2,
-        .width = 10,
-        .height = 10,
+        .tilemapLeft = 0,
+        .tilemapTop = 11,
+        .width = 9,
+        .height = 7,
         .paletteNum = 3,
         .baseBlock = 0xC0,
     },""",
