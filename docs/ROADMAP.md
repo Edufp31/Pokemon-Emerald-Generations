@@ -4,13 +4,15 @@
 - [x] Criar repositório privado do projeto
 - [x] Registrar requisitos e identidade do ROM Hack
 - [x] Identificar e registrar a ROM brasileira de referência
-- [ ] Selecionar uma base-fonte reproduzível
+- [x] Selecionar uma base-fonte candidata e fixar o commit de referência
 - [ ] Auditar licenças e compatibilidade dos recursos de terceiros
 
 ## Marco 1 — Base compilável
+- [x] Receber ROM retail USA/Europe e confirmar CRC32/MD5/SHA-1/SHA-256 de referência
+- [x] Criar workflow de CI com commit upstream fixado e verificação da ROM vanilla
 - [ ] Obter o código-fonte da base escolhida
 - [ ] Configurar compilação automatizada no GitHub Actions
-- [ ] Gerar ROM-base sem modificações próprias
+- [ ] Executar o primeiro build automatizado e validar a ROM-base
 - [ ] Confirmar inicialização e salvamento no mGBA
 - [ ] Guardar logs e checksum da build
 
