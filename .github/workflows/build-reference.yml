@@ -55,11 +55,11 @@ jobs:
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_edu_title.py" "$GITHUB_WORKSPACE/upstream"
 
-      - name: Apply EDUFP main menu
+      - name: Apply EDUFP main menu visual v1.2
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_edu_main_menu.py" "$GITHUB_WORKSPACE/upstream"
 
-      - name: Apply pt-BR translation v0.8
+      - name: Apply complete pt-BR translation v1.2
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_translation.py" "$GITHUB_WORKSPACE/upstream"
 
@@ -70,6 +70,18 @@ jobs:
       - name: Apply key-item wheel v1.0
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_edu_key_item_wheel.py" "$GITHUB_WORKSPACE/upstream"
+
+      - name: Apply SwSh party theme v1.2
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_party_swsh.py" "$GITHUB_WORKSPACE/upstream"
+
+      - name: Apply Journey-style starter selection v1.2
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_starter_v12.py" "$GITHUB_WORKSPACE/upstream"
+
+      - name: Apply cheap summary slice v1.2
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_summary.py" "$GITHUB_WORKSPACE/upstream"
 
       - name: Compile Generations gameplay baseline
         working-directory: upstream
@@ -98,7 +110,7 @@ jobs:
         run: |
           {
             echo "Project: Pokemon Emerald Generations"
-            echo "Build stage: gameplay prototype v1.0 with EDUFP title screen, full pt-BR translation, Vanilla+ battle backgrounds and key-item wheel"
+            echo "Build stage: gameplay prototype v1.2 with EDUFP title screen, main-menu visual, Journey-style starter selection, clean Birch intro, full pt-BR translation, Vanilla+ battle backgrounds, key-item wheel, SwSh party theme and cheap summary slice"
             echo "Reference repository: Mickosis/Modern_Emerald"
             echo "Reference commit: ff218fcf18679e87e61a2b2523c83aa9e3f0df69"
             echo "Generations changes applied:"
@@ -106,10 +118,16 @@ jobs:
             echo "- Nine starter species with Kanto/Johto/Hoenn pages"
             echo "- Stronger AI flags and healing-item stocks for major trainers"
             echo "- EDUFP title screen: falling letters EMERALD / GENERATIONS / EDUFP, then blinking PRESS START"
-            echo "- v0.7: main menu CONTINUAR / NOVO JOGO / OPCOES in pt-BR, no Mystery Gift/Events, starter shown in save info, emerald panels and help line, Birch intro in pt-BR"
+            echo "- v0.7: main menu CONTINUAR / NOVO JOGO / OPCOES in pt-BR, no Mystery Gift/Events; starter line omitted (VAR_STARTER_MON unreliable for 9 starters; see v1.2 sentinel fix)"
             echo "- v0.8: full pt-BR translation (13,947 strings, Jo5-K + ChatGPT batch 01 + in-house), move names English, no accents"
             echo "- v0.9: Vanilla+ battle backgrounds (RavePossum/Ruki) - 12 terrains, gym leaders on Stadium, Magma/Aqua hideouts on Building, terrain still follows the map"
             echo "- v1.0: ORAS-style key-item wheel (SELECT) - up to 4 registered key items, one per D-Pad direction, vanilla-window chooser; save layout change (registeredItemsExtra[3]), old test saves break"
+            echo "- v1.2: main-menu visual - ChatGPT Hoenn sunrise scenery (508 tiles, 256 colours, BG2) + EDUFP wordmark sprites + emerald frame recolor + help line + starter line in save info (VAR_GIFT_UNUSED_1 sentinel, index+1)"
+            echo "- v1.2: Journey-style starter selection - clean white boxes with blue border, list left / preview right with divider + category, Prof. Birch nameplate, partner question, SIM/NAO confirm; fixes preview-box VRAM flush, left-edge text clipping, battle-zoom on preview sprite"
+            echo "- v1.2: Birch intro - clean light blue/white gradient background, light-blue oval, blue-grey message-box frame (vanilla art recolored, no new tiles)"
+            echo "- v1.2: SwSh-style party theme (Slice 1) - red diagonal background + Pokeball motif, palettes 1-2 remapped; vanilla party logic unchanged, no save change"
+            echo "- v1.2: complete pt-BR translation (14,259 strings, 99.95%, Jo5-K + ChatGPT batch 01 + in-house), move names English, no accents - incl. 286 deferred review strings + 26 data/event_scripts.s strings the export had missed; SELECT hint fixed (MOCHILA, with \$ terminator)"
+            echo "- v1.2: cheap summary slice (Gemini) - nature colours in BufferStat (green for +10%, red for -10%), IV/EV cycle on the Skills tab, rename from the Info tab (DoNamingScreen); only src/pokemon_summary_screen.c changes, no save change"
             echo "Still pending: graphics polish, complete capture/evolution audit, mGBA text-width check"
             echo "Vanilla retail build SHA-1:"
             sha1sum vanilla_emerald_verified.gba
@@ -125,20 +143,20 @@ jobs:
           python3 tools/make_bps.py \
             "$GITHUB_WORKSPACE/vanilla_emerald_verified.gba" \
             pokeemerald.gba \
-            "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.0_test.bps"
+            "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.2_test.bps"
           {
             echo "BPS patch SHA-256:"
-            sha256sum "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.0_test.bps"
+            sha256sum "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.2_test.bps"
             echo "BPS patch size:"
-            stat -c "%s bytes" "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.0_test.bps"
+            stat -c "%s bytes" "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.2_test.bps"
           } >> "$GITHUB_WORKSPACE/build-report.txt"
 
       - name: Upload Generations test patch and report (no ROM binary)
         uses: actions/upload-artifact@v4
         with:
-          name: pokemon-emerald-generations-v1.0-test-build
+          name: pokemon-emerald-generations-v1.2-test-build
           path: |
-            Pokemon_Emerald_Generations_1.0_test.bps
+            Pokemon_Emerald_Generations_1.2_test.bps
             build-report.txt
           if-no-files-found: error
 ---
