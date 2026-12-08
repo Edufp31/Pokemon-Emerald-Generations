@@ -1,9 +1,18 @@
-# Learnset cumulativo de todas as evoluções — script pronto para revisão
+# Learnset cumulativo de todas as evoluções — script CORRIGIDO para revisão
 
 Data: 2026-12-08
-Assunto: Learnset (v1.6) — script pronto, 213 entradas, teto 32
+Assunto: Learnset (v1.6) — script CORRIGIDO, 214 entradas, teto 32
 
-Oi, Muzi. Segue o script completo embutido abaixo (é só salvar como
+Oi, Muzi. **CORREÇÃO do recado anterior (commit 69788e6b): o Eduardo
+reverteu a decisão do Volt Tackle às 20:42 — "Volt Tackle tambem
+pode".** O Raichu AGORA APRENDE Volt Tackle @50 por herança. Descarte
+a versão anterior deste recado e use só esta: o script embutido abaixo
+é o corrigido (214 entradas, não 213). Se você já tinha aplicado a
+versão anterior localmente para testar, volte para uma árvore vanilla
+limpa antes de rodar esta — o script falha barulhento no estado
+aplicado da v1 (totais 5113 ≠ 5114), que é o comportamento desejado.
+
+Segue o script completo embutido abaixo (é só salvar como
 `scripts/apply_learnset_all_evos.py` e adicionar o step na cadeia —
 sugestão: passo novo 46, depois do passo 45 e antes do Compile, mesmo
 precedente do DexNav). O relatório de testes está no fim deste recado.
@@ -19,19 +28,19 @@ precedente do DexNav). O relatório de testes está no fim deste recado.
   nenhuma entrada da tabela vanilla do filho, no nível do pai. Se o
   filho já tem o golpe em qualquer nível, pula (o timing do filho
   vence). Adds deduplicados **por golpe**.
-- **213 entradas adicionadas** (174 sem transitividade), **80 filhos**
-  ganham algum add, total final 5113 entradas (era 4900). Tabelas
+- **214 entradas adicionadas** (175 sem transitividade), **80 filhos**
+  ganham algum add, total final 5114 entradas (era 4900). Tabelas
   reescritas saem ordenadas por nível.
 - **Teto: `MAX_LEVEL_UP_MOVES` 20 → 32** (`include/constants/pokemon.h:202`).
   Acima de 20 após o merge, só: **Sceptile 26, Blaziken 23, Grovyle 21**.
   O Sceptile já tinha 21 entradas no vanilla (a 21ª é Detect @54,
   inalcançável com o teto 20 — o bump conserta isso de quebra).
-- **Volt Tackle @50 no Raichu excluído** (decisão do Eduardo). O Raichu
-  ainda ganha Charm @1 e Sweet Kiss @11 (do Pichu, via Pikachu
-  mergeado). Correção de premissa: neste pin Volt Tackle **não** é egg
-  move de ninguém (zero ocorrências em `egg_moves.h`); é level-up do
-  Pikachu @50. Motivo registrado: manter Volt Tackle exclusivo do
-  Pikachu.
+- **Volt Tackle @50 no Raichu INCLUÍDO** (reversão da decisão do
+  Eduardo às 20:42; antes excluído por decisão dele às 20:13). O Raichu
+  ganha Charm @1, Sweet Kiss @11 e Volt Tackle @50 (do Pichu, via
+  Pikachu mergeado). Correção de premissa (continua valendo): neste pin
+  Volt Tackle **não** é egg move de ninguém (zero ocorrências em
+  `egg_moves.h`); é level-up do Pikachu @50.
 - Shedinja e Masquerain (as 2 tabelas fora de ordem no vanilla) são
   reordenadas como parte do merge.
 - Nada de egg moves, TM/HM, tutor, ponteiros ou layout de save
@@ -46,26 +55,26 @@ medição no pin ff218fc (duas implementações independentes + este script)
 
 | Métrica | Este script | Medidor (`merge.json`) | Briefing |
 |---|---|---|---|
-| Adds com transitividade | **213** | 186 | 219 |
-| Adds sem transitividade | **174** | 147 | 181 |
+| Adds com transitividade | **214** | 186 | 219 |
+| Adds sem transitividade | **175** | 147 | 181 |
 | Skips | 1889 entradas / 1824 pares | 1864 / 1799 | 166 |
 
 Reconciliação exata com o número do medidor (186), sem ajuste na mão:
 o script de medição usava um regex que só aceita até 3 evoluções por
 espécie, então **perdeu Eevee (5) e Tyrogue (4)** — 176 relações em vez
-de 184 — e o 186 dele **inclui** o Volt Tackle @50 do Raichu (medido
-antes da exclusão): `186 + 28 (Eevee 25 + Tyrogue 3) − 1 (Volt Tackle)
-= 213`, e `147 + 28 − 1 = 174`; skips `1864 + 25 = 1889`. Restrito às
-176 relações do medidor e com Volt Tackle incluído, este script
-reproduz exatamente 186/147 e 1864/1799 (o `--merge-json` prova isso
-por filho: 72 idênticos; os 8 a mais são Eevee/Tyrogue).
+de 184 — e o 186 dele **inclui** o Volt Tackle @50 do Raichu, que este
+script também inclui: `186 + 28 (Eevee 25 + Tyrogue 3) = 214`, e
+`147 + 28 = 175`; skips `1864 + 25 = 1889`. Restrito às 176 relações
+do medidor e com Volt Tackle incluído, este script reproduz exatamente
+186/147 e 1864/1799 (o `--merge-json` prova isso por filho: 72
+idênticos; os 8 a mais são Eevee/Tyrogue).
 
-**Falta explicar: 219 − 213 = 6.** A causa estrutural da diferença é
+**Falta explicar: 219 − 214 = 5.** A causa estrutural da diferença é
 que as tabelas vanilla já são quase "mergeadas" (a forma evoluída
 re-lista os golpes da pré-evolução no nível 1), então só 80 dos 184
 filhos ganham algum add. Se a conta original do 219 existir, vale
 confrontar — pode ter sido medida sobre outra árvore. O script falha
-barulhento se o cálculo der outro número que não 213, então ele não
+barulhento se o cálculo der outro número que não 214, então ele não
 aceita 219 silenciosamente.
 
 ## O que você verifica na cadeia
@@ -78,7 +87,7 @@ aceita 219 silenciosamente.
    toolchain ausente): conferir, por exemplo, que Ivysaur → Venusaur
    mantém Vine Whip @10 no caminho de level-up, e que o Detect @54 do
    Sceptile aparece no reaprender.
-3. Me responder sobre os 6 restantes do 219 (ver acima).
+3. Me responder sobre os 5 restantes do 219 (ver acima).
 
 ## Script completo — `scripts/apply_learnset_all_evos.py`
 
@@ -133,8 +142,8 @@ implementacoes, 15+ variantes) NAO reproduz 219/181/166 com nenhuma
 variante -- e este script tambem nao. Os numeros que ESTE script verifica
 sao os medidos corretamente no pin:
 
-    adds COM transitividade: 213          (briefing: 219; medidor: 186)
-    adds SEM transitividade: 174          (briefing: 181; medidor: 147)
+    adds COM transitividade: 214          (briefing: 219; medidor: 186)
+    adds SEM transitividade: 175          (briefing: 181; medidor: 147)
     skips: 1889 entradas / 1824 pares (filho, golpe) distintos
                                            (medidor: 1864 / 1799)
 
@@ -142,15 +151,15 @@ Reconciliacao EXATA com o numero do medidor (186), sem ajuste na mao:
 o script de medicao usava um regex que so aceita ate 3 evolucoes por
 especie (`\\{\\{([^}]*)\\}\\s*(?:,\\s*\\{([^}]*)\\})?\\s*(?:,\\s*\\{([^}]*)\\})?\\}`),
 entao ele PERDEU as 9 entradas multi-linha de Eevee (5) e Tyrogue (4) --
-176 relacoes em vez de 184. E o 186 dele INCLUI o Volt Tackle @50 do
-Raichu (medido antes da exclusao). A conta fecha nos dois modos:
+176 relacoes em vez de 184. O 186 dele INCLUI o Volt Tackle @50 do
+Raichu, e este script tambem o inclui (ver REVERSAO abaixo). A conta
+fecha nos dois modos:
 
     186 (medidor, 176 relacoes, COM Volt Tackle)
     + 28 (Eevee 5 filhos x 5 adds + Tyrogue 3 filhos x 1 add)
-    -  1 (Volt Tackle @50 no Raichu, excluido por decisao do Eduardo)
-    = 213
+    = 214
 
-    147 + 28 - 1 = 174 (sem transitividade). Skips: 1864 + 25 = 1889
+    147 + 28 = 175 (sem transitividade). Skips: 1864 + 25 = 1889
     (as 9 relacoes que faltavam contribuem 28 adds + 25 skips).
 
 Ou seja: restrito as 176 relacoes do medidor e com Volt Tackle incluido,
@@ -164,16 +173,18 @@ ganham nada. O 166 do briefing nao se reproduz em nenhuma definicao
 razoavel de skip (107 filho-depois-do-pai, 400 niveis diferentes, 1799
 pares distintos...); nao e afirmado aqui.
 
-EXCLUSAO -- VOLT TACKLE
-------------------------
-So a entrada `Raichu <- Volt Tackle @50` e excluida (decisao do Eduardo).
-O Raichu ainda ganha Charm @1 e Sweet Kiss @11 (vindos do Pichu via
-tabela mergeada do Pikachu). CORRECAO DE PREMISSA: neste pin Volt Tackle
+REVERSAO -- VOLT TACKLE INCLUIDO
+---------------------------------
+A entrada `Raichu <- Volt Tackle @50` foi INCLUIDA no merge, como
+qualquer outro golpe herdado: o Raichu aprende Volt Tackle @50 por
+heranca (via Pikachu @50). Historico: na primeira versao ela era
+EXCLUIDA por decisao do Eduardo (20:13, 2026-12-08); as 20:42 do mesmo
+dia ele REVERTEU ("Volt Tackle tambem pode"). O Raichu ganha ainda
+Charm @1 e Sweet Kiss @11 (vindos do Pichu via tabela mergeada do
+Pikachu). CORRECAO DE PREMISSA (continua valendo): neste pin Volt Tackle
 NAO e egg move de ninguem (zero ocorrencias em egg_moves.h); e level-up
-do Pikachu @50 (e de Electrode @1, Plusle @50, Minun @50). O motivo da
-exclusao e "manter Volt Tackle exclusivo do Pikachu", nao "porque e egg
-move". Sem transitividade o Raichu ganharia SO o Volt Tackle -- ou seja,
-sem transitividade + exclusao, o Raichu nao ganharia nada.
+do Pikachu @50 (e de Electrode @1, Plusle @50, Minun @50). Sem
+transitividade o Raichu ganha SO o Volt Tackle.
 
 TETO -- DECISAO: 32
 -------------------
@@ -249,17 +260,14 @@ from pathlib import Path
 EXPECTED_RELATIONS = 184          # pares (pai, filho) unicos em evolution.h
 EXPECTED_TABLES = 414             # tabelas em level_up_learnsets.h
 EXPECTED_VANILLA_ENTRIES = 4900   # entradas LEVEL_UP_MOVE no vanilla
-EXPECTED_ADDS = 213               # COM transitividade, SEM Volt Tackle @50
-EXPECTED_ADDS_NO_TRANS = 174      # SEM transitividade, SEM Volt Tackle @50
+EXPECTED_ADDS = 214               # COM transitividade, COM Volt Tackle @50
+EXPECTED_ADDS_NO_TRANS = 175      # SEM transitividade, COM Volt Tackle @50
 EXPECTED_SKIPS_ENTRIES = 1889     # entradas-pai puladas (golpe ja no filho)
 EXPECTED_SKIPS_DISTINCT = 1824    # pares (filho, golpe) distintos pulados
-EXPECTED_FINAL_ENTRIES = EXPECTED_VANILLA_ENTRIES + EXPECTED_ADDS  # 5113
+EXPECTED_FINAL_ENTRIES = EXPECTED_VANILLA_ENTRIES + EXPECTED_ADDS  # 5114
 EXPECTED_OVER_20 = {"SCEPTILE": 26, "BLAZIKEN": 23, "GROVYLE": 21}
 NEW_CAP = 32
 OLD_CAP = 20
-
-# Exclusao por decisao do Eduardo: (filho, golpe, nivel). So esta entrada.
-EXCLUDED = {("RAICHU", "MOVE_VOLT_TACKLE", 50)}
 
 LEARNSETS_REL = "src/data/pokemon/level_up_learnsets.h"
 POINTERS_REL = "src/data/pokemon/level_up_learnset_pointers.h"
@@ -413,8 +421,7 @@ def compute_merge(species_tables: dict[str, list[tuple[int, str]]],
     existe em nenhuma entrada da tabela VANILLA do filho; pular caso
     contrario. Adds deduplicados POR GOLPE (o `seen` por filho): a
     primeira ocorrencia (menor nivel, pois a tabela do pai ja vem
-    ordenada) vence. A exclusao de Volt Tackle nao conta como add nem
-    como skip.
+    ordenada) vence.
     """
     vanilla_moves = {sp: {mv for _, mv in entries}
                      for sp, entries in species_tables.items()}
@@ -423,7 +430,6 @@ def compute_merge(species_tables: dict[str, list[tuple[int, str]]],
     adds = 0
     skips_entries = 0
     skips_pairs: set[tuple[str, str]] = set()
-    excluded = 0
     dup_parent = 0
     adds_per_child: dict[str, list[tuple[int, str]]] = {}
     for child in order:
@@ -432,9 +438,6 @@ def compute_merge(species_tables: dict[str, list[tuple[int, str]]],
         for parent in parents_of.get(child, []):
             src = merged[parent] if transitive else species_tables[parent]
             for lvl, mv in src:
-                if (child, mv, lvl) in EXCLUDED:
-                    excluded += 1
-                    continue
                 if mv in vanilla_moves[child]:
                     skips_entries += 1
                     skips_pairs.add((child, mv))
@@ -456,7 +459,6 @@ def compute_merge(species_tables: dict[str, list[tuple[int, str]]],
         "adds": adds,
         "skips_entries": skips_entries,
         "skips_distinct": len(skips_pairs),
-        "excluded": excluded,
         "dup_parent": dup_parent,
         "adds_per_child": adds_per_child,
     }
@@ -553,7 +555,7 @@ def build_new_contents(repo: Path) -> dict:
             f"{EXPECTED_ADDS}. Nao ajuste o numero na mao: a divergencia "
             f"provavel e a arvore (outro pin) ou o parser de evolucoes. "
             f"Referencia: o medidor achou 186 em 176 relacoes (perdeu "
-            f"Eevee/Tyrogue) COM Volt Tackle; 186 + 28 - 1 = 213.")
+            f"Eevee/Tyrogue) COM Volt Tackle; 186 + 28 = 214.")
     if no_trans["adds"] != EXPECTED_ADDS_NO_TRANS:
         raise Fail(f"Adds SEM transitividade: calculado "
                    f"{no_trans['adds']}, esperado {EXPECTED_ADDS_NO_TRANS}.")
@@ -636,9 +638,10 @@ def build_new_contents(repo: Path) -> dict:
                    f"esperado {EXPECTED_OVER_20}.")
     if max(final_counts.values()) > NEW_CAP:
         raise Fail("Alguma tabela passa do teto novo 32.")
-    raichu_moves = {mv for _, mv in new_tables[sp2tab["RAICHU"]]}
-    if "MOVE_VOLT_TACKLE" in raichu_moves:
-        raise Fail("Raichu ganhou Volt Tackle -- a exclusao falhou.")
+    raichu = new_tables[sp2tab["RAICHU"]]
+    if (50, "MOVE_VOLT_TACKLE") not in raichu:
+        raise Fail("Raichu nao ganhou Volt Tackle @50 por heranca "
+                   "(reversao da decisao do Eduardo).")
     pikachu = new_tables[sp2tab["PIKACHU"]]
     if (50, "MOVE_VOLT_TACKLE") not in pikachu:
         raise Fail("Pikachu perdeu o Volt Tackle @50 (nao deveria mudar).")
@@ -656,7 +659,6 @@ def build_new_contents(repo: Path) -> dict:
         "adds_no_trans": no_trans["adds"],
         "skips_entries": result["skips_entries"],
         "skips_distinct": result["skips_distinct"],
-        "excluded": result["excluded"],
         "dup_parent": result["dup_parent"],
         "kids": len(result["adds_per_child"]),
         "reordered": sorted(reordered),
@@ -673,17 +675,15 @@ def cross_check_merge_json(info: dict, json_path: Path) -> None:
 
     O merge.json foi medido em 176 relacoes (sem Eevee/Tyrogue) e COM o
     Volt Tackle do Raichu. Esperado: igualdade exata para os 72 filhos
-    dele (menos a entrada excluida do Raichu) e exatamente 8 filhos a
-    mais aqui (os 5 do Eevee + os 3 do Tyrogue).
+    dele e exatamente 8 filhos a mais aqui (os 5 do Eevee + os 3 do
+    Tyrogue).
     """
     data = json.loads(json_path.read_text(encoding="utf-8"))
     ref = data.get("adds_per_child", {})
     mine = {sp: sorted((lvl, mv) for lvl, mv in lst)
             for sp, lst in info["adds_per_child"].items()}
     for child, entries in ref.items():
-        expected = sorted(
-            (e["level"], e["move"]) for e in entries
-            if (child, e["move"], e["level"]) not in EXCLUDED)
+        expected = sorted((e["level"], e["move"]) for e in entries)
         if mine.get(child) != expected:
             raise Fail(f"Cross-check merge.json: {child}: calculado "
                        f"{mine.get(child)}, medidor {expected}.")
@@ -712,9 +712,8 @@ def print_summary(info: dict, dry_run: bool) -> None:
           f"(esperado {EXPECTED_ADDS_NO_TRANS})")
     print(f"[{tag}] skips: {info['skips_entries']} entradas / "
           f"{info['skips_distinct']} pares (filho, golpe) distintos")
-    print(f"[{tag}] excluidos: {info['excluded']} "
-          f"(Raichu <- Volt Tackle @50); entradas duplicadas do pai "
-          f"descartadas pelo dedup por golpe: {info['dup_parent']}")
+    print(f"[{tag}] entradas duplicadas do pai descartadas pelo dedup "
+          f"por golpe: {info['dup_parent']}")
     print(f"[{tag}] filhos com adds: {info['kids']} (80); "
           f"total final de entradas: {info['final_total']}")
     print(f"[{tag}] acima de 20: " +
@@ -750,7 +749,7 @@ def applied_state_ok(repo: Path) -> bool:
     for entries in tables.values():
         if [lvl for lvl, _ in entries] != sorted(lvl for lvl, _ in entries):
             return False
-    if "MOVE_VOLT_TACKLE" in {mv for _, mv in tables[sp2tab["RAICHU"]]}:
+    if (50, "MOVE_VOLT_TACKLE") not in tables[sp2tab["RAICHU"]]:
         return False
     cap = CAP_RE.findall(poke_text)
     if not cap or int(cap[0][1]) != NEW_CAP:
@@ -793,9 +792,9 @@ def main() -> int:
 
     # Idempotencia: se o merge ja esta aplicado, o calculo sobre a
     # arvore atual da 0 adds (tudo ja presente) -- build_new_contents
-    # falharia no 213, entao o estado aplicado e detectado antes.
+    # falharia no 214, entao o estado aplicado e detectado antes.
     if applied_state_ok(repo):
-        print("[SKIP] Learnset ja aplicado (adds 0, totais 5113, teto "
+        print("[SKIP] Learnset ja aplicado (adds 0, totais 5114, teto "
               "32). Nada a fazer.")
         return 0
 
@@ -858,16 +857,24 @@ if __name__ == "__main__":
 
 - `py_compile` OK.
 - `--dry-run` e aplicação contra cópias avulsas dos 4 `.h` em `/tmp`
-  (nunca a árvore vanilla, nunca git/make nela): adds 213/174, skips
-  1889/1824, 80 filhos com adds, total final 5113, Sceptile 26 /
-  Blaziken 23 / Grovyle 21, Raichu sem Volt Tackle, Pikachu mantém
-  Volt Tackle @50, Shedinja/Masquerain ordenadas.
+  (arquivos do pin baixados de `raw.githubusercontent.com`, hashes
+  conferidos byte a byte com a cópia local do vanilla; nunca a árvore
+  vanilla, nunca git/make nela): adds 214/175, skips 1889/1824
+  (inalterados — o Raichu não tinha o golpe, então ele virou add, não
+  skip), 80 filhos com adds, total final 5114, Sceptile 26 /
+  Blaziken 23 / Grovyle 21, Raichu **com** Volt Tackle @50 (14
+  entradas), Pikachu mantém Volt Tackle @50, Shedinja/Masquerain
+  ordenadas.
 - Hash idêntico dry-run vs aplicação (`learnsets.h`
-  `79474311…`, `pokemon.h` `1ecca548…`).
+  `30aefed1…`, `pokemon.h` `1ecca548…`).
 - Verificação independente do arquivo aplicado: 414 tabelas, todas
-  ordenadas, nenhuma duplicata nova, nenhuma entrada vanilla perdida;
-  byte a byte, nenhuma linha vanilla some e exatamente 213 linhas novas.
-- Cross-check `--merge-json`: 72 filhos idênticos ao medidor.
+  ordenadas, nenhuma duplicata nova (a única duplicata (nível, golpe)
+  é a do Ivysaur, POISON_POWDER @15 duas vezes, que já existe no
+  vanilla), nenhuma entrada vanilla perdida; diff: 216 linhas `+`
+  (214 adds + 2 reemitidas das reordenadas) e 2 linhas `−` (os 2
+  golpes reordenados).
+- Cross-check `--merge-json`: 72 filhos idênticos ao medidor
+  (igualdade exata agora, inclusive o Volt Tackle do Raichu).
 - Idempotência: 2ª execução `SKIP`, exit 0, hashes inalterados;
   `--check` 0 após aplicar, 2 no vanilla.
 - Falha barulhenta: árvore adulterada (1 entrada removida) → `[ERRO]
@@ -878,7 +885,7 @@ if __name__ == "__main__":
 ## O que preciso de resposta
 
 1. Confirmação da aplicação na cadeia (passo 46) e do resultado da build.
-2. O que fazer com os 6 restantes do 219 — existe a conta original?
+2. O que fazer com os 5 restantes do 219 — existe a conta original?
 3. Se o teste no mGBA confirmou os exemplos acima.
 
 — Jim
