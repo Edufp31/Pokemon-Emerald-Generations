@@ -1,0 +1,92 @@
+name: Build Emerald reference baseline
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - ".github/workflows/build-reference.yml"
+      - "config/**"
+      - "docs/**"
+      - "patches/**"
+      - "scripts/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-reference:
+    name: Compile pinned Modern Emerald reference
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout project metadata
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned reference source
+        uses: actions/checkout@v4
+        with:
+          repository: Mickosis/Modern_Emerald
+          ref: ff218fcf18679e87e61a2b2523c83aa9e3f0df69
+          path: upstream
+          fetch-depth: 0
+
+      - name: Install toolchain dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential gcc-arm-none-eabi binutils-arm-none-eabi \
+            libpng-dev git perl python3
+
+      - name: Build agbcc
+        working-directory: upstream
+        run: |
+          git clone --depth 1 https://github.com/pret/agbcc.git agbcc
+          cd agbcc
+          ./build.sh
+          ./install.sh ..
+          cd ..
+          rm -rf agbcc
+
+      - name: Compile reference baseline
+        working-directory: upstream
+        run: |
+          make -f make_tools.mk -j"$(nproc)"
+          make -j"$(nproc)"
+          test -s pokeemerald.gba
+
+      - name: Rebuild and verify the vanilla retail base
+        working-directory: upstream
+        run: |
+          git worktree add /tmp/vanilla_build b75f28d0
+          find /tmp/vanilla_build -name "*.pal" -exec perl -pi -e 's/\r?\n/\r\n/' {} +
+          rm -rf /tmp/vanilla_build/tools/agbcc
+          ln -s "$GITHUB_WORKSPACE/upstream/tools/agbcc" /tmp/vanilla_build/tools/agbcc
+          make -C /tmp/vanilla_build -f make_tools.mk -j"$(nproc)"
+          make -C /tmp/vanilla_build -j"$(nproc)"
+          (
+            cd /tmp/vanilla_build
+            sha1sum -c rom.sha1
+          )
+          cp /tmp/vanilla_build/pokeemerald.gba "$GITHUB_WORKSPACE/vanilla_emerald_verified.gba"
+          git worktree remove --force /tmp/vanilla_build
+
+      - name: Write build report
+        run: |
+          {
+            echo "Project: Pokemon Emerald Generations"
+            echo "Reference repository: Mickosis/Modern_Emerald"
+            echo "Reference commit: ff218fcf18679e87e61a2b2523c83aa9e3f0df69"
+            echo "Vanilla retail build SHA-1:"
+            sha1sum vanilla_emerald_verified.gba
+            echo "Reference Modern Emerald output:"
+            stat -c "Size: %s bytes" upstream/pokeemerald.gba
+            sha256sum upstream/pokeemerald.gba
+          } > build-report.txt
+          cat build-report.txt
+
+      - name: Upload build report only
+        uses: actions/upload-artifact@v4
+        with:
+          name: emerald-reference-build-report
+          path: build-report.txt
+          if-no-files-found: error
