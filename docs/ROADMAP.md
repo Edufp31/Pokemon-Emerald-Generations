@@ -1,52 +1,56 @@
 # Roadmap — Pokémon Emerald: Generations
 
-## Marco 0 — Preparação (em andamento)
+## Marco 0 — Preparação
 - [x] Criar repositório privado do projeto
 - [x] Registrar requisitos e identidade do ROM Hack
 - [x] Identificar e registrar a ROM brasileira de referência
-- [x] Selecionar uma base-fonte candidata e fixar o commit de referência
-- [ ] Auditar licenças e compatibilidade dos recursos de terceiros
+- [x] Receber ROM retail USA/Europe e confirmar hashes de referência
+- [x] Fixar o commit de Modern Emerald usado como base técnica
+- [x] Registrar os recursos de acompanhante e encontros selvagens visíveis
+- [ ] Auditar licenças e atribuições de recursos de terceiros
 
 ## Marco 1 — Base compilável
-- [x] Receber ROM retail USA/Europe e confirmar CRC32/MD5/SHA-1/SHA-256 de referência
-- [x] Criar workflow de CI com commit upstream fixado e verificação da ROM vanilla
-- [ ] Obter o código-fonte da base escolhida
-- [ ] Configurar compilação automatizada no GitHub Actions
-- [ ] Executar o primeiro build automatizado e validar a ROM-base
-- [ ] Confirmar inicialização e salvamento no mGBA
-- [ ] Guardar logs e checksum da build
+- [x] Criar workflow de CI com compilador ARM/agbcc
+- [x] Compilar a base Modern Emerald no GitHub Actions
+- [x] Reconstruir e conferir o SHA-1 da base retail
+- [x] Gerar e validar um patch BPS de referência
+- [x] Adicionar script inicial de aplicação das mudanças Generations
+- [ ] Executar e aprovar a primeira build com o script Generations
+- [ ] Abrir a build modificada no mGBA e testar salvamento
 
-## Marco 2 — Pokédex e progressão
-- [ ] Habilitar as 386 espécies das Gerações I–III
-- [ ] Remover conteúdo posterior à Geração III, caso a base inclua
-- [ ] Disponibilizar os nove iniciais na escolha inicial
-- [ ] Criar métodos de obtenção internos para as 386 espécies
-- [ ] Adaptar evoluções dependentes de troca/evento/conectividade
-- [ ] Validar Pokédex, capturas, evoluções e salvamento
+## Marco 2 — Iniciais e progressão
+- [x] Escrever a implementação de seleção em três páginas para os nove iniciais
+- [ ] Compilar e testar a seleção dos nove iniciais
+- [ ] Validar o primeiro Pokémon recebido e o acompanhante após a escolha
+- [ ] Confirmar que apenas espécies das Gerações I–III estão disponíveis
+- [ ] Criar/confirmar métodos de obtenção internos para as 386 espécies
+- [ ] Adaptar e testar evoluções dependentes de troca/evento/conectividade
 
-## Marco 3 — Localização
-- [ ] Preservar português brasileiro em menus, diálogos e itens
-- [ ] Exibir nomes de golpes em inglês
-- [ ] Preservar efeitos, tipos, potência, precisão, PP e animações dos golpes
-- [ ] Testar acentuação e largura das caixas de texto
+## Marco 3 — Batalhas
+- [x] Definir modo Normal único, sem seletor Hard/Hardcore
+- [x] Adicionar script para IA mais competente em treinadores importantes
+- [x] Adicionar estoques de itens de cura a líderes e chefes
+- [ ] Compilar e testar os itens de treinador em batalha
+- [ ] Revisar movesets de líderes, rivais, Aqua/Magma, Elite e Campeão
+- [ ] Testar progressão e justiça de dificuldade com todos os nove iniciais
 
-## Marco 4 — Exploração
-- [ ] Pokémon do primeiro slot seguindo o jogador
-- [ ] Pokémon selvagens visíveis em áreas compatíveis
-- [ ] Comportamentos de aproximação/fuga/observação, se suportados
-- [ ] Validar transições, portas, cavernas, água, bicicleta e surfe
+## Marco 4 — Localização
+- [ ] Portar a tradução pt-BR para a base decompilada
+- [ ] Exibir nomes de golpes em inglês em todas as telas
+- [ ] Preservar atributos, efeitos e animações dos golpes
+- [ ] Testar acentuação, largura de texto, menus e salvamento
 
-## Marco 5 — Dificuldade
-- [ ] Equipes de treinadores reconstruídas com funções e cobertura
-- [ ] Rivais com progressão coerente
-- [ ] Líderes, Equipe Aqua/Magma, Elite e Campeão ajustados
-- [ ] Testar a campanha com diferentes iniciais
-- [ ] Evitar dificuldade baseada apenas em níveis inflados
+## Marco 5 — Gráficos e identidade
+- [x] Criar conceito de title/loading screen 240x160 com marca EDUFP
+- [ ] Converter o conceito para tiles/paleta GBA
+- [ ] Integrar a tela de abertura no fluxo de inicialização
+- [ ] Aprimorar sprites de forma coerente com a arte de Emerald
+- [ ] Testar gráficos, paletas e VRAM em áreas com acompanhantes e selvagens
 
 ## Marco 6 — Distribuição
 - [ ] Regressão completa de estabilidade
-- [ ] Testar em mGBA
-- [ ] Gerar patch BPS/UPS a partir de uma ROM-base compatível
+- [ ] Testar a ROM final no mGBA
+- [ ] Gerar patch BPS contra a ROM retail compatível
 - [ ] Publicar notas de versão, hashes e instruções de aplicação
 
-**Status:** nenhuma ROM personalizada foi compilada ainda. Cada marco será marcado como concluído somente após evidência de build/teste.
+**Status atual:** o primeiro script Generations e a automação de build foram commitados, mas ainda precisam de execução. A localização pt-BR e a tela EDUFP ainda não estão integradas na ROM. Build só será considerada pronta depois de compilação e playtest.
