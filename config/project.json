@@ -1,0 +1,40 @@
+{
+  "project": "Pokemon Emerald: Generations",
+  "version": "0.1.0-prebuild",
+  "base_game": "Pokemon Emerald",
+  "region": "Hoenn expanded",
+  "platform": "Game Boy Advance",
+  "language": {
+    "game_text": "pt-BR",
+    "move_names": "en"
+  },
+  "visual_style": "original Pokemon Emerald / Generation III",
+  "pokemon": {
+    "generations": [1, 2, 3],
+    "national_dex_count": 386,
+    "all_obtainable_in_single_game": true,
+    "trade_required_evolutions": false,
+    "external_event_required": false,
+    "starter_choices": [
+      "Bulbasaur", "Charmander", "Squirtle",
+      "Chikorita", "Cyndaquil", "Totodile",
+      "Treecko", "Torchic", "Mudkip"
+    ]
+  },
+  "difficulty": {
+    "profile": "very_hard",
+    "design_goal": "strategic_team_building_not_arbitrary_level_inflation"
+  },
+  "overworld": {
+    "party_slot_1_follower": true,
+    "visible_wild_encounters": true
+  },
+  "reference_rom": {
+    "filename": "Pokemon - Emerald (BR) (Zambrakas) (www.romsportugues.com).gba",
+    "size_bytes": 16777216,
+    "game_code": "BPEE",
+    "header_checksum_valid": true,
+    "sha256": "801dbb13523385676d129c837165806f12dcac04080a2272b994613831d385d9"
+  },
+  "build_status": "not_compiled"
+}
