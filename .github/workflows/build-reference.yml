@@ -123,7 +123,7 @@ jobs:
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_edu_fix_starter_blackscreen.py" --repo "$GITHUB_WORKSPACE/upstream"
 
-      - name: Fix starters 100% shiny v1.6
+      - name: Fix starters 100% shiny v1.5.1
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_edu_fix_starter_shiny.py" --repo "$GITHUB_WORKSPACE/upstream"
 

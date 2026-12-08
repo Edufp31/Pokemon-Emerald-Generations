@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Force every starter Pokemon to be shiny (Generations v1.6, item 1 da
+"""Force every starter Pokemon to be shiny (Generations v1.5.1, item 1 da
 lista de correcoes pos-teste v1.5).
 
 Decisao do Eduardo (2026-12-08, teste mGBA da build #74): todos os 9
@@ -75,14 +75,14 @@ import argparse
 import sys
 from pathlib import Path
 
-MARKER_STARTER = "// Generations (v1.6, fix-starter-shiny): preview do inicial sempre shiny (otId 0 + personality 0 => paleta shiny)."
-MARKER_BATTLE = "// Generations (v1.6, fix-starter-shiny): inicial escolhido sempre shiny (FLAG_SHINY_CREATION na entrega)."
+MARKER_STARTER = "// Generations (v1.5.1, fix-starter-shiny): preview do inicial sempre shiny (otId 0 + personality 0 => paleta shiny)."
+MARKER_BATTLE = "// Generations (v1.5.1, fix-starter-shiny): inicial escolhido sempre shiny (FLAG_SHINY_CREATION na entrega)."
 REPORT_NAME = "edu_fix_starter_shiny_report.txt"
 
 # --- Preview: a unica chamada a CreateMonPicSprite_Affine em
 # starter_choose.c (vanilla, mantida igual pelo fix do blackscreen).
 PREVIEW_OLD = "    spriteId = CreateMonPicSprite_Affine(species, SHINY_ODDS, 0, MON_PIC_AFFINE_FRONT, x, y, 14, TAG_NONE);"
-PREVIEW_NEW = """    // Generations (v1.6, fix-starter-shiny): o preview mostra o
+PREVIEW_NEW = """    // Generations (v1.5.1, fix-starter-shiny): o preview mostra o
     // inicial sempre shiny. otId 0 + personality 0 =>
     // GET_SHINY_VALUE = 0, menor que SHINY_ODDS (8) e que o limiar
     // do wiring de settings (16/32/64), entao
@@ -92,12 +92,10 @@ PREVIEW_NEW = """    // Generations (v1.6, fix-starter-shiny): o preview mostra 
     spriteId = CreateMonPicSprite_Affine(species, 0, 0, MON_PIC_AFFINE_FRONT, x, y, 14, TAG_NONE);"""
 
 # --- Entrega: o unico ScriptGiveMon do inicial, em CB2_GiveStarter.
-GIVE_OLD = """    *GetVarPointer(VAR_STARTER_MON) = gSpecialVar_Result;
-    starterMon = GetStarterPokemon(gSpecialVar_Result);
+GIVE_OLD = """    starterMon = GetStarterPokemon(gSpecialVar_Result);
     ScriptGiveMon(starterMon, 5, ITEM_NONE, 0, 0, 0);"""
-GIVE_NEW = """    *GetVarPointer(VAR_STARTER_MON) = gSpecialVar_Result;
-    starterMon = GetStarterPokemon(gSpecialVar_Result);
-    // Generations (v1.6, fix-starter-shiny): o inicial escolhido e
+GIVE_NEW = """    starterMon = GetStarterPokemon(gSpecialVar_Result);
+    // Generations (v1.5.1, fix-starter-shiny): o inicial escolhido e
     // sempre shiny. FLAG_SHINY_CREATION faz CreateBoxMon rolar uma
     // personality shiny para o OTID do jogador (mantendo a nature)
     // e limpar a flag logo depois, entao so este mon e afetado. E o
@@ -129,7 +127,7 @@ def replace_exact(content: str, old: str, new: str, expected: int, label: str) -
 
 def build_report(changes: list[str]) -> str:
     lines = [
-        "Pokemon Emerald: Generations - iniciais sempre shiny (v1.6, item 1)",
+        "Pokemon Emerald: Generations - iniciais sempre shiny (v1.5.1, item 1)",
         "Script: scripts/apply_edu_fix_starter_shiny.py",
         "Files patched: src/starter_choose.c, src/battle_setup.c",
         "",
@@ -236,13 +234,13 @@ def patch_starter_shiny(root: Path, dry_run: bool) -> str:
     build_dir = root / "build"
     build_dir.mkdir(parents=True, exist_ok=True)
     (build_dir / REPORT_NAME).write_text(report, encoding="utf-8", newline="\n")
-    print("Applied shiny starter fix (v1.6, item 1) to src/starter_choose.c and src/battle_setup.c.")
+    print("Applied shiny starter fix (v1.5.1, item 1) to src/starter_choose.c and src/battle_setup.c.")
     print(f"Report written to build/{REPORT_NAME}.")
     return report
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Force every starter Pokemon to be shiny (v1.6, item 1).")
+    parser = argparse.ArgumentParser(description="Force every starter Pokemon to be shiny (v1.5.1, item 1).")
     parser.add_argument("--repo", default=".", help="Repository root (default: current directory).")
     parser.add_argument("--dry-run", action="store_true", help="Show planned changes without modifying files.")
     args = parser.parse_args()
@@ -253,7 +251,7 @@ def main() -> None:
         print(result)
         return
     if not args.dry_run:
-        print("Applied Pokemon Emerald: Generations shiny starter fix (v1.6, item 1) successfully.")
+        print("Applied Pokemon Emerald: Generations shiny starter fix (v1.5.1, item 1) successfully.")
 
 
 if __name__ == "__main__":
