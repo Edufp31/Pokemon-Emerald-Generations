@@ -36,6 +36,17 @@ with it.
 On a pristine tree (no v1.2 logo code present) the script reports
 "logo code not present" and changes nothing; on a v1.2 tree it removes
 the logo; a second run skips via the marker comment.
+
+Compatibility fix (build #69, commit b24af36): scripts/apply_edu_main_menu.py
+now inserts the visual prototypes at the top of src/main_menu.c as a
+4-line block without HighlightSelectedMainMenuItem, while this script
+previously expected a single contiguous 5-line block starting with
+Highlight. The DECLS step below now accepts BOTH layouts (5-line old
+layout and 4-line top layout from b24af36) and skips cleanly when the
+Create/Destroy declarations are already gone. That is the only change
+in behaviour versus the repo version (SHA 21a1974d); every other anchor
+(INCBIN, CALLSITE, APRESSED, BPRESSED, LOGO_BLOCK) is unchanged, because
+b24af36 did not move those blocks.
 """
 
 from __future__ import annotations
@@ -54,6 +65,12 @@ INCBIN_OLD = 'static const u32 sEduMenuBgGfx[] = INCBIN_U32("graphics/interface/
 INCBIN_NEW = 'static const u32 sEduMenuBgGfx[] = INCBIN_U32("graphics/interface/edu_menu_bg.4bpp.lz");\nstatic const u32 sEduMenuBgMap[] = INCBIN_U32("graphics/interface/edu_menu_bg.bin.lz");\nstatic const u16 sEduMenuBgPal[] = INCBIN_U16("graphics/interface/edu_menu_bg.gbapal");'
 DECLS_OLD = 'static void HighlightSelectedMainMenuItem(u8, u8);\nstatic void RecolorMainMenuFrameToEmerald(void);\nstatic void RecolorBirchSpeechFrameToBlueGray(void);\nstatic void CreateEduMenuLogo(void);\nstatic void DestroyEduMenuLogo(void);'
 DECLS_NEW = 'static void HighlightSelectedMainMenuItem(u8, u8);'
+# Layout B (b24af36): apply_edu_main_menu.py inserts visual_prototypes at
+# the top of src/main_menu.c as 4 lines, without the Highlight line.
+# The Highlight declaration lives elsewhere in the file in that layout,
+# so only the two Recolor prototypes must be kept here.
+DECLS_OLD_TOP = 'static void RecolorMainMenuFrameToEmerald(void);\nstatic void RecolorBirchSpeechFrameToBlueGray(void);\nstatic void CreateEduMenuLogo(void);\nstatic void DestroyEduMenuLogo(void);'
+DECLS_NEW_TOP = 'static void RecolorMainMenuFrameToEmerald(void);\nstatic void RecolorBirchSpeechFrameToBlueGray(void);'
 CALLSITE_OLD = '        CopyWindowToVram(8, COPYWIN_GFX);\n\n        // Generations: EDUFP wordmark at the top of the menu.\n        CreateEduMenuLogo();\n\n        gTasks[taskId].func = Task_HighlightSelectedMainMenuItem;'
 CALLSITE_NEW = '        CopyWindowToVram(8, COPYWIN_GFX);\n\n        // EDUFP menu logo removed (v1.4 fix): the EDUFP wordmark\n        // sprites sat at the top of the menu, cut off, and must not\n        // show on the main menu. See apply_edu_fix_menu_logo.py.\n        // EDUFIX_MENU_LOGO_REMOVED\n\n        gTasks[taskId].func = Task_HighlightSelectedMainMenuItem;'
 APRESSED_OLD = '        ClearStdWindowAndFrame(8, TRUE);\n        DestroyEduMenuLogo();\n        HideBg(2);'
@@ -114,6 +131,37 @@ def replace_exact(content: str, old: str, new: str, expected: int, label: str) -
     return content.replace(old, new)
 
 
+def patch_decls(content: str, report_lines: list[str]) -> str:
+    """Remove only the Create/DestroyEduMenuLogo forward declarations.
+
+    Accepts both layouts (see DECLS_OLD / DECLS_OLD_TOP). If neither
+    layout is present but both logo declarations are already gone,
+    skips instead of failing, so a re-run after a partial fix (or a
+    tree already fixed by hand) does not break the build. Any other
+    state fails with the same safety-check message the #69 log showed,
+    so a real mismatch still stops the workflow instead of patching
+    the wrong text.
+    """
+    label = "menu logo forward declarations"
+    if content.count(DECLS_OLD) == 1:
+        report_lines.append(f"[OK] {label} (layout antigo, 5 linhas): removed.")
+        return content.replace(DECLS_OLD, DECLS_NEW)
+    if content.count(DECLS_OLD_TOP) == 1:
+        report_lines.append(f"[OK] {label} (layout b24af36, 4 linhas no topo): removed.")
+        return content.replace(DECLS_OLD_TOP, DECLS_NEW_TOP)
+    if (
+        "static void CreateEduMenuLogo(void);" not in content
+        and "static void DestroyEduMenuLogo(void);" not in content
+    ):
+        report_lines.append(
+            f"[SKIP] {label}: Create/Destroy declarations already removed."
+        )
+        return content
+    raise SystemExit(
+        f"Patch safety check failed for {label}: expected 1 occurrence(s), found 0"
+    )
+
+
 def assert_no_accents(text: str, label: str) -> None:
     forbidden = set("áàâãéêíóôõúüçÁÀÂÃÉÊÍÓÔÕÚÜÇ")
     found = sorted(ch for ch in text if ch in forbidden)
@@ -139,9 +187,12 @@ def patch_menu_logo(root: Path, dry_run: bool, report_lines: list[str]) -> None:
         return
 
     assert_no_accents(CALLSITE_NEW, "logo removal marker comment")
+    # INCBIN first: unchanged anchor, still expected exactly once.
+    src = replace_exact(src, INCBIN_OLD, INCBIN_NEW, 1, "menu logo INCBIN lines")
+    report_lines.append("[OK] menu logo INCBIN lines: removed.")
+    # DECLS: tolerant to both layouts (see patch_decls).
+    src = patch_decls(src, report_lines)
     for old, new, label in (
-        (INCBIN_OLD, INCBIN_NEW, "menu logo INCBIN lines"),
-        (DECLS_OLD, DECLS_NEW, "menu logo forward declarations"),
         (CALLSITE_OLD, CALLSITE_NEW, "CreateEduMenuLogo call in Task_DisplayMainMenu"),
         (APRESSED_OLD, APRESSED_NEW, "DestroyEduMenuLogo on A-pressed exit"),
         (BPRESSED_OLD, BPRESSED_NEW, "DestroyEduMenuLogo on B-pressed exit"),
@@ -163,6 +214,7 @@ def write_report(root: Path, report_lines: list[str], dry_run: bool) -> None:
         f"Modo: {'DRY-RUN (nenhum arquivo modificado no disco)' if dry_run else 'APLICADO'}",
         "Escopo: apenas src/main_menu.c; cenario BG2, HideBg(2) e recolor das molduras mantidos.",
         "Causa raiz: wordmark do proprio menu v1.2 (CreateEduMenuLogo), nao as letras do titulo.",
+        "Compatibilidade: aceita layout antigo (5 linhas com Highlight) e layout b24af36 (4 linhas no topo, sem Highlight).",
         "Idioma: pt-BR sem acento | Especies: sem mudar.",
         "=" * 78,
     ]
