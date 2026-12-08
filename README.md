@@ -57,3 +57,7 @@ A tela usará três páginas de três Pokémon. Esquerda/direita seleciona dentr
 - `docs/INSTALL_TEST_PATCH.md` — como aplicar o patch no mGBA
 - `docs/GENERATION_CHANGES_0.1.md` — primeira implementação técnica
 - `config/project.json` — configuração central
+
+
+## Handoff para outra IA
+Leia primeiro [docs/AI_HANDOFF.md](docs/AI_HANDOFF.md) antes de continuar o desenvolvimento. Ele descreve o estado real dos scripts, builds, arte e pendências.
