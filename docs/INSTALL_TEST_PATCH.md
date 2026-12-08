@@ -4,7 +4,7 @@
 
 ## Downloads
 - Arquivo do patch: `Pokemon_Emerald_Generations_0.1_test.bps`
-- Build GitHub Actions: https://github.com/Edufp31/Pokemon-Emerald-Generations/actions/workflows/build-reference.yml
+- Build GitHub Actions #25: https://github.com/Edufp31/Pokemon-Emerald-Generations/actions/runs/47971640783
 - Patcher no navegador: https://www.marcrobledo.com/RomPatcher.js/
 
 ## ROM de origem exigida
