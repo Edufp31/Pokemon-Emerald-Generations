@@ -14,6 +14,13 @@ SLICE_START = "// [GEN_SWSH_PC_SLICE_3]"
 SLICE_END = "// [/GEN_SWSH_PC_SLICE_3]"
 
 SLICE_3_BLOCK = """// [GEN_SWSH_PC_SLICE_3] Acabamento lateral/equipe e transicoes finas Sword/Shield
+// Correcao build #71: TilemapUtil_Update e usada por
+// SwSh_RefinePartyAndSidePanelTilemaps() logo abaixo, mas o bloco e inserido
+// antes dos prototipos TilemapUtil do arquivo (o prototipo vanilla fica
+// depois do ponto de insercao). Sem esta declaracao o agbcc diz
+// "implicit declaration" e trata o aviso como erro. Declaracao identica a
+// do vanilla, repetida aqui para garantir que o uso ja esteja declarado.
+static void TilemapUtil_Update(u8);
 #define SWSH_OPEN_EFFECT_SPEED       16
 #define SWSH_CLOSE_EFFECT_SPEED      16
 #define SWSH_PARTY_SLIDE_STEP_PX     8
@@ -60,28 +67,57 @@ static void SwSh_TunePcTransitions(void)
 """
 def apply_slice_3(content: str, force: bool = False) -> tuple[str, list[str]]:
     changes: list[str] = []
+    block_present = False
 
     if SLICE_START in content and SLICE_END in content:
         if not force:
-            changes.append("Bloco [GEN_SWSH_PC_SLICE_3] ja presente; nenhuma alteracao aplicada (idempotente).")
-            return content, changes
-        start_idx = content.index(SLICE_START)
-        end_idx = content.index(SLICE_END) + len(SLICE_END)
-        if end_idx < len(content) and content[end_idx:end_idx + 1] == "\n":
-            end_idx += 1
-        content = content[:start_idx] + content[end_idx:]
-        changes.append("Bloco [GEN_SWSH_PC_SLICE_3] existente removido para reaplicacao (--force).")
+            # Migracao build #71: blocos antigos nao tem a declaracao de
+            # TilemapUtil_Update e quebram a compilacao. Se o bloco existente
+            # nao tem a declaracao DENTRO DELE (o prototipo vanilla existe
+            # no arquivo, mas fica depois do ponto de insercao), substitui
+            # pelo bloco novo; senao, idempotente. Depois da migracao,
+            # continua para os outros ajustes abaixo, sem reinserir o bloco.
+            import re as _re
+            _m = _re.search(
+                _re.escape(SLICE_START) + r".*?" + _re.escape(SLICE_END),
+                content, flags=_re.DOTALL,
+            )
+            _old_block = _m.group(0) if _m else ""
+            if "static void TilemapUtil_Update(u8);" not in _old_block:
+                pattern = _re.compile(
+                    _re.escape(SLICE_START) + r".*?" + _re.escape(SLICE_END),
+                    flags=_re.DOTALL,
+                )
+                updated, count = pattern.subn(SLICE_3_BLOCK, content, count=1)
+                if count > 0 and updated != content:
+                    content = updated
+                    changes.append("Bloco [GEN_SWSH_PC_SLICE_3] antigo atualizado com a declaracao de TilemapUtil_Update (build #71).")
+                    block_present = True
+                else:
+                    changes.append("Bloco [GEN_SWSH_PC_SLICE_3] ja presente; nenhuma alteracao aplicada (idempotente).")
+                    return content, changes
+            else:
+                changes.append("Bloco [GEN_SWSH_PC_SLICE_3] ja presente; nenhuma alteracao aplicada (idempotente).")
+                return content, changes
+        else:
+            start_idx = content.index(SLICE_START)
+            end_idx = content.index(SLICE_END) + len(SLICE_END)
+            if end_idx < len(content) and content[end_idx:end_idx + 1] == "\n":
+                end_idx += 1
+            content = content[:start_idx] + content[end_idx:]
+            changes.append("Bloco [GEN_SWSH_PC_SLICE_3] existente removido para reaplicacao (--force).")
 
-    anchor_slice2 = "// [/GEN_SWSH_PC_SLICE_2]\n"
-    if anchor_slice2 in content:
-        content = content.replace(anchor_slice2, anchor_slice2 + SLICE_3_BLOCK, 1)
-        changes.append("Inserido bloco declarativo e helpers [GEN_SWSH_PC_SLICE_3] apos [/GEN_SWSH_PC_SLICE_2].")
-    else:
-        anchor_init = "static void InitPalettesAndSprites(void);\n"
-        if anchor_init not in content:
-            raise ValueError("Ancora de insercao nao encontrada no arquivo alvo.")
-        content = content.replace(anchor_init, SLICE_3_BLOCK + "\n" + anchor_init, 1)
-        changes.append("Inserido bloco [GEN_SWSH_PC_SLICE_3] antes de InitPalettesAndSprites.")
+    if not block_present:
+        anchor_slice2 = "// [/GEN_SWSH_PC_SLICE_2]\n"
+        if anchor_slice2 in content:
+            content = content.replace(anchor_slice2, anchor_slice2 + SLICE_3_BLOCK, 1)
+            changes.append("Inserido bloco declarativo e helpers [GEN_SWSH_PC_SLICE_3] apos [/GEN_SWSH_PC_SLICE_2].")
+        else:
+            anchor_init = "static void InitPalettesAndSprites(void);\n"
+            if anchor_init not in content:
+                raise ValueError("Ancora de insercao nao encontrada no arquivo alvo.")
+            content = content.replace(anchor_init, SLICE_3_BLOCK + "\n" + anchor_init, 1)
+            changes.append("Inserido bloco [GEN_SWSH_PC_SLICE_3] antes de InitPalettesAndSprites.")
 
     old_open = "ComputerScreenOpenEffect(20, 0, 1);"
     new_open = "ComputerScreenOpenEffect(SWSH_OPEN_EFFECT_SPEED, 0, 1);"
