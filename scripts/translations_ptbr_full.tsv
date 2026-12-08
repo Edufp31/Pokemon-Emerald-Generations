@@ -5,7 +5,7 @@ data/maps/AbandonedShip_Corridors_1F/scripts.inc	AbandonedShip_Corridors_1F_Text
 data/maps/AbandonedShip_Corridors_1F/scripts.inc	AbandonedShip_Corridors_1F_Text_CharlieIntro	What's so funny about having my inner\ntube aboard the ship?$	O que ha de engracado em ter minha\nboia a bordo do navio?$	batch01
 data/maps/AbandonedShip_Corridors_1F/scripts.inc	AbandonedShip_Corridors_1F_Text_CharliePostBattle	It's not easy throwing POKé BALLS\nwhile hanging on to an inner tube!$	Nao e facil arremessar POKEBOLAS\nenquanto se segura em uma boia!$	batch01
 data/maps/AbandonedShip_Corridors_1F/scripts.inc	AbandonedShip_Corridors_1F_Text_IsntItFunHere	Isn't it fun here?\nI get excited just being here!$	Nao e divertido aqui?\nFico animado so de estar neste lugar!$	batch01
-data/maps/AbandonedShip_Corridors_B1F/scripts.inc	AbandonedShip_Corridors_B1F_Text_DoorIsLocked	The door is locked.\p“STORAGE” is painted on the door.$	A porta esta trancada.\pA palavra "DEPOSITO" esta pintada\nna porta.$	batch01
+data/maps/AbandonedShip_Corridors_B1F/scripts.inc	AbandonedShip_Corridors_B1F_Text_DoorIsLocked	The door is locked.\p“STORAGE” is painted on the door.$	A porta esta trancada.\pA palavra “DEPOSITO” esta pintada\nna porta.$	batch01
 data/maps/AbandonedShip_Corridors_B1F/scripts.inc	AbandonedShip_Corridors_B1F_Text_DuncanDefeat	Whoops, I'm sunk!$	Opa, afundei!$	batch01
 data/maps/AbandonedShip_Corridors_B1F/scripts.inc	AbandonedShip_Corridors_B1F_Text_DuncanIntro	When we go out to sea, we SAILORS\nalways bring our POKéMON.\lHow about a quick battle?$	Quando vamos para o mar, nos,\nMARINHEIROS, sempre trazemos nossos POKEMON.\lQue tal uma batalha rapida?$	batch01
 data/maps/AbandonedShip_Corridors_B1F/scripts.inc	AbandonedShip_Corridors_B1F_Text_DuncanPostBattle	The ship's bottom has sunk into the\ndepths.\pIf a POKéMON knew how to go underwater,\nwe might make some progress…$	O fundo do navio afundou nas\nprofundezas.\pSe algum POKEMON soubesse mergulhar,\ntalvez pudessemos avancar...$	batch01
@@ -13,10 +13,10 @@ data/maps/AbandonedShip_Corridors_B1F/scripts.inc	AbandonedShip_Corridors_B1F_Te
 data/maps/AbandonedShip_Corridors_B1F/scripts.inc	AbandonedShip_Corridors_B1F_Text_YayItsAShip	Yay!\nIt's a ship!$	Oba!\nE um navio!$	batch01
 data/maps/AbandonedShip_Corridors_B1F/scripts.inc	AbandonedShip_Text_TheDoorIsOpen	The door is open.$	A porta esta aberta.$	batch01
 data/maps/AbandonedShip_HiddenFloorCorridors/scripts.inc	AbandonedShip_HiddenFloorCorridors_Text_InsertedKey	{PLAYER} inserted and turned the\nKEY.\pThe inserted KEY stuck fast,\nbut the door opened.$	{PLAYER} inseriu e girou a\nCHAVE.\pA CHAVE ficou presa depois de inserida,\nmas a porta se abriu.$	batch01
-data/maps/AbandonedShip_HiddenFloorCorridors/scripts.inc	AbandonedShip_HiddenFloorCorridors_Text_Rm1DoorIsLocked	The door is locked.\p“RM. 1” is painted on the door.$	A porta esta trancada.\pA inscricao "SALA 1" esta pintada\nna porta.$	batch01
-data/maps/AbandonedShip_HiddenFloorCorridors/scripts.inc	AbandonedShip_HiddenFloorCorridors_Text_Rm2DoorIsLocked	The door is locked.\p“RM. 2” is painted on the door.$	A porta esta trancada.\pA inscricao "SALA 2" esta pintada\nna porta.$	batch01
-data/maps/AbandonedShip_HiddenFloorCorridors/scripts.inc	AbandonedShip_HiddenFloorCorridors_Text_Rm4DoorIsLocked	The door is locked.\p“RM. 4” is painted on the door.$	A porta esta trancada.\pA inscricao "SALA 4" esta pintada\nna porta.$	batch01
-data/maps/AbandonedShip_HiddenFloorCorridors/scripts.inc	AbandonedShip_HiddenFloorCorridors_Text_Rm6DoorIsLocked	The door is locked.\p“RM. 6” is painted on the door.$	A porta esta trancada.\pA inscricao "SALA 6" esta pintada\nna porta.$	batch01
+data/maps/AbandonedShip_HiddenFloorCorridors/scripts.inc	AbandonedShip_HiddenFloorCorridors_Text_Rm1DoorIsLocked	The door is locked.\p“RM. 1” is painted on the door.$	A porta esta trancada.\pA inscricao “SALA 1” esta pintada\nna porta.$	batch01
+data/maps/AbandonedShip_HiddenFloorCorridors/scripts.inc	AbandonedShip_HiddenFloorCorridors_Text_Rm2DoorIsLocked	The door is locked.\p“RM. 2” is painted on the door.$	A porta esta trancada.\pA inscricao “SALA 2” esta pintada\nna porta.$	batch01
+data/maps/AbandonedShip_HiddenFloorCorridors/scripts.inc	AbandonedShip_HiddenFloorCorridors_Text_Rm4DoorIsLocked	The door is locked.\p“RM. 4” is painted on the door.$	A porta esta trancada.\pA inscricao “SALA 4” esta pintada\nna porta.$	batch01
+data/maps/AbandonedShip_HiddenFloorCorridors/scripts.inc	AbandonedShip_HiddenFloorCorridors_Text_Rm6DoorIsLocked	The door is locked.\p“RM. 6” is painted on the door.$	A porta esta trancada.\pA inscricao “SALA 6” esta pintada\nna porta.$	batch01
 data/maps/AbandonedShip_HiddenFloorRooms/scripts.inc	AbandonedShip_HiddenFloorRooms_Text_BrightShinyTrash	It's bright and shiny!\nBut it's just trash…$	E brilhante e reluzente!\nMas e so lixo...$	batch01
 data/maps/AbandonedShip_Rooms2_1F/scripts.inc	AbandonedShip_Rooms2_1F_Text_DanDefeat	DAN: We couldn't win even though\nwe worked together…$	DAN: Nao conseguimos vencer, mesmo\ntrabalhando juntos...$	batch01
 data/maps/AbandonedShip_Rooms2_1F/scripts.inc	AbandonedShip_Rooms2_1F_Text_DanIntro	DAN: While searching for treasures,\nwe discovered a TRAINER!$	DAN: Enquanto procuravamos tesouros,\nencontramos um TREINADOR!$	batch01
@@ -138,10 +138,10 @@ data/maps/BattleFrontier_BattleArenaLobby/scripts.inc	BattleFrontier_BattleArena
 data/maps/BattleFrontier_BattleArenaLobby/scripts.inc	BattleFrontier_BattleArenaLobby_Text_CongratsOnSevenWins	We congratulate you for your splendid\nstring of wins over seven TRAINERS!$	Parabens pela incrivel sequencia\nde vitorias contra sete TREINADORES!$	batch01
 data/maps/BattleFrontier_BattleArenaLobby/scripts.inc	BattleFrontier_BattleArenaLobby_Text_DidntSaveBeforeShuttingDown	My dear challenger!\pYou did not save the game before\nshutting down, did you?\pIt is unfortunate, but that has\nresulted in your disqualification\lfrom your challenge.\pYou may, of course, start with a fresh\nchallenge.$	Meu querido desafiante!\pVoce nao salvou o jogo antes\nde desligar, nao foi?\pInfelizmente, isso resultou na sua\ndesclassificacao\ldo desafio.\pE claro que voce pode comecar\num novo desafio.$	batch01
 data/maps/BattleFrontier_BattleArenaLobby/scripts.inc	BattleFrontier_BattleArenaLobby_Text_ExplainBattleRules	The Set KO Tourney has special rules,\nunlike standard battles.\pFirst, one battle lasts only\nthree turns.\pIf the outcome is not decided after\nthree turns, it goes to judging.\pThe REFEREE will choose the winner\nbased on how the POKéMON battled.\pAlso, a POKéMON cannot be switched out\nuntil its battle's outcome is decided.$	O Torneio de KO Fixo tem regras\nespeciais, diferentes das batalhas comuns.\pPrimeiro, cada batalha dura apenas\ntres turnos.\pSe o resultado nao for decidido apos\ntres turnos, havera uma avaliacao.\pO ARBITRO escolhera o vencedor com\nbase na maneira como os POKEMON lutaram.\pAlem disso, um POKEMON nao pode ser\ntrocado ate o resultado da batalha\nser decidido.$	batch01
-data/maps/BattleFrontier_BattleArenaLobby/scripts.inc	BattleFrontier_BattleArenaLobby_Text_ExplainBodyRules	The third judging factor is “Body.”\nThis factor is based on how much HP\lremained at the end of a battle.\pThe rating takes into account how much\nHP a POKéMON had at the start of\lbattle, and what remained at the end.$	O terceiro criterio de avaliacao e\n"Corpo". Ele considera quanta vida\lrestou ao final da batalha.\pA nota leva em conta quanta vida o\nPOKEMON tinha no inicio da batalha\le quanto restou no final.$	batch01
+data/maps/BattleFrontier_BattleArenaLobby/scripts.inc	BattleFrontier_BattleArenaLobby_Text_ExplainBodyRules	The third judging factor is “Body.”\nThis factor is based on how much HP\lremained at the end of a battle.\pThe rating takes into account how much\nHP a POKéMON had at the start of\lbattle, and what remained at the end.$	O terceiro criterio de avaliacao e\n“Corpo”. Ele considera quanta vida\lrestou ao final da batalha.\pA nota leva em conta quanta vida o\nPOKEMON tinha no inicio da batalha\le quanto restou no final.$	batch01
 data/maps/BattleFrontier_BattleArenaLobby/scripts.inc	BattleFrontier_BattleArenaLobby_Text_ExplainChallenge	In the BATTLE ARENA, we undertake\nthe Set KO Tourney.\pAll participants enter with a team of\nthree POKéMON.\pThe three POKéMON must be lined up in\nthe order in which they are to appear.\pDuring battle, the POKéMON will appear\none at a time in the preset order.\pOnce a POKéMON enters battle, it must\nremain out until the match is decided.\pIf a match remains undecided in\nthree turns, it goes to judging.\pIf you wish to interrupt your challenge,\nplease save the game.\pIf you don't save, you will not be able\nto continue with your challenge.\pIf you pull off the feat of beating\nseven TRAINERS in succession,\lwe will present you with Battle Points.$	Na ARENA DE BATALHA, realizamos\no Torneio de KO Fixo.\pTodos os participantes entram com uma\nequipe de tres POKEMON.\pOs tres POKEMON devem ser organizados\nna ordem em que vao aparecer.\pDurante a batalha, eles entram um de\ncada vez, seguindo a ordem definida.\pQuando um POKEMON entra na batalha,\nele deve permanecer ate o resultado\nser decidido.\pSe o resultado continuar indefinido\napos tres turnos, havera uma avaliacao.\pSe quiser interromper o desafio,\nsalve o jogo.\pSe nao salvar, nao podera continuar\nde onde parou.\pSe conseguir derrotar sete TREINADORES\nseguidos,\lrecebera Pontos de Batalha.$	batch01
-data/maps/BattleFrontier_BattleArenaLobby/scripts.inc	BattleFrontier_BattleArenaLobby_Text_ExplainMindRules	The first judging factor is “Mind.”\nThis factor evaluates how aggressive\lthe battlers were.\pThe judging is based on how often\nthe TRAINERS ordered the use of\loffensive moves.$	O primeiro criterio de avaliacao e\n"Mente". Ele mede o quanto os\lcombatentes foram agressivos.\pA avaliacao considera quantas vezes\nos TREINADORES ordenaram o uso\lde golpes ofensivos.$	batch01
-data/maps/BattleFrontier_BattleArenaLobby/scripts.inc	BattleFrontier_BattleArenaLobby_Text_ExplainSkillRules	The second judging factor is “Skill.”\nThis factor evaluates how effectively\lPOKéMON moves were used.\pIf a move worked successfully,\nthe Skill rating goes up.\pIf a move failed, the Skill rating\nis lowered.\pIf it was an offensive move, the Skill\nrating goes up if the move was “super\leffective” and goes down if it was\l“not very effective.”\pThe Skill rating will not go up for\nmoves such as PROTECT and DETECT.\pIf the opponent used PROTECT or\nDETECT, and your POKéMON failed to\lhit with a move, its Skill rating will not\lgo down.$	O segundo criterio de avaliacao e\n"Tecnica". Ele mede a eficiencia\lcom que os golpes dos POKEMON foram usados.\pSe um golpe funcionar, a nota de\nTecnica aumenta.\pSe um golpe falhar, a nota diminui.\pNo caso de um golpe ofensivo, a nota\naumenta se ele for "super\leficaz" e diminui se for\l"pouco eficaz".\pGolpes como PROTECT e DETECT nao\naumentam a nota de Tecnica.\pSe o oponente usar PROTECT ou DETECT\ne seu POKEMON falhar em\lacertar um golpe, a nota de Tecnica nao vai\ldiminuir.$	batch01
+data/maps/BattleFrontier_BattleArenaLobby/scripts.inc	BattleFrontier_BattleArenaLobby_Text_ExplainMindRules	The first judging factor is “Mind.”\nThis factor evaluates how aggressive\lthe battlers were.\pThe judging is based on how often\nthe TRAINERS ordered the use of\loffensive moves.$	O primeiro criterio de avaliacao e\n“Mente”. Ele mede o quanto os\lcombatentes foram agressivos.\pA avaliacao considera quantas vezes\nos TREINADORES ordenaram o uso\lde golpes ofensivos.$	batch01
+data/maps/BattleFrontier_BattleArenaLobby/scripts.inc	BattleFrontier_BattleArenaLobby_Text_ExplainSkillRules	The second judging factor is “Skill.”\nThis factor evaluates how effectively\lPOKéMON moves were used.\pIf a move worked successfully,\nthe Skill rating goes up.\pIf a move failed, the Skill rating\nis lowered.\pIf it was an offensive move, the Skill\nrating goes up if the move was “super\leffective” and goes down if it was\l“not very effective.”\pThe Skill rating will not go up for\nmoves such as PROTECT and DETECT.\pIf the opponent used PROTECT or\nDETECT, and your POKéMON failed to\lhit with a move, its Skill rating will not\lgo down.$	O segundo criterio de avaliacao e\n“Tecnica”. Ele mede a eficiencia\lcom que os golpes dos POKEMON foram usados.\pSe um golpe funcionar, a nota de\nTecnica aumenta.\pSe um golpe falhar, a nota diminui.\pNo caso de um golpe ofensivo, a nota\naumenta se ele for “super\leficaz” e diminui se for\l“pouco eficaz”.\pGolpes como PROTECT e DETECT nao\naumentam a nota de Tecnica.\pSe o oponente usar PROTECT ou DETECT\ne seu POKEMON falhar em\lacertar um golpe, a nota de Tecnica nao vai\ldiminuir.$	batch01
 data/maps/BattleFrontier_BattleArenaLobby/scripts.inc	BattleFrontier_BattleArenaLobby_Text_GuideYouToArena	I shall now guide you to\nthe BATTLE ARENA.$	Agora vou guia-lo ate\na ARENA DE BATALHA.$	batch01
 data/maps/BattleFrontier_BattleArenaLobby/scripts.inc	BattleFrontier_BattleArenaLobby_Text_LandingHitsWorked	I won in judging!\pLanding hits consistently on\nthe opponent's POKéMON worked!$	Venci na avaliacao!\pAcertar golpes no POKEMON adversario\ncom consistencia funcionou!$	batch01
 data/maps/BattleFrontier_BattleArenaLobby/scripts.inc	BattleFrontier_BattleArenaLobby_Text_LookingForwardToArrivalSaveGame	We have been looking forward to\nyour arrival.\pBefore I show you to the BATTLE\nARENA, I must save the game.\lPlease wait.$	Estavamos aguardando sua chegada.\pAntes de leva-lo a ARENA DE BATALHA,\npreciso salvar o jogo.\lAguarde.$	batch01
@@ -217,7 +217,7 @@ data/maps/BattleFrontier_BattleDomeLobby/scripts.inc	BattleFrontier_BattleDomeLo
 data/maps/BattleFrontier_BattleDomeLobby/scripts.inc	BattleFrontier_BattleDomeLobby_Text_ExplainDoublesChallenge	The DOUBLE BATTLE Tournament\nis exactly as the name suggests--\la tournament of DOUBLE BATTLES.\pAll participating TRAINERS must\nenter three POKéMON each.\pIn each battle, one of the three\nPOKéMON must be held in reserve.\pThe remaining two POKéMON must take\npart in a DOUBLE BATTLE.\pChoose the two battling POKéMON after\nexamining the opponent's trio.\pYou win the tournament by defeating\nfour TRAINERS.\pBattle Points are awarded to\nthe tournament winner.\pIf you want to interrupt your\ntournament, please save the game.\pIf you don't save before interrupting,\nyou will be disqualified.$	O Torneio de BATALHA DUPLA e\nexatamente o que o nome sugere:\lum torneio de BATALHAS DUPLAS.\pTodos os TREINADORES participantes\ndevem entrar com tres POKEMON.\pEm cada batalha, um dos tres POKEMON\ndeve ficar na reserva.\pOs outros dois POKEMON participam\nde uma BATALHA DUPLA.\pEscolha os dois POKEMON que vao lutar\napos examinar o trio adversario.\pPara vencer o torneio, derrote\nquatro TREINADORES.\pO vencedor do torneio recebe\nPontos de Batalha.\pSe quiser interromper o torneio,\nsalve o jogo.\pSe nao salvar antes de interromper,\nvoce sera desclassificado.$	batch01
 data/maps/BattleFrontier_BattleDomeLobby/scripts.inc	BattleFrontier_BattleDomeLobby_Text_ExplainMatchupRules	The tournament matchups are drawn up\nbased on the toughness of POKéMON\lheld by TRAINERS.\pThe matchups avoid having tough\nTRAINERS face each other right away.$	Os confrontos do torneio sao definidos\ncom base na forca dos POKEMON\lque os TREINADORES possuem.\pAssim, TREINADORES muito fortes nao\nse enfrentam logo na primeira rodada.$	batch01
 data/maps/BattleFrontier_BattleDomeLobby/scripts.inc	BattleFrontier_BattleDomeLobby_Text_ExplainSinglesChallenge	The SINGLE BATTLE Tournament\nis exactly as the name suggests--\la tournament of SINGLE BATTLES.\pAll participating TRAINERS must\nenter three POKéMON each.\pIn each battle, one of the three\nPOKéMON must be held in reserve.\pThe other two POKéMON can battle\none at a time.\pChoose the two battling POKéMON after\nexamining the opponent's trio.\pYou win the tournament by defeating\nfour TRAINERS.\pBattle Points are awarded to\nthe tournament winner.\pIf you want to interrupt your\ntournament, please save the game.\pIf you don't save before interrupting,\nyou will be disqualified.$	O Torneio de BATALHA SIMPLES e\nexatamente o que o nome sugere:\lum torneio de BATALHAS SIMPLES.\pTodos os TREINADORES participantes\ndevem entrar com tres POKEMON.\pEm cada batalha, um dos tres POKEMON\ndeve ficar na reserva.\pOs outros dois POKEMON podem lutar\num de cada vez.\pEscolha os dois POKEMON que vao lutar\napos examinar o trio adversario.\pPara vencer o torneio, derrote\nquatro TREINADORES.\pO vencedor do torneio recebe\nPontos de Batalha.\pSe quiser interromper o torneio,\nsalve o jogo.\pSe nao salvar antes de interromper,\nvoce sera desclassificado.$	batch01
-data/maps/BattleFrontier_BattleDomeLobby/scripts.inc	BattleFrontier_BattleDomeLobby_Text_ExplainTourneyTree	The tournament chart, or as we call it,\nthe “Tree,” is available for viewing\lin the Waiting Room from any guide.\pThe Tournament Tree will provide\nseveral kinds of data.\pThe data on view includes the previous\ntournament's results, the POKéMON held\lby TRAINERS, and the battle styles of\lTRAINERS.$	O quadro do torneio, que chamamos\nde "Arvore", pode ser consultado\lna Sala de Espera com qualquer guia.\pA Arvore do Torneio apresenta varios tipos de informacoes.\pEntre elas estao os resultados do\ntorneio anterior, os POKEMON que os\lTREINADORES possuem e seus estilos\lde batalha.$	batch01
+data/maps/BattleFrontier_BattleDomeLobby/scripts.inc	BattleFrontier_BattleDomeLobby_Text_ExplainTourneyTree	The tournament chart, or as we call it,\nthe “Tree,” is available for viewing\lin the Waiting Room from any guide.\pThe Tournament Tree will provide\nseveral kinds of data.\pThe data on view includes the previous\ntournament's results, the POKéMON held\lby TRAINERS, and the battle styles of\lTRAINERS.$	O quadro do torneio, que chamamos\nde “Arvore”, pode ser consultado\lna Sala de Espera com qualquer guia.\pA Arvore do Torneio apresenta varios tipos de informacoes.\pEntre elas estao os resultados do\ntorneio anterior, os POKEMON que os\lTREINADORES possuem e seus estilos\lde batalha.$	batch01
 data/maps/BattleFrontier_BattleDomeLobby/scripts.inc	BattleFrontier_BattleDomeLobby_Text_HereIsYourPrize	Here is your prize for your Battle\nTournament victory.$	Este e seu premio pela vitoria\nno Torneio de Batalha.$	batch01
 data/maps/BattleFrontier_BattleDomeLobby/scripts.inc	BattleFrontier_BattleDomeLobby_Text_HopeToSeeYouAgain	We hope to see you again.$	Esperamos ve-lo novamente.$	batch01
 data/maps/BattleFrontier_BattleDomeLobby/scripts.inc	BattleFrontier_BattleDomeLobby_Text_LastWinnerWasTough	Did you see it?\nThe last Battle Tournament?\pThe winner, {STR_VAR_1}, was seriously\ntough.\pYou should check out the results\non the monitor beside the PC.$	Voce viu?\nO ultimo Torneio de Batalha?\pO vencedor, {STR_VAR_1}, era realmente\nforte.\pConfira os resultados no monitor\nao lado do PC.$	batch01
@@ -327,7 +327,7 @@ data/maps/BattleFrontier_BattleFactoryPreBattleRoom/scripts.inc	BattleFrontier_B
 data/maps/BattleFrontier_BattleFactoryPreBattleRoom/scripts.inc	BattleFrontier_BattleFactoryPreBattleRoom_Text_InvestigatedUpcomingOpponent	I've conducted a little investigation\nabout your upcoming opponent.$	Fiz uma pequena investigacao\nsobre seu proximo oponente.$	batch01
 data/maps/BattleFrontier_BattleFactoryPreBattleRoom/scripts.inc	BattleFrontier_BattleFactoryPreBattleRoom_Text_LetUsRestoreMons	Thank you for competing!\nLet us restore your POKéMON!$	Obrigado por competir!\nVamos restaurar seus POKEMON!$	batch01
 data/maps/BattleFrontier_BattleFactoryPreBattleRoom/scripts.inc	BattleFrontier_BattleFactoryPreBattleRoom_Text_LikeToSwapMon	Before starting the battle, would you\nlike to swap a POKéMON?$	Antes de comecar a batalha, gostaria\nde trocar um POKEMON?$	batch01
-data/maps/BattleFrontier_BattleFactoryPreBattleRoom/scripts.inc	BattleFrontier_BattleFactoryPreBattleRoom_Text_MessageFromHeadComeRightNow	Oh, my…\nSorry to keep you waiting!\pI have a message from this facility's\nboss, the FACTORY HEAD.\pHe says, “We're going to do it!\nCome here right now!”$	Oh, meu...\nDesculpe por faze-lo esperar!\pTenho uma mensagem do chefe deste lugar,\no CHEFE DA FABRICA.\pEle disse: \"Vamos fazer isso!\nVenha aqui agora mesmo!\"$	batch01
+data/maps/BattleFrontier_BattleFactoryPreBattleRoom/scripts.inc	BattleFrontier_BattleFactoryPreBattleRoom_Text_MessageFromHeadComeRightNow	Oh, my…\nSorry to keep you waiting!\pI have a message from this facility's\nboss, the FACTORY HEAD.\pHe says, “We're going to do it!\nCome here right now!”$	Oh, meu...\nDesculpe por faze-lo esperar!\pTenho uma mensagem do chefe deste lugar,\no CHEFE DA FABRICA.\pEle disse: “Vamos fazer isso!\nVenha aqui agora mesmo!”$	batch01
 data/maps/BattleFrontier_BattleFactoryPreBattleRoom/scripts.inc	BattleFrontier_BattleFactoryPreBattleRoom_Text_PreparedToFaceHead	The FACTORY HEAD is demanding you.\nAre you prepared to face him?$	O CHEFE DA FABRICA esta chamando voce.\nEsta preparado para enfrenta-lo?$	batch01
 data/maps/BattleFrontier_BattleFactoryPreBattleRoom/scripts.inc	BattleFrontier_BattleFactoryPreBattleRoom_Text_ReadyFor2ndOpponent	The 2nd match is next!\nAre you ready?$	A segunda partida sera a seguir!\nEsta pronto?$	batch01
 data/maps/BattleFrontier_BattleFactoryPreBattleRoom/scripts.inc	BattleFrontier_BattleFactoryPreBattleRoom_Text_ReadyFor3rdOpponent	The 3rd match is next!\nAre you ready?$	A terceira partida sera a seguir!\nEsta pronto?$	batch01
@@ -5502,12 +5502,12 @@ data/text/tv.inc	SlateportCity_PokemonFanClub_Text_ThatsAllForInterview2	Wow…\
 data/text/tv.inc	SlateportCity_PokemonFanClub_Text_WhatAttractedYouAboutMon	This question also relates to your\nbeloved {STR_VAR_1}.\pWhat was it about {STR_VAR_1} that\nattracted you?$	This question also relates to your\nbeloved {STR_VAR_1}.\pWhat was it about {STR_VAR_1} that\nattracted you?$	jo5k:catalog
 data/text/tv.inc	SlateportCity_PokemonFanClub_Text_WhatDoPokemonMeanToYou	Okay, that makes sense.\pThe next question might be a little\non the tough side.\pHere goes…\pWhat do POKéMON mean to you?$	Okay, that makes sense.\pThe next question might be a little\non the tough side.\pHere goes...\pWhat do POKEMON mean to you?$	jo5k:catalog
 src/battle_main.c	TYPE_BUG	BUG	INSETO	jo5k:ui
-src/battle_main.c	TYPE_DARK	DARK	SOMBRIO	jo5k:ui
+src/battle_main.c	TYPE_DARK	DARK	SOMBRA	jo5k:ui
 src/battle_main.c	TYPE_DRAGON	DRAGON	DRAGAO	jo5k:ui
 src/battle_main.c	TYPE_FIGHTING	FIGHT	LUTAR	jo5k:ui
 src/battle_main.c	TYPE_FIRE	FIRE	FOGO	jo5k:ui
 src/battle_main.c	TYPE_FLYING	FLYING	VOADOR	jo5k:ui
-src/battle_main.c	TYPE_GHOST	GHOST	FANTASMA	jo5k:ui
+src/battle_main.c	TYPE_GHOST	GHOST	FANTAS	jo5k:ui
 src/battle_main.c	TYPE_GRASS	GRASS	GRAMA	jo5k:ui
 src/battle_main.c	TYPE_GROUND	GROUND	TERRA	jo5k:ui
 src/battle_main.c	TYPE_ICE	ICE	GELO	jo5k:ui
@@ -5577,15 +5577,15 @@ src/data/items.h	ITEM_ANTIDOTE_name	ANTIDOTE	ANTIDOTO	jo5k:item_name
 src/data/items.h	ITEM_APICOT_BERRY_name	APICOT BERRY	FRUTA DASCO	jo5k:item_name
 src/data/items.h	ITEM_ASPEAR_BERRY_name	ASPEAR BERRY	FRUTA AREPA	jo5k:item_name
 src/data/items.h	ITEM_AWAKENING_name	AWAKENING	DESPERTADOR	jo5k:item_name
-src/data/items.h	ITEM_BASEMENT_KEY_name	BASEMENT KEY	CHAVE DO PORAO	jo5k:item_name
-src/data/items.h	ITEM_BEAD_MAIL_name	BEAD MAIL	CARTA DO TESOURO	jo5k:item_name
+src/data/items.h	ITEM_BASEMENT_KEY_name	BASEMENT KEY	CHAVE PORAO	jo5k:item_name
+src/data/items.h	ITEM_BEAD_MAIL_name	BEAD MAIL	CARTA TESOURO	jo5k:item_name
 src/data/items.h	ITEM_BELUE_BERRY_name	BELUE BERRY	FRUTA TIRMILO	jo5k:item_name
 src/data/items.h	ITEM_BERRY_JUICE_name	BERRY JUICE	SUCO DE FRUTA	jo5k:item_name
-src/data/items.h	ITEM_BERRY_POUCH_name	BERRY POUCH	SACO DE FRUTAS	jo5k:item_name
+src/data/items.h	ITEM_BERRY_POUCH_name	BERRY POUCH	SACO FRUTAS	jo5k:item_name
 src/data/items.h	ITEM_BICYCLE_name	BICYCLE	BICICLETA	jo5k:item_name
-src/data/items.h	ITEM_BIG_MUSHROOM_name	BIG MUSHROOM	COGUMELO GRANDE	jo5k:item_name
+src/data/items.h	ITEM_BIG_MUSHROOM_name	BIG MUSHROOM	COGUMELO GR.	jo5k:item_name
 src/data/items.h	ITEM_BIG_PEARL_name	BIG PEARL	PEROLA GRANDE	jo5k:item_name
-src/data/items.h	ITEM_BIKE_VOUCHER_name	BIKE VOUCHER	VALE-BICICLETA	jo5k:item_name
+src/data/items.h	ITEM_BIKE_VOUCHER_name	BIKE VOUCHER	VALE-BICICLE	jo5k:item_name
 src/data/items.h	ITEM_BLACK_BELT_name	BLACK BELT	FAIXA PRETA	jo5k:item_name
 src/data/items.h	ITEM_BLACK_FLUTE_name	BLACK FLUTE	FLAUTA PRETA	jo5k:item_name
 src/data/items.h	ITEM_BLUE_FLUTE_name	BLUE FLUTE	FLAUTA AZUL	jo5k:item_name
@@ -5593,7 +5593,7 @@ src/data/items.h	ITEM_BLUE_ORB_name	BLUE ORB	ORBE AZUL	jo5k:item_name
 src/data/items.h	ITEM_BLUE_SCARF_name	BLUE SCARF	LENCO AZUL	jo5k:item_name
 src/data/items.h	ITEM_BLUE_SHARD_name	BLUE SHARD	CACO AZUL	jo5k:item_name
 src/data/items.h	ITEM_BLUK_BERRY_name	BLUK BERRY	FRUTA ROAMA	jo5k:item_name
-src/data/items.h	ITEM_BURN_HEAL_name	BURN HEAL	ANTIQUEIMADURA	jo5k:item_name
+src/data/items.h	ITEM_BURN_HEAL_name	BURN HEAL	ANTIQUEIMAD.	jo5k:item_name
 src/data/items.h	ITEM_CALCIUM_name	CALCIUM	CALCIO	jo5k:item_name
 src/data/items.h	ITEM_CARBOS_name	CARBOS	CARBOIDRATO	jo5k:item_name
 src/data/items.h	ITEM_CARD_KEY_name	CARD KEY	CARTAO-CHAVE	jo5k:item_name
@@ -5604,26 +5604,26 @@ src/data/items.h	ITEM_CHOICE_BAND_name	CHOICE BAND	FAIXA ESCOLHA	jo5k:item_name
 src/data/items.h	ITEM_CLAW_FOSSIL_name	CLAW FOSSIL	FOSSIL GARRA	jo5k:item_name
 src/data/items.h	ITEM_CLEANSE_TAG_name	CLEANSE TAG	AMULETO	jo5k:item_name
 src/data/items.h	ITEM_COIN_CASE_name	COIN CASE	PORTA-FICHAS	jo5k:item_name
-src/data/items.h	ITEM_CONTEST_PASS_name	CONTEST PASS	PASSE-CONSURSO	jo5k:item_name
+src/data/items.h	ITEM_CONTEST_PASS_name	CONTEST PASS	PASSE-CONCURS	jo5k:item_name
 src/data/items.h	ITEM_CORNN_BERRY_name	CORNN BERRY	FRUTA PIGA	jo5k:item_name
 src/data/items.h	ITEM_DEVON_GOODS_name	DEVON GOODS	MALETA DEVON	jo5k:item_name
 src/data/items.h	ITEM_DEVON_SCOPE_name	DEVON SCOPE	DEVONSCOPIO	jo5k:item_name
 src/data/items.h	ITEM_DIRE_HIT_name	DIRE HIT	DIRETO	jo5k:item_name
 src/data/items.h	ITEM_DIVE_BALL_name	DIVE BALL	BOLA MERGULHO	jo5k:item_name
 src/data/items.h	ITEM_DOME_FOSSIL_name	DOME FOSSIL	FOSSIL CUPULA	jo5k:item_name
-src/data/items.h	ITEM_DRAGON_FANG_name	DRAGON FANG	PRESA DE DRAGAO	jo5k:item_name
-src/data/items.h	ITEM_DRAGON_SCALE_name	DRAGON SCALE	ESCAMA DE DRAGAO	jo5k:item_name
-src/data/items.h	ITEM_DREAM_MAIL_name	DREAM MAIL	CARTA DOS SONHOS	jo5k:item_name
+src/data/items.h	ITEM_DRAGON_FANG_name	DRAGON FANG	PRESA DRAGAO	jo5k:item_name
+src/data/items.h	ITEM_DRAGON_SCALE_name	DRAGON SCALE	ESCAMA DRAGAO	jo5k:item_name
+src/data/items.h	ITEM_DREAM_MAIL_name	DREAM MAIL	CARTA SONHOS	jo5k:item_name
 src/data/items.h	ITEM_DURIN_BERRY_name	DURIN BERRY	FRUTA DURIO	jo5k:item_name
-src/data/items.h	ITEM_ENERGY_ROOT_name	ENERGY ROOT	RAIZ ENERGETICA	jo5k:item_name
+src/data/items.h	ITEM_ENERGY_ROOT_name	ENERGY ROOT	RAIZ ENERGET.	jo5k:item_name
 src/data/items.h	ITEM_ENIGMA_BERRY_name	ENIGMA BERRY	FRUTA ENIGMA	jo5k:item_name
-src/data/items.h	ITEM_EON_TICKET_name	EON TICKET	BILHETE ETERNO	jo5k:item_name
+src/data/items.h	ITEM_EON_TICKET_name	EON TICKET	BILHETE EON	jo5k:item_name
 src/data/items.h	ITEM_ESCAPE_ROPE_name	ESCAPE ROPE	CORDA DE FUGA	jo5k:item_name
 src/data/items.h	ITEM_ETHER_name	ETHER	ETER	jo5k:item_name
 src/data/items.h	ITEM_EVERSTONE_name	EVERSTONE	PEDRETERNA	jo5k:item_name
-src/data/items.h	ITEM_EXP_SHARE_name	EXP. SHARE	COMPART. DE EXP.	jo5k:item_name
-src/data/items.h	ITEM_FAB_MAIL_name	FAB MAIL	CARTA FABULOSA	jo5k:item_name
-src/data/items.h	ITEM_FAME_CHECKER_name	FAME CHECKER	DETECTOR DE VOZ	jo5k:item_name
+src/data/items.h	ITEM_EXP_SHARE_name	EXP. SHARE	COMPART. EXP.	jo5k:item_name
+src/data/items.h	ITEM_FAB_MAIL_name	FAB MAIL	CARTA FABUL.	jo5k:item_name
+src/data/items.h	ITEM_FAME_CHECKER_name	FAME CHECKER	DETECTOR VOZ	jo5k:item_name
 src/data/items.h	ITEM_FIGY_BERRY_name	FIGY BERRY	FRUTA FIGUE	jo5k:item_name
 src/data/items.h	ITEM_FIRE_STONE_name	FIRE STONE	PEDRA DO FOGO	jo5k:item_name
 src/data/items.h	ITEM_FLUFFY_TAIL_name	FLUFFY TAIL	CAUDA FOFINHA	jo5k:item_name
@@ -5632,7 +5632,7 @@ src/data/items.h	ITEM_FRESH_WATER_name	FRESH WATER	AGUA MINERAL	jo5k:item_name
 src/data/items.h	ITEM_FULL_HEAL_name	FULL HEAL	CURA TOTAL	jo5k:item_name
 src/data/items.h	ITEM_FULL_RESTORE_name	FULL RESTORE	RESTAURADOR	jo5k:item_name
 src/data/items.h	ITEM_GANLON_BERRY_name	GANLON BERRY	FRUTA GANLONA	jo5k:item_name
-src/data/items.h	ITEM_GLITTER_MAIL_name	GLITTER MAIL	CARTA BRILHANTE	jo5k:item_name
+src/data/items.h	ITEM_GLITTER_MAIL_name	GLITTER MAIL	CARTA BRILH.	jo5k:item_name
 src/data/items.h	ITEM_GOLD_TEETH_name	GOLD TEETH	DENTADURA	jo5k:item_name
 src/data/items.h	ITEM_GOOD_ROD_name	GOOD ROD	VARA BOA	jo5k:item_name
 src/data/items.h	ITEM_GO_GOGGLES_name	GO-GOGGLES	DESERTOCULOS	jo5k:item_name
@@ -5641,36 +5641,36 @@ src/data/items.h	ITEM_GREEN_SCARF_name	GREEN SCARF	LENCO VERDE	jo5k:item_name
 src/data/items.h	ITEM_GREEN_SHARD_name	GREEN SHARD	CACO VERDE	jo5k:item_name
 src/data/items.h	ITEM_GREPA_BERRY_name	GREPA BERRY	FRUTA AVU	jo5k:item_name
 src/data/items.h	ITEM_GUARD_SPEC_name	GUARD SPEC.	PROTECAO X	jo5k:item_name
-src/data/items.h	ITEM_HARBOR_MAIL_name	HARBOR MAIL	CARTA DO PORTO	jo5k:item_name
+src/data/items.h	ITEM_HARBOR_MAIL_name	HARBOR MAIL	CARTA PORTO	jo5k:item_name
 src/data/items.h	ITEM_HARD_STONE_name	HARD STONE	PEDRA DURA	jo5k:item_name
 src/data/items.h	ITEM_HEAL_POWDER_name	HEAL POWDER	PO DA CURA	jo5k:item_name
-src/data/items.h	ITEM_HEART_SCALE_name	HEART SCALE	ESCAMA-CORACAO	jo5k:item_name
-src/data/items.h	ITEM_HELIX_FOSSIL_name	HELIX FOSSIL	FOSSIL ESPIRAL	jo5k:item_name
+src/data/items.h	ITEM_HEART_SCALE_name	HEART SCALE	ESCAMA-CORAC.	jo5k:item_name
+src/data/items.h	ITEM_HELIX_FOSSIL_name	HELIX FOSSIL	FOSSIL ESPIR.	jo5k:item_name
 src/data/items.h	ITEM_HONDEW_BERRY_name	HONDEW BERRY	FRUTA LEMAO	jo5k:item_name
 src/data/items.h	ITEM_HP_UP_name	HP UP	MAIS PS	jo5k:item_name
 src/data/items.h	ITEM_HYPER_POTION_name	HYPER POTION	HIPERPOCAO	jo5k:item_name
 src/data/items.h	ITEM_IAPAPA_BERRY_name	IAPAPA BERRY	FRUTA IAPAPA	jo5k:item_name
-src/data/items.h	ITEM_ICE_HEAL_name	ICE HEAL	ANTICONGELANTE	jo5k:item_name
+src/data/items.h	ITEM_ICE_HEAL_name	ICE HEAL	ANTICONGELANT	jo5k:item_name
 src/data/items.h	ITEM_IRON_name	IRON	FERRO	jo5k:item_name
 src/data/items.h	ITEM_ITEMFINDER_name	ITEMFINDER	BUSCA-ITENS	jo5k:item_name
 src/data/items.h	ITEM_KELPSY_BERRY_name	KELPSY BERRY	FRUTA GALMA	jo5k:item_name
 src/data/items.h	ITEM_KINGS_ROCK_name	KING'S ROCK	PEDRA DO REI	jo5k:item_name
 src/data/items.h	ITEM_LANSAT_BERRY_name	LANSAT BERRY	FRUTA PITAM	jo5k:item_name
-src/data/items.h	ITEM_LAVA_COOKIE_name	LAVA COOKIE	BOLACHA DE LAVA	jo5k:item_name
-src/data/items.h	ITEM_LAX_INCENSE_name	LAX INCENSE	INCENSO CALMANTE	jo5k:item_name
-src/data/items.h	ITEM_LEAF_STONE_name	LEAF STONE	PEDRA DA FOLHA	jo5k:item_name
+src/data/items.h	ITEM_LAVA_COOKIE_name	LAVA COOKIE	BOLACHA LAVA	jo5k:item_name
+src/data/items.h	ITEM_LAX_INCENSE_name	LAX INCENSE	INCENSO CALM.	jo5k:item_name
+src/data/items.h	ITEM_LEAF_STONE_name	LEAF STONE	PEDRA FOLHA	jo5k:item_name
 src/data/items.h	ITEM_LEFTOVERS_name	LEFTOVERS	SOBRAS	jo5k:item_name
 src/data/items.h	ITEM_LEMONADE_name	LEMONADE	LIMONADA	jo5k:item_name
 src/data/items.h	ITEM_LEPPA_BERRY_name	LEPPA BERRY	FRUTA CIEMA	jo5k:item_name
 src/data/items.h	ITEM_LETTER_name	LETTER	CARTA	jo5k:item_name
 src/data/items.h	ITEM_LIECHI_BERRY_name	LIECHI BERRY	FRUTA CHILIA	jo5k:item_name
-src/data/items.h	ITEM_LIFT_KEY_name	LIFT KEY	CH. DO ELEVADOR	jo5k:item_name
+src/data/items.h	ITEM_LIFT_KEY_name	LIFT KEY	CH. ELEVADOR	jo5k:item_name
 src/data/items.h	ITEM_LIGHT_BALL_name	LIGHT BALL	BOLA DE LUZ	jo5k:item_name
 src/data/items.h	ITEM_LUCKY_EGG_name	LUCKY EGG	OVO DA SORTE	jo5k:item_name
 src/data/items.h	ITEM_LUCKY_PUNCH_name	LUCKY PUNCH	SOCO DA SORTE	jo5k:item_name
 src/data/items.h	ITEM_LUM_BERRY_name	LUM BERRY	FRUTA MEIXA	jo5k:item_name
 src/data/items.h	ITEM_LUXURY_BALL_name	LUXURY BALL	BOLA LUXO	jo5k:item_name
-src/data/items.h	ITEM_MACHO_BRACE_name	MACHO BRACE	PULSEIRA MACHO	jo5k:item_name
+src/data/items.h	ITEM_MACHO_BRACE_name	MACHO BRACE	PULSEIRA MACH	jo5k:item_name
 src/data/items.h	ITEM_MACH_BIKE_name	MACH BIKE	VELOCICLETA	jo5k:item_name
 src/data/items.h	ITEM_MAGNET_name	MAGNET	IMA	jo5k:item_name
 src/data/items.h	ITEM_MAGOST_BERRY_name	MAGOST BERRY	FRUTA GOMAN	jo5k:item_name
@@ -5679,14 +5679,14 @@ src/data/items.h	ITEM_MASTER_BALL_name	MASTER BALL	BOLA MESTRA	jo5k:item_name
 src/data/items.h	ITEM_MAX_ELIXIR_name	MAX ELIXIR	ELIXIR MAXIMO	jo5k:item_name
 src/data/items.h	ITEM_MAX_ETHER_name	MAX ETHER	ETER MAXIMO	jo5k:item_name
 src/data/items.h	ITEM_MAX_POTION_name	MAX POTION	POCAO MAXIMA	jo5k:item_name
-src/data/items.h	ITEM_MAX_REPEL_name	MAX REPEL	REPELENTE MAXIMO	jo5k:item_name
-src/data/items.h	ITEM_MAX_REVIVE_name	MAX REVIVE	REANIMADOR MAX.	jo5k:item_name
-src/data/items.h	ITEM_MECH_MAIL_name	MECH MAIL	CARTA DE MAQUINA	jo5k:item_name
+src/data/items.h	ITEM_MAX_REPEL_name	MAX REPEL	REPELENTE MAX	jo5k:item_name
+src/data/items.h	ITEM_MAX_REVIVE_name	MAX REVIVE	REANIM. MAX.	jo5k:item_name
+src/data/items.h	ITEM_MECH_MAIL_name	MECH MAIL	CARTA MAQUINA	jo5k:item_name
 src/data/items.h	ITEM_MENTAL_HERB_name	MENTAL HERB	ERVA MENTAL	jo5k:item_name
-src/data/items.h	ITEM_METAL_COAT_name	METAL COAT	REVEST. METALICO	jo5k:item_name
+src/data/items.h	ITEM_METAL_COAT_name	METAL COAT	REVEST. METAL	jo5k:item_name
 src/data/items.h	ITEM_METAL_POWDER_name	METAL POWDER	PO METALICO	jo5k:item_name
 src/data/items.h	ITEM_METEORITE_name	METEORITE	METEORITO	jo5k:item_name
-src/data/items.h	ITEM_MIRACLE_SEED_name	MIRACLE SEED	SEM. MILAGROSA	jo5k:item_name
+src/data/items.h	ITEM_MIRACLE_SEED_name	MIRACLE SEED	SEM. MILAGRO.	jo5k:item_name
 src/data/items.h	ITEM_MOOMOO_MILK_name	MOOMOO MILK	LEITE MOOMOO	jo5k:item_name
 src/data/items.h	ITEM_MOON_STONE_name	MOON STONE	PEDRA DA LUA	jo5k:item_name
 src/data/items.h	ITEM_MYSTIC_WATER_name	MYSTIC WATER	AGUA MISTICA	jo5k:item_name
@@ -5695,7 +5695,7 @@ src/data/items.h	ITEM_NEST_BALL_name	NEST BALL	BOLA NINHO	jo5k:item_name
 src/data/items.h	ITEM_NET_BALL_name	NET BALL	BOLA TELA	jo5k:item_name
 src/data/items.h	ITEM_NOMEL_BERRY_name	NOMEL BERRY	FRUTA OLIMA	jo5k:item_name
 src/data/items.h	ITEM_NUGGET_name	NUGGET	PEPITA	jo5k:item_name
-src/data/items.h	ITEM_OAKS_PARCEL_name	OAK'S PARCEL	PACOTE-CARVALHO	jo5k:item_name
+src/data/items.h	ITEM_OAKS_PARCEL_name	OAK'S PARCEL	PACOTE-CARVAL	jo5k:item_name
 src/data/items.h	ITEM_OLD_AMBER_name	OLD AMBER	AMBAR VELHO	jo5k:item_name
 src/data/items.h	ITEM_OLD_ROD_name	OLD ROD	VARA ANTIGA	jo5k:item_name
 src/data/items.h	ITEM_ORANGE_MAIL_name	ORANGE MAIL	CARTA LARANJA	jo5k:item_name
@@ -5707,7 +5707,7 @@ src/data/items.h	ITEM_PERSIM_BERRY_name	PERSIM BERRY	FRUTA CAKI	jo5k:item_name
 src/data/items.h	ITEM_PETAYA_BERRY_name	PETAYA BERRY	FRUTA TAPIYA	jo5k:item_name
 src/data/items.h	ITEM_PINAP_BERRY_name	PINAP BERRY	FRUTA CAXI	jo5k:item_name
 src/data/items.h	ITEM_PINK_SCARF_name	PINK SCARF	LENCO ROSA	jo5k:item_name
-src/data/items.h	ITEM_POISON_BARB_name	POISON BARB	FARPA VENENOSA	jo5k:item_name
+src/data/items.h	ITEM_POISON_BARB_name	POISON BARB	FARPA VENENOS	jo5k:item_name
 src/data/items.h	ITEM_POKE_BALL_name	POKé BALL	POKE BOLA	jo5k:item_name
 src/data/items.h	ITEM_POKE_DOLL_name	POKé DOLL	POKEBONECO	jo5k:item_name
 src/data/items.h	ITEM_POKE_FLUTE_name	POKé FLUTE	POKEFLAUTA	jo5k:item_name
@@ -5721,15 +5721,15 @@ src/data/items.h	ITEM_PROTEIN_name	PROTEIN	PROTEINA	jo5k:item_name
 src/data/items.h	ITEM_QUALOT_BERRY_name	QUALOT BERRY	FRUTA NESPA	jo5k:item_name
 src/data/items.h	ITEM_QUICK_CLAW_name	QUICK CLAW	GARRA RAPIDA	jo5k:item_name
 src/data/items.h	ITEM_RABUTA_BERRY_name	RABUTA BERRY	FRUTA RABUTA	jo5k:item_name
-src/data/items.h	ITEM_RAINBOW_PASS_name	RAINBOW PASS	PASSE ARCO-IRIS	jo5k:item_name
+src/data/items.h	ITEM_RAINBOW_PASS_name	RAINBOW PASS	PASSE ARCO-IR	jo5k:item_name
 src/data/items.h	ITEM_RARE_CANDY_name	RARE CANDY	DOCE RARO	jo5k:item_name
 src/data/items.h	ITEM_RAWST_BERRY_name	RAWST BERRY	FRUTA GORAN	jo5k:item_name
 src/data/items.h	ITEM_RAZZ_BERRY_name	RAZZ BERRY	FRUTA FRAMBO	jo5k:item_name
-src/data/items.h	ITEM_RED_FLUTE_name	RED FLUTE	FLAUTA VERMELHA	jo5k:item_name
+src/data/items.h	ITEM_RED_FLUTE_name	RED FLUTE	FLAUTA VERMEL	jo5k:item_name
 src/data/items.h	ITEM_RED_ORB_name	RED ORB	ORBE VERMELHO	jo5k:item_name
-src/data/items.h	ITEM_RED_SCARF_name	RED SCARF	LENCO VERMELHO	jo5k:item_name
+src/data/items.h	ITEM_RED_SCARF_name	RED SCARF	LENCO VERMELH	jo5k:item_name
 src/data/items.h	ITEM_RED_SHARD_name	RED SHARD	CACO VERMELHO	jo5k:item_name
-src/data/items.h	ITEM_REPEAT_BALL_name	REPEAT BALL	BOLA REPETICAO	jo5k:item_name
+src/data/items.h	ITEM_REPEAT_BALL_name	REPEAT BALL	BOLA REPETICA	jo5k:item_name
 src/data/items.h	ITEM_REPEL_name	REPEL	REPELENTE	jo5k:item_name
 src/data/items.h	ITEM_RETRO_MAIL_name	RETRO MAIL	CARTA RETRO	jo5k:item_name
 src/data/items.h	ITEM_REVIVAL_HERB_name	REVIVAL HERB	ERVA DA VIDA	jo5k:item_name
@@ -5740,33 +5740,33 @@ src/data/items.h	ITEM_SACRED_ASH_name	SACRED ASH	CINZA SAGRADA	jo5k:item_name
 src/data/items.h	ITEM_SALAC_BERRY_name	SALAC BERRY	FRUTA SALAC	jo5k:item_name
 src/data/items.h	ITEM_SAPPHIRE_name	SAPPHIRE	SAFIRA	jo5k:item_name
 src/data/items.h	ITEM_SCANNER_name	SCANNER	RASTREADOR	jo5k:item_name
-src/data/items.h	ITEM_SCOPE_LENS_name	SCOPE LENS	LENTES DE MIRA	jo5k:item_name
-src/data/items.h	ITEM_SEA_INCENSE_name	SEA INCENSE	INCENSO MARINHO	jo5k:item_name
+src/data/items.h	ITEM_SCOPE_LENS_name	SCOPE LENS	LENTES MIRA	jo5k:item_name
+src/data/items.h	ITEM_SEA_INCENSE_name	SEA INCENSE	INCENSO MARIN	jo5k:item_name
 src/data/items.h	ITEM_SECRET_KEY_name	SECRET KEY	CHAVE SECRETA	jo5k:item_name
 src/data/items.h	ITEM_SHADOW_MAIL_name	SHADOW MAIL	CARTA SOMBRIA	jo5k:item_name
 src/data/items.h	ITEM_SHARP_BEAK_name	SHARP BEAK	BICO AFIADO	jo5k:item_name
 src/data/items.h	ITEM_SHELL_BELL_name	SHELL BELL	CONCHA-SINO	jo5k:item_name
 src/data/items.h	ITEM_SHOAL_SALT_name	SHOAL SALT	SAL PRAIEIRO	jo5k:item_name
-src/data/items.h	ITEM_SHOAL_SHELL_name	SHOAL SHELL	CONCHA PRAIEIRA	jo5k:item_name
+src/data/items.h	ITEM_SHOAL_SHELL_name	SHOAL SHELL	CONCHA PRAIA	jo5k:item_name
 src/data/items.h	ITEM_SILK_SCARF_name	SILK SCARF	LENCO DE SEDA	jo5k:item_name
 src/data/items.h	ITEM_SILPH_SCOPE_name	SILPH SCOPE	VISOR SILPH	jo5k:item_name
 src/data/items.h	ITEM_SITRUS_BERRY_name	SITRUS BERRY	FRUTA CITRA	jo5k:item_name
-src/data/items.h	ITEM_SMOKE_BALL_name	SMOKE BALL	BOMBA DE FUMACA	jo5k:item_name
+src/data/items.h	ITEM_SMOKE_BALL_name	SMOKE BALL	BOMBA FUMACA	jo5k:item_name
 src/data/items.h	ITEM_SODA_POP_name	SODA POP	REFRI	jo5k:item_name
 src/data/items.h	ITEM_SOFT_SAND_name	SOFT SAND	AREIA MACIA	jo5k:item_name
 src/data/items.h	ITEM_SOOTHE_BELL_name	SOOTHE BELL	GUIZO	jo5k:item_name
-src/data/items.h	ITEM_SOOT_SACK_name	SOOT SACK	SACO DE CINZAS	jo5k:item_name
+src/data/items.h	ITEM_SOOT_SACK_name	SOOT SACK	SACO CINZAS	jo5k:item_name
 src/data/items.h	ITEM_SOUL_DEW_name	SOUL DEW	JOIA DA ALMA	jo5k:item_name
-src/data/items.h	ITEM_SPELL_TAG_name	SPELL TAG	TALISMA-FEITICO	jo5k:item_name
+src/data/items.h	ITEM_SPELL_TAG_name	SPELL TAG	TALISMA-FEITI	jo5k:item_name
 src/data/items.h	ITEM_SPELON_BERRY_name	SPELON BERRY	FRUTA NOKI	jo5k:item_name
 src/data/items.h	ITEM_STARDUST_name	STARDUST	PO ESTELAR	jo5k:item_name
 src/data/items.h	ITEM_STARF_BERRY_name	STARF BERRY	FRUTA CABOLA	jo5k:item_name
-src/data/items.h	ITEM_STAR_PIECE_name	STAR PIECE	PEDACO-ESTRELA	jo5k:item_name
+src/data/items.h	ITEM_STAR_PIECE_name	STAR PIECE	PEDACO-ESTREL	jo5k:item_name
 src/data/items.h	ITEM_STICK_name	STICK	ALHO-PORO	jo5k:item_name
-src/data/items.h	ITEM_STORAGE_KEY_name	STORAGE KEY	CHAVE DO ARMAZEM	jo5k:item_name
+src/data/items.h	ITEM_STORAGE_KEY_name	STORAGE KEY	CHAVE ARMAZEM	jo5k:item_name
 src/data/items.h	ITEM_SUN_STONE_name	SUN STONE	PEDRA DO SOL	jo5k:item_name
 src/data/items.h	ITEM_SUPER_POTION_name	SUPER POTION	SUPERPOCAO	jo5k:item_name
-src/data/items.h	ITEM_SUPER_REPEL_name	SUPER REPEL	SUPER-REPELENTE	jo5k:item_name
+src/data/items.h	ITEM_SUPER_REPEL_name	SUPER REPEL	SUPER-REPEL.	jo5k:item_name
 src/data/items.h	ITEM_SUPER_ROD_name	SUPER ROD	SUPERVARA	jo5k:item_name
 src/data/items.h	ITEM_TAMATO_BERRY_name	TAMATO BERRY	FRUTA TAMATE	jo5k:item_name
 src/data/items.h	ITEM_TEACHY_TV_name	TEACHY TV	POKETV	jo5k:item_name
@@ -5774,9 +5774,9 @@ src/data/items.h	ITEM_TEA_name	TEA	CHA	jo5k:item_name
 src/data/items.h	ITEM_THICK_CLUB_name	THICK CLUB	OSSO GROSSO	jo5k:item_name
 src/data/items.h	ITEM_TIMER_BALL_name	TIMER BALL	BOLA TEMPO	jo5k:item_name
 src/data/items.h	ITEM_TM_CASE_name	TM CASE	ESTOJO MT-MO	jo5k:item_name
-src/data/items.h	ITEM_TOWN_MAP_name	TOWN MAP	MAPA DA REGIAO	jo5k:item_name
+src/data/items.h	ITEM_TOWN_MAP_name	TOWN MAP	MAPA REGIAO	jo5k:item_name
 src/data/items.h	ITEM_TRI_PASS_name	TRI-PASS	PASSE TRIPLO	jo5k:item_name
-src/data/items.h	ITEM_TROPIC_MAIL_name	TROPIC MAIL	CARTA TROPICAL	jo5k:item_name
+src/data/items.h	ITEM_TROPIC_MAIL_name	TROPIC MAIL	CARTA TROPIC.	jo5k:item_name
 src/data/items.h	ITEM_ULTRA_BALL_name	ULTRA BALL	ULTRA BOLA	jo5k:item_name
 src/data/items.h	ITEM_UP_GRADE_name	UP-GRADE	MELHORA	jo5k:item_name
 src/data/items.h	ITEM_VS_SEEKER_name	VS SEEKER	BUSCA-LUTAS	jo5k:item_name
@@ -5788,26 +5788,26 @@ src/data/items.h	ITEM_WEPEAR_BERRY_name	WEPEAR BERRY	FRUTA REIPA	jo5k:item_name
 src/data/items.h	ITEM_WHITE_FLUTE_name	WHITE FLUTE	FLAUTA BRANCA	jo5k:item_name
 src/data/items.h	ITEM_WHITE_HERB_name	WHITE HERB	ERVA BRANCA	jo5k:item_name
 src/data/items.h	ITEM_WIKI_BERRY_name	WIKI BERRY	FRUTA WIKI	jo5k:item_name
-src/data/items.h	ITEM_WOOD_MAIL_name	WOOD MAIL	CARTA DE MADEIRA	jo5k:item_name
+src/data/items.h	ITEM_WOOD_MAIL_name	WOOD MAIL	CARTA MADEIRA	jo5k:item_name
 src/data/items.h	ITEM_X_ACCURACY_name	X ACCURACY	PRECISAO X	jo5k:item_name
 src/data/items.h	ITEM_X_ATTACK_name	X ATTACK	ATAQUE X	jo5k:item_name
 src/data/items.h	ITEM_X_DEFEND_name	X DEFEND	DEFESA X	jo5k:item_name
 src/data/items.h	ITEM_X_SPECIAL_name	X SPECIAL	ESPECIAL X	jo5k:item_name
 src/data/items.h	ITEM_X_SPEED_name	X SPEED	VELOCIDADE X	jo5k:item_name
-src/data/items.h	ITEM_YELLOW_FLUTE_name	YELLOW FLUTE	FLAUTA AMARELA	jo5k:item_name
+src/data/items.h	ITEM_YELLOW_FLUTE_name	YELLOW FLUTE	FLAUTA AMAREL	jo5k:item_name
 src/data/items.h	ITEM_YELLOW_SCARF_name	YELLOW SCARF	LENCO AMARELO	jo5k:item_name
 src/data/items.h	ITEM_YELLOW_SHARD_name	YELLOW SHARD	CACO AMARELO	jo5k:item_name
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_BULBASAUR_categoryName	SEED	SEMENTE	approved
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CHARMANDER_categoryName	LIZARD	LAGARTO	approved
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CHIKORITA_categoryName	LEAF	FOLHA	approved
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CYNDAQUIL_categoryName	FIRE MOUSE	RATO DE FOGO	approved
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MUDKIP_categoryName	MUD FISH	PEIXE DA LAMA	approved
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SQUIRTLE_categoryName	TINY TURTLE	TARTARUGA PEQUENA	approved
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CYNDAQUIL_categoryName	FIRE MOUSE	RATO FOGO	approved
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MUDKIP_categoryName	MUD FISH	PEIXE LAMA	approved
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SQUIRTLE_categoryName	TINY TURTLE	TARTARUGA	approved
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_TORCHIC_categoryName	CHICK	PINTINHO	approved
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_TOTODILE_categoryName	BIG JAW	GRANDE MANDIBULA	approved
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_TREECKO_categoryName	WOOD GECKO	LAGARTIXA DO BOSQUE	approved
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_TOTODILE_categoryName	BIG JAW	MANDIBULA	approved
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_TREECKO_categoryName	WOOD GECKO	LAGARTIXA	approved
 src/data/text/abilities.h	ABILITY_AIR_LOCK	AIR LOCK	TRAVA AEREA	jo5k:ability
-src/data/text/abilities.h	ABILITY_ARENA_TRAP	ARENA TRAP	PRISAO DE AREIA	jo5k:ability
+src/data/text/abilities.h	ABILITY_ARENA_TRAP	ARENA TRAP	PRISAO AREIA	jo5k:ability
 src/data/text/abilities.h	ABILITY_BATTLE_ARMOR	BATTLE ARMOR	ARMADURA	jo5k:ability
 src/data/text/abilities.h	ABILITY_BLAZE	BLAZE	LABAREDA	jo5k:ability
 src/data/text/abilities.h	ABILITY_CACOPHONY	CACOPHONY	CACOFONIA	jo5k:ability
@@ -5815,14 +5815,14 @@ src/data/text/abilities.h	ABILITY_CHLOROPHYLL	CHLOROPHYLL	CLOROFILA	jo5k:ability
 src/data/text/abilities.h	ABILITY_CLEAR_BODY	CLEAR BODY	CORPO PURO	jo5k:ability
 src/data/text/abilities.h	ABILITY_CLOUD_NINE	CLOUD NINE	ACLIMATACAO	jo5k:ability
 src/data/text/abilities.h	ABILITY_COLOR_CHANGE	COLOR CHANGE	TROCA DE COR	jo5k:ability
-src/data/text/abilities.h	ABILITY_COMPOUND_EYES	COMPOUNDEYES	OLHOS PRECISOS	jo5k:ability
+src/data/text/abilities.h	ABILITY_COMPOUND_EYES	COMPOUNDEYES	OLHO PRECISO	jo5k:ability
 src/data/text/abilities.h	ABILITY_CUTE_CHARM	CUTE CHARM	CHARME FOFO	jo5k:ability
 src/data/text/abilities.h	ABILITY_DAMP	DAMP	UMIDADE	jo5k:ability
 src/data/text/abilities.h	ABILITY_DRIZZLE	DRIZZLE	CHUVISCO	jo5k:ability
 src/data/text/abilities.h	ABILITY_DROUGHT	DROUGHT	SECA	jo5k:ability
 src/data/text/abilities.h	ABILITY_EARLY_BIRD	EARLY BIRD	MADRUGAR	jo5k:ability
-src/data/text/abilities.h	ABILITY_EFFECT_SPORE	EFFECT SPORE	ESPORO DE EFEITO	jo5k:ability
-src/data/text/abilities.h	ABILITY_FLAME_BODY	FLAME BODY	CORPO DE CHAMA	jo5k:ability
+src/data/text/abilities.h	ABILITY_EFFECT_SPORE	EFFECT SPORE	ESPORO	jo5k:ability
+src/data/text/abilities.h	ABILITY_FLAME_BODY	FLAME BODY	CORPO CHAMA	jo5k:ability
 src/data/text/abilities.h	ABILITY_FLASH_FIRE	FLASH FIRE	ABSORVE-FOGO	jo5k:ability
 src/data/text/abilities.h	ABILITY_FORECAST	FORECAST	PREVISAO	jo5k:ability
 src/data/text/abilities.h	ABILITY_GUTS	GUTS	TENACIDADE	jo5k:ability
@@ -5834,18 +5834,18 @@ src/data/text/abilities.h	ABILITY_IMMUNITY	IMMUNITY	IMUNIDADE	jo5k:ability
 src/data/text/abilities.h	ABILITY_INNER_FOCUS	INNER FOCUS	FOCO INTERNO	jo5k:ability
 src/data/text/abilities.h	ABILITY_INSOMNIA	INSOMNIA	INSONIA	jo5k:ability
 src/data/text/abilities.h	ABILITY_INTIMIDATE	INTIMIDATE	INTIMIDACAO	jo5k:ability
-src/data/text/abilities.h	ABILITY_KEEN_EYE	KEEN EYE	OLHAR AGUCADO	jo5k:ability
+src/data/text/abilities.h	ABILITY_KEEN_EYE	KEEN EYE	OLHO AGUCADO	jo5k:ability
 src/data/text/abilities.h	ABILITY_LEVITATE	LEVITATE	LEVITACAO	jo5k:ability
 src/data/text/abilities.h	ABILITY_LIGHTNING_ROD	LIGHTNINGROD	PARA-RAIOS	jo5k:ability
 src/data/text/abilities.h	ABILITY_LIMBER	LIMBER	ELASTICIDADE	jo5k:ability
 src/data/text/abilities.h	ABILITY_LIQUID_OOZE	LIQUID OOZE	LODO LIQUIDO	jo5k:ability
-src/data/text/abilities.h	ABILITY_MAGMA_ARMOR	MAGMA ARMOR	ESCUDO DE MAGMA	jo5k:ability
+src/data/text/abilities.h	ABILITY_MAGMA_ARMOR	MAGMA ARMOR	ESCUDO MAGMA	jo5k:ability
 src/data/text/abilities.h	ABILITY_MAGNET_PULL	MAGNET PULL	MAGNETISMO	jo5k:ability
-src/data/text/abilities.h	ABILITY_MARVEL_SCALE	MARVEL SCALE	ESCAMA ESPECIAL	jo5k:ability
+src/data/text/abilities.h	ABILITY_MARVEL_SCALE	MARVEL SCALE	ESCAMA MARAV	jo5k:ability
 src/data/text/abilities.h	ABILITY_MINUS	MINUS	MENOS	jo5k:ability
 src/data/text/abilities.h	ABILITY_NATURAL_CURE	NATURAL CURE	CURA NATURAL	jo5k:ability
 src/data/text/abilities.h	ABILITY_OBLIVIOUS	OBLIVIOUS	INDIFERENCA	jo5k:ability
-src/data/text/abilities.h	ABILITY_OVERGROW	OVERGROW	SUPERCRESCIMENTO	jo5k:ability
+src/data/text/abilities.h	ABILITY_OVERGROW	OVERGROW	CRESCIMENTO	jo5k:ability
 src/data/text/abilities.h	ABILITY_OWN_TEMPO	OWN TEMPO	MEU RITMO	jo5k:ability
 src/data/text/abilities.h	ABILITY_PICKUP	PICKUP	RECOLHER	jo5k:ability
 src/data/text/abilities.h	ABILITY_PLUS	PLUS	MAIS	jo5k:ability
@@ -5853,13 +5853,13 @@ src/data/text/abilities.h	ABILITY_POISON_POINT	POISON POINT	PONTO TOXICO	jo5k:ab
 src/data/text/abilities.h	ABILITY_PRESSURE	PRESSURE	PRESSAO	jo5k:ability
 src/data/text/abilities.h	ABILITY_PURE_POWER	PURE POWER	PODER PURO	jo5k:ability
 src/data/text/abilities.h	ABILITY_RAIN_DISH	RAIN DISH	CURA CHUVOSA	jo5k:ability
-src/data/text/abilities.h	ABILITY_ROCK_HEAD	ROCK HEAD	CABECA DE PEDRA	jo5k:ability
+src/data/text/abilities.h	ABILITY_ROCK_HEAD	ROCK HEAD	CABECA PEDRA	jo5k:ability
 src/data/text/abilities.h	ABILITY_ROUGH_SKIN	ROUGH SKIN	PELE ASPERA	jo5k:ability
 src/data/text/abilities.h	ABILITY_RUN_AWAY	RUN AWAY	FUGA	jo5k:ability
-src/data/text/abilities.h	ABILITY_SAND_STREAM	SAND STREAM	FLUXO DE AREIA	jo5k:ability
+src/data/text/abilities.h	ABILITY_SAND_STREAM	SAND STREAM	FLUXO AREIA	jo5k:ability
 src/data/text/abilities.h	ABILITY_SAND_VEIL	SAND VEIL	VEU DE AREIA	jo5k:ability
-src/data/text/abilities.h	ABILITY_SERENE_GRACE	SERENE GRACE	BENCAO SERENA	jo5k:ability
-src/data/text/abilities.h	ABILITY_SHADOW_TAG	SHADOW TAG	PRISAO SOMBRIA	jo5k:ability
+src/data/text/abilities.h	ABILITY_SERENE_GRACE	SERENE GRACE	GRACA SERENA	jo5k:ability
+src/data/text/abilities.h	ABILITY_SHADOW_TAG	SHADOW TAG	SOMBRA	jo5k:ability
 src/data/text/abilities.h	ABILITY_SHED_SKIN	SHED SKIN	MUDA DE PELE	jo5k:ability
 src/data/text/abilities.h	ABILITY_SHELL_ARMOR	SHELL ARMOR	CONCHA DURA	jo5k:ability
 src/data/text/abilities.h	ABILITY_SHIELD_DUST	SHIELD DUST	ESCUDO DE PO	jo5k:ability
@@ -5873,15 +5873,15 @@ src/data/text/abilities.h	ABILITY_SUCTION_CUPS	SUCTION CUPS	VENTOSAS	jo5k:abilit
 src/data/text/abilities.h	ABILITY_SWARM	SWARM	ENXAME	jo5k:ability
 src/data/text/abilities.h	ABILITY_SWIFT_SWIM	SWIFT SWIM	NADO RAPIDO	jo5k:ability
 src/data/text/abilities.h	ABILITY_SYNCHRONIZE	SYNCHRONIZE	SINCRONIA	jo5k:ability
-src/data/text/abilities.h	ABILITY_THICK_FAT	THICK FAT	GORDURA ESPESSA	jo5k:ability
+src/data/text/abilities.h	ABILITY_THICK_FAT	THICK FAT	GORDURA	jo5k:ability
 src/data/text/abilities.h	ABILITY_TORRENT	TORRENT	DILUVIO	jo5k:ability
 src/data/text/abilities.h	ABILITY_TRACE	TRACE	TRACO	jo5k:ability
 src/data/text/abilities.h	ABILITY_TRUANT	TRUANT	PREGUICA	jo5k:ability
-src/data/text/abilities.h	ABILITY_VITAL_SPIRIT	VITAL SPIRIT	ESPIRITO VITAL	jo5k:ability
-src/data/text/abilities.h	ABILITY_VOLT_ABSORB	VOLT ABSORB	ABSORVE-VOLTS	jo5k:ability
+src/data/text/abilities.h	ABILITY_VITAL_SPIRIT	VITAL SPIRIT	ESPIRITO	jo5k:ability
+src/data/text/abilities.h	ABILITY_VOLT_ABSORB	VOLT ABSORB	ABSORVE-VOLT	jo5k:ability
 src/data/text/abilities.h	ABILITY_WATER_ABSORB	WATER ABSORB	ABSORVE-AGUA	jo5k:ability
 src/data/text/abilities.h	ABILITY_WATER_VEIL	WATER VEIL	VEU DE AGUA	jo5k:ability
-src/data/text/abilities.h	ABILITY_WHITE_SMOKE	WHITE SMOKE	FUMACA BRANCA	jo5k:ability
+src/data/text/abilities.h	ABILITY_WHITE_SMOKE	WHITE SMOKE	FUMACA BRANC	jo5k:ability
 src/data/text/abilities.h	ABILITY_WONDER_GUARD	WONDER GUARD	SUPERDEFESA	jo5k:ability
 src/data/text/abilities.h	sAirLockDescription	Negates weather effects.	Anula os efeitos climaticos.	jo5k:ui
 src/data/text/abilities.h	sArenaTrapDescription	Prevents fleeing.	Impede a fuga.	jo5k:ui
@@ -6560,73 +6560,73 @@ src/data/text/nature_names.h	sRelaxedNatureName	RELAXED	DESCONTRAIDA	jo5k:nature
 src/data/text/nature_names.h	sSassyNatureName	SASSY	ATREVIDA	jo5k:nature
 src/data/text/nature_names.h	sSeriousNatureName	SERIOUS	SERIA	jo5k:nature
 src/data/text/nature_names.h	sTimidNatureName	TIMID	TIMIDA	jo5k:nature
-src/data/text/trainer_class_names.h	TRAINER_CLASS_AQUA_ADMIN	AQUA ADMIN	MANIACA POR FEITICOS	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_AQUA_LEADER	AQUA LEADER	MODELO	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_ARENA_TYCOON	ARENA TYCOON	TREINADOR POKEMON	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_AROMA_LADY	AROMA LADY	POKEMANIACO	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_BATTLE_GIRL	BATTLE GIRL	TRIATLETA	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_BEAUTY	BEAUTY	MANIACO POR INSETOS	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_BIRD_KEEPER	BIRD KEEPER	ENTREVISTADORES	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_BLACK_BELT	BLACK BELT	DAMA	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_BUG_CATCHER	BUG CATCHER	NADADORA	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_BUG_MANIAC	BUG MANIAC	LIDER	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_CAMPER	CAMPER	ELITE DOS QUATRO	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_AQUA_ADMIN	AQUA ADMIN	ADMIN AQUA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_AQUA_LEADER	AQUA LEADER	LIDER AQUA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_ARENA_TYCOON	ARENA TYCOON	MAGNATA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_AROMA_LADY	AROMA LADY	DAMA AROMA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_BATTLE_GIRL	BATTLE GIRL	LUTADORA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_BEAUTY	BEAUTY	BELEZA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_BIRD_KEEPER	BIRD KEEPER	CRIADOR AVES	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_BLACK_BELT	BLACK BELT	FAIXA PRETA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_BUG_CATCHER	BUG CATCHER	CACADOR INS	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_BUG_MANIAC	BUG MANIAC	MANIACO INS	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_CAMPER	CAMPER	CAMPISTA	jo5k:trainer
 src/data/text/trainer_class_names.h	TRAINER_CLASS_CHAMPION	CHAMPION	CAMPEAO	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_CHAMPION_STEVEN	CHAMPION	CRIADORA DE POKEMON	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_COLLECTOR	COLLECTOR	GAROTINHA COM BOIA	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_COOLTRAINER	COOLTRAINER	MANIACO POR RUINAS	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_COOLTRAINER_2	COOLTRAINER	MENINO NINJA	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_DOME_ACE	DOME ACE	TREINADOR POKEMON	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_DRAGON_TAMER	DRAGON TAMER	TRIATLETA	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_ELITE_FOUR	ELITE FOUR	ESTUDANTE	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_EXPERT	EXPERT	TREINADOR AS	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_FACTORY_HEAD	FACTORY HEAD	TREINADOR POKEMON	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_CHAMPION_STEVEN	CHAMPION	CAMPEAO	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_COLLECTOR	COLLECTOR	COLECIONADOR	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_COOLTRAINER	COOLTRAINER	TREINADOR	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_COOLTRAINER_2	COOLTRAINER	TREINADOR	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_DOME_ACE	DOME ACE	AS DA CUPULA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_DRAGON_TAMER	DRAGON TAMER	DOMADOR DRAG	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_ELITE_FOUR	ELITE FOUR	ELITE QUATRO	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_EXPERT	EXPERT	ESPECIALISTA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_FACTORY_HEAD	FACTORY HEAD	CHEFE	jo5k:trainer
 src/data/text/trainer_class_names.h	TRAINER_CLASS_FISHERMAN	FISHERMAN	PESCADOR	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_GENTLEMAN	GENTLEMAN	ESTUDANTE	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_GUITARIST	GUITARIST	CAVALHEIRO	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_HEX_MANIAC	HEX MANIAC	RIQUINHO	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_HIKER	HIKER	EQUIPE AQUA	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_INTERVIEWER	INTERVIEWER	FAIXA-PRETA	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_KINDLER	KINDLER	ELITE DOS QUATRO	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_LADY	LADY	ESCOTEIRO	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_LASS	LASS	MARINHEIRO	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_LEADER	LEADER	ESTUDANTES	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_LOREKEEPER	LOREKEEPER	GUARDA POKEMON	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_MAGMA_ADMIN	MAGMA ADMIN	LUTADORA	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_MAGMA_LEADER	MAGMA LEADER	GEMEAS	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_NINJA_BOY	NINJA BOY	TRIATLETA	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_OLD_COUPLE	OLD COUPLE	SNOWBOARDER	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_PALACE_MAVEN	PALACE MAVEN	TREINADOR POKEMON	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_PARASOL_LADY	PARASOL LADY	TRIATLETA	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_PICNICKER	PICNICKER	LIDER	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_PIKE_QUEEN	PIKE QUEEN	TREINADOR POKEMON	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_PKMN_BREEDER	{PKMN} BREEDER	SENHORITA AROMA	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_PKMN_RANGER	{PKMN} RANGER	FA DE PIQUENIQUE	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_PKMN_TRAINER_1	{PKMN} TRAINER	TREINADOR POKEMON	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_PKMN_TRAINER_2	{PKMN} TRAINER	LIDER AQUA	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_POKEFAN	POKéFAN	ESPECIALISTA	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_POKEMANIAC	POKéMANIAC	MEDIUM	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_PSYCHIC	PSYCHIC	LIDER	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_PYRAMID_KING	PYRAMID KING	TREINADOR POKEMON	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_RICH_BOY	RICH BOY	MEDIUM	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_RIVAL	{PKMN} TRAINER	DAMA DE SOMBRINHA	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_RS_PROTAG	{PKMN} TRAINER	CRIADORA DE POKEMON	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_RUIN_MANIAC	RUIN MANIAC	NADADOR	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_SAILOR	SAILOR	ORNITOLOGO	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_SALON_MAIDEN	SALON MAIDEN	TREINADOR POKEMON	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_SIS_AND_BRO	SIS AND BRO	COLECIONADOR	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_SWIMMER_F	SWIMMER♀	TRIATLETA	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_SWIMMER_M	SWIMMER♂	GAROTINHO COM BOIA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_GENTLEMAN	GENTLEMAN	CAVALHEIRO	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_GUITARIST	GUITARIST	GUITARRISTA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_HEX_MANIAC	HEX MANIAC	MANIACA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_HIKER	HIKER	ALPINISTA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_INTERVIEWER	INTERVIEWER	REPORTER	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_KINDLER	KINDLER	ATEADOR FOGO	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_LADY	LADY	DAMA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_LASS	LASS	GAROTA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_LEADER	LEADER	LIDER	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_LOREKEEPER	LOREKEEPER	GUARDIAO	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_MAGMA_ADMIN	MAGMA ADMIN	ADMIN MAGMA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_MAGMA_LEADER	MAGMA LEADER	LIDER MAGMA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_NINJA_BOY	NINJA BOY	MENINO NINJA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_OLD_COUPLE	OLD COUPLE	CASAL IDOSO	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_PALACE_MAVEN	PALACE MAVEN	SABIO	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_PARASOL_LADY	PARASOL LADY	DAMA SOL	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_PICNICKER	PICNICKER	PIQUENIQUE	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_PIKE_QUEEN	PIKE QUEEN	RAINHA PIKE	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_PKMN_BREEDER	{PKMN} BREEDER	CRIADOR PKMN	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_PKMN_RANGER	{PKMN} RANGER	GUARDA PKMN	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_PKMN_TRAINER_1	{PKMN} TRAINER	TREINADOR	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_PKMN_TRAINER_2	{PKMN} TRAINER	TREINADOR	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_POKEFAN	POKéFAN	POKEFA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_POKEMANIAC	POKéMANIAC	POKEMANIACO	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_PSYCHIC	PSYCHIC	PSIQUICO	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_PYRAMID_KING	PYRAMID KING	REI PIRAMIDE	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_RICH_BOY	RICH BOY	RIQUINHO	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_RIVAL	{PKMN} TRAINER	TREINADOR	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_RS_PROTAG	{PKMN} TRAINER	TREINADOR	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_RUIN_MANIAC	RUIN MANIAC	MANIACO	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_SAILOR	SAILOR	MARINHEIRO	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_SALON_MAIDEN	SALON MAIDEN	DAMA SALAO	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_SIS_AND_BRO	SIS AND BRO	IRMA E IRMAO	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_SWIMMER_F	SWIMMER♀	NADADORA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_SWIMMER_M	SWIMMER♂	NADADOR	jo5k:trainer
 src/data/text/trainer_class_names.h	TRAINER_CLASS_TEAM_AQUA	TEAM AQUA	EQUIPE AQUA	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_TEAM_MAGMA	TEAM MAGMA	TREINADOR AS	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_TEAM_MAGMA	TEAM MAGMA	EQUIPE MAGMA	jo5k:trainer
 src/data/text/trainer_class_names.h	TRAINER_CLASS_TRIATHLETE	TRIATHLETE	TRIATLETA	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_TUBER_F	TUBER	GUITARRISTA	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_TUBER_M	TUBER	ATEADOR DE FOGO	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_TWINS	TWINS	DOMADOR DE DRAGAO	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_WALLY	{PKMN} TRAINER	GUARDA POKEMON	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_WINSTRATE	WINSTRATE	ESPECIALISTA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_TUBER_F	TUBER	GAROTA BOIA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_TUBER_M	TUBER	GAROTO BOIA	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_TWINS	TWINS	GEMEAS	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_WALLY	{PKMN} TRAINER	TREINADOR	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_WINSTRATE	WINSTRATE	WINSTRATE	jo5k:trainer
 src/data/text/trainer_class_names.h	TRAINER_CLASS_YOUNGSTER	YOUNGSTER	JOVEM	jo5k:trainer
-src/data/text/trainer_class_names.h	TRAINER_CLASS_YOUNG_COUPLE	YOUNG COUPLE	SNOWBOARDER	jo5k:trainer
+src/data/text/trainer_class_names.h	TRAINER_CLASS_YOUNG_COUPLE	YOUNG COUPLE	CASAL JOVEM	jo5k:trainer
 src/data/trade.h	sText_ChooseAPkmn	Choose a POKéMON.	Escolha um POKEMON.	jo5k:ui
 src/data/trade.h	sText_SpaceMove	 MOVE	MOVER	jo5k:ui
 src/data/trade.h	sText_Summary	SUMMARY	RESUMO	jo5k:ui
@@ -9427,18 +9427,18 @@ src/battle_main.c	TYPE_PSYCHIC	PSYCHC	PSIQU	translate_full
 src/battle_message.c	TYPE_BUG	a BUG move	um golpe INSETO	translate_full
 src/battle_message.c	TYPE_DARK	a DARK move	um golpe SOMBRIO	translate_full
 src/battle_message.c	TYPE_DRAGON	a DRAGON move	um golpe DRAGAO	translate_full
-src/battle_message.c	TYPE_ELECTRIC	an ELECTRIC move	um golpe ELETRICO	translate_full
+src/battle_message.c	TYPE_ELECTRIC	an ELECTRIC move	um golpe ELETR.	translate_full
 src/battle_message.c	TYPE_FIGHTING	a FIGHTING move	um golpe LUTADOR	translate_full
 src/battle_message.c	TYPE_FIRE	a FIRE move	um golpe FOGO	translate_full
 src/battle_message.c	TYPE_FLYING	a FLYING move	um golpe VOADOR	translate_full
-src/battle_message.c	TYPE_GHOST	a GHOST move	um golpe FANTASMA	translate_full
+src/battle_message.c	TYPE_GHOST	a GHOST move	um golpe FANTAS	translate_full
 src/battle_message.c	TYPE_GRASS	a GRASS move	um golpe PLANTA	translate_full
 src/battle_message.c	TYPE_GROUND	a GROUND move	um golpe TERRA	translate_full
 src/battle_message.c	TYPE_ICE	an ICE move	um golpe GELO	translate_full
 src/battle_message.c	TYPE_MYSTERY	a ??? move	um golpe ???	translate_full
 src/battle_message.c	TYPE_NORMAL	a NORMAL move	um golpe NORMAL	translate_full
 src/battle_message.c	TYPE_POISON	a POISON move	um golpe VENENO	translate_full
-src/battle_message.c	TYPE_PSYCHIC	a PSYCHIC move	um golpe PSIQUICO	translate_full
+src/battle_message.c	TYPE_PSYCHIC	a PSYCHIC move	um golpe PSIQUI	translate_full
 src/battle_message.c	TYPE_ROCK	a ROCK move	um golpe PEDRA	translate_full
 src/battle_message.c	TYPE_STEEL	a STEEL move	um golpe ACO	translate_full
 src/battle_message.c	TYPE_WATER	a WATER move	um golpe AGUA	translate_full
@@ -10566,11 +10566,11 @@ src/data/decoration/header.h	DECOR_WYNAUT_DOLL_name	WYNAUT DOLL	BONECO WYNAUT	tr
 src/data/decoration/header.h	DECOR_YELLOW_BALLOON_name	YELLOW BALLOON	BALAO AMARELO	translate_full
 src/data/decoration/header.h	DECOR_YELLOW_BRICK_name	YELLOW BRICK	TIJOLO AMARELO	translate_full
 src/data/decoration/header.h	DECOR_ZIGZAG_CUSHION_name	ZIGZAG CUSHION	ALMOFADA ZIGZAG	translate_full
-src/data/items.h	ITEM_AURORA_TICKET_name	AURORATICKET	BILHETE AURORA	translate_full
+src/data/items.h	ITEM_AURORA_TICKET_name	AURORATICKET	BILHETE AUROR	translate_full
 src/data/items.h	ITEM_BLACK_GLASSES_name	BLACKGLASSES	OCULOS PRETOS	translate_full
-src/data/items.h	ITEM_BRICK_PIECE_name	BRICK PIECE	PEDACO DE TIJOLO	translate_full
+src/data/items.h	ITEM_BRICK_PIECE_name	BRICK PIECE	PEDACO TIJOLO	translate_full
 src/data/items.h	ITEM_BRIGHT_POWDER_name	BRIGHTPOWDER	PO LUMINOSO	translate_full
-src/data/items.h	ITEM_DEEP_SEA_SCALE_name	DEEPSEASCALE	ESCAMA MARINHA	translate_full
+src/data/items.h	ITEM_DEEP_SEA_SCALE_name	DEEPSEASCALE	ESCAMA MARINH	translate_full
 src/data/items.h	ITEM_DEEP_SEA_TOOTH_name	DEEPSEATOOTH	DENTE MARINHO	translate_full
 src/data/items.h	ITEM_ELIXIR_name	ELIXIR	ELIXIR	translate_full
 src/data/items.h	ITEM_ENERGY_POWDER_name	ENERGYPOWDER	PO ENERGETICO	translate_full
@@ -10584,20 +10584,20 @@ src/data/items.h	ITEM_HM_STRENGTH_name	HM04	HM04	translate_full
 src/data/items.h	ITEM_HM_SURF_name	HM03	HM03	translate_full
 src/data/items.h	ITEM_HM_WATERFALL_name	HM07	HM07	translate_full
 src/data/items.h	ITEM_MAGMA_EMBLEM_name	MAGMA EMBLEM	EMBLEMA MAGMA	translate_full
-src/data/items.h	ITEM_MYSTIC_TICKET_name	MYSTICTICKET	BILHETE MISTICO	translate_full
+src/data/items.h	ITEM_MYSTIC_TICKET_name	MYSTICTICKET	BILHETE MISTI	translate_full
 src/data/items.h	ITEM_NEVER_MELT_ICE_name	NEVERMELTICE	GELO ETERNO	translate_full
 src/data/items.h	ITEM_OLD_SEA_MAP_name	OLD SEA MAP	MAPA ANTIGO	translate_full
-src/data/items.h	ITEM_PARALYZE_HEAL_name	PARLYZ HEAL	CURA PARALISIA	translate_full
+src/data/items.h	ITEM_PARALYZE_HEAL_name	PARLYZ HEAL	CURA PARALISI	translate_full
 src/data/items.h	ITEM_POKEBLOCK_CASE_name	{POKEBLOCK} CASE	ESTOJO DE {POKEBLOCK}	translate_full
-src/data/items.h	ITEM_ROOM_1_KEY_name	RM. 1 KEY	CHAVE QUARTO 1	translate_full
-src/data/items.h	ITEM_ROOM_2_KEY_name	RM. 2 KEY	CHAVE QUARTO 2	translate_full
-src/data/items.h	ITEM_ROOM_4_KEY_name	RM. 4 KEY	CHAVE QUARTO 4	translate_full
-src/data/items.h	ITEM_ROOM_6_KEY_name	RM. 6 KEY	CHAVE QUARTO 6	translate_full
+src/data/items.h	ITEM_ROOM_1_KEY_name	RM. 1 KEY	CH. QUARTO 1	translate_full
+src/data/items.h	ITEM_ROOM_2_KEY_name	RM. 2 KEY	CH. QUARTO 2	translate_full
+src/data/items.h	ITEM_ROOM_4_KEY_name	RM. 4 KEY	CH. QUARTO 4	translate_full
+src/data/items.h	ITEM_ROOM_6_KEY_name	RM. 6 KEY	CH. QUARTO 6	translate_full
 src/data/items.h	ITEM_SAFARI_BALL_name	SAFARI BALL	SAFARI BALL	translate_full
 src/data/items.h	ITEM_SILVER_POWDER_name	SILVERPOWDER	PO DE PRATA	translate_full
 src/data/items.h	ITEM_SS_TICKET_name	S.S. TICKET	BILHETE S.S.	translate_full
 src/data/items.h	ITEM_THUNDER_STONE_name	THUNDERSTONE	PEDRA TROVAO	translate_full
-src/data/items.h	ITEM_TINY_MUSHROOM_name	TINYMUSHROOM	COGUMELO PEQUENO	translate_full
+src/data/items.h	ITEM_TINY_MUSHROOM_name	TINYMUSHROOM	COGUMELO PEQ.	translate_full
 src/data/items.h	ITEM_TM_AERIAL_ACE_name	TM40	TM40	translate_full
 src/data/items.h	ITEM_TM_ATTRACT_name	TM45	TM45	translate_full
 src/data/items.h	ITEM_TM_BLIZZARD_name	TM14	TM14	translate_full
@@ -10648,33 +10648,33 @@ src/data/items.h	ITEM_TM_THUNDER_name	TM25	TM25	translate_full
 src/data/items.h	ITEM_TM_TORMENT_name	TM41	TM41	translate_full
 src/data/items.h	ITEM_TM_TOXIC_name	TM06	TM06	translate_full
 src/data/items.h	ITEM_TM_WATER_PULSE_name	TM03	TM03	translate_full
-src/data/items.h	ITEM_TWISTED_SPOON_name	TWISTEDSPOON	COLHER RETORCIDA	translate_full
+src/data/items.h	ITEM_TWISTED_SPOON_name	TWISTEDSPOON	COLHER RETORC	translate_full
 src/data/items.h	ITEM_ZINC_name	ZINC	ZINCO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ABRA_categoryName	PSI	PSI	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ABSOL_categoryName	DISASTER	DESASTRE	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_AERODACTYL_categoryName	FOSSIL	FOSSIL	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_AGGRON_categoryName	IRON ARMOR	ARMADURA DE FERRO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_AGGRON_categoryName	IRON ARMOR	ARMADURA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_AIPOM_categoryName	LONG TAIL	CAUDA LONGA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ALAKAZAM_categoryName	PSI	PSI	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ALTARIA_categoryName	HUMMING	ZUMBIDO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_AMPHAROS_categoryName	LIGHT	LUZ	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ANORITH_categoryName	OLD SHRIMP	CAMARAO ANTIGO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ANORITH_categoryName	OLD SHRIMP	CAMARAO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ARBOK_categoryName	COBRA	COBRA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ARCANINE_categoryName	LEGENDARY	LENDARIO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ARIADOS_categoryName	LONG LEG	PERNA LONGA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ARMALDO_categoryName	PLATE	PLACA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ARON_categoryName	IRON ARMOR	ARMADURA DE FERRO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ARON_categoryName	IRON ARMOR	ARMADURA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ARTICUNO_categoryName	FREEZE	CONGELANTE	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_AZUMARILL_categoryName	AQUA RABBIT	COELHO AQUATICO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_AZUMARILL_categoryName	AQUA RABBIT	COELHO AQUA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_AZURILL_categoryName	POLKA DOT	BOLINHAS	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_BAGON_categoryName	ROCK HEAD	CABECA DE PEDRA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_BALTOY_categoryName	CLAY DOLL	BONECO DE BARRO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_BAGON_categoryName	ROCK HEAD	CABECA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_BALTOY_categoryName	CLAY DOLL	BONECO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_BANETTE_categoryName	MARIONETTE	MARIONETE	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_BARBOACH_categoryName	WHISKERS	BIGODE	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_BAYLEEF_categoryName	LEAF	FOLHA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_BEAUTIFLY_categoryName	BUTTERFLY	BORBOLETA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_BEEDRILL_categoryName	POISON BEE	ABELHA VENENOSA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_BELDUM_categoryName	IRON BALL	BOLA DE FERRO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_BEEDRILL_categoryName	POISON BEE	ABELHA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_BELDUM_categoryName	IRON BALL	BOLA FERRO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_BELLOSSOM_categoryName	FLOWER	FLOR	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_BELLSPROUT_categoryName	FLOWER	FLOR	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_BLASTOISE_categoryName	SHELLFISH	MOLUSCO	translate_full
@@ -10689,17 +10689,17 @@ src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CARVANHA_categoryName	SAVAGE	SEL
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CASCOON_categoryName	COCOON	CASULO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CASTFORM_categoryName	WEATHER	CLIMA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CATERPIE_categoryName	WORM	MINHOCA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CELEBI_categoryName	TIME TRAVEL	VIAGEM NO TEMPO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CELEBI_categoryName	TIME TRAVEL	VIAGEM	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CHANSEY_categoryName	EGG	OVO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CHARIZARD_categoryName	FLAME	CHAMA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CHARMELEON_categoryName	FLAME	CHAMA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CHIMECHO_categoryName	WIND CHIME	SINO DE VENTO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CHIMECHO_categoryName	WIND CHIME	SINO VENTO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CHINCHOU_categoryName	ANGLER	PESCADOR	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CLAMPERL_categoryName	BIVALVE	BIVALVE	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CLAYDOL_categoryName	CLAY DOLL	BONECO DE BARRO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CLAYDOL_categoryName	CLAY DOLL	BONECO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CLEFABLE_categoryName	FAIRY	FADA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CLEFAIRY_categoryName	FAIRY	FADA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CLEFFA_categoryName	STAR SHAPE	FORMA DE ESTRELA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CLEFFA_categoryName	STAR SHAPE	ESTRELA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CLOYSTER_categoryName	BIVALVE	BIVALVE	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_COMBUSKEN_categoryName	YOUNG FOWL	AVE JOVEM	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CORPHISH_categoryName	RUFFIAN	BRIGAO	translate_full
@@ -10712,9 +10712,9 @@ src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_CUBONE_categoryName	LONELY	SOLIT
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_DELCATTY_categoryName	PRIM	DISCRETA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_DELIBIRD_categoryName	DELIVERY	ENTREGADOR	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_DEOXYS_categoryName	DNA	DNA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_DEWGONG_categoryName	SEA LION	LEAO-MARINHO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_DEWGONG_categoryName	SEA LION	MARINHO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_DIGLETT_categoryName	MOLE	TOUPEIRA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_DITTO_categoryName	TRANSFORM	TRANSFORMACAO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_DITTO_categoryName	TRANSFORM	TRANSFORMA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_DODRIO_categoryName	TRIPLE BIRD	AVE TRIPLA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_DODUO_categoryName	TWIN BIRD	AVE GEMEA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_DONPHAN_categoryName	ARMOR	ARMADURA	translate_full
@@ -10723,10 +10723,10 @@ src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_DRAGONITE_categoryName	DRAGON	DR
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_DRATINI_categoryName	DRAGON	DRAGAO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_DROWZEE_categoryName	HYPNOSIS	HIPNOSE	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_DUGTRIO_categoryName	MOLE	TOUPEIRA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_DUNSPARCE_categoryName	LAND SNAKE	COBRA TERRESTRE	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_DUNSPARCE_categoryName	LAND SNAKE	COBRA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_DUSCLOPS_categoryName	BECKON	CHAMADO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_DUSKULL_categoryName	REQUIEM	REQUIEM	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_DUSTOX_categoryName	POISON MOTH	MARIPOSA VENENOSA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_DUSTOX_categoryName	POISON MOTH	MARIPOSA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_EEVEE_categoryName	EVOLUTION	EVOLUCAO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_EKANS_categoryName	SNAKE	COBRA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ELECTABUZZ_categoryName	ELECTRIC	ELETRICO	translate_full
@@ -10737,8 +10737,8 @@ src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ENTEI_categoryName	VOLCANO	VULCA
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ESPEON_categoryName	SUN	SOL	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_EXEGGCUTE_categoryName	EGG	OVO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_EXEGGUTOR_categoryName	COCONUT	COCO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_EXPLOUD_categoryName	LOUD NOISE	BARULHO ALTO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_FARFETCHD_categoryName	WILD DUCK	PATO SELVAGEM	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_EXPLOUD_categoryName	LOUD NOISE	BARULHO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_FARFETCHD_categoryName	WILD DUCK	PATO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_FEAROW_categoryName	BEAK	BICO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_FEEBAS_categoryName	FISH	PEIXE	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_FERALIGATR_categoryName	BIG JAW	MANDIBULA	translate_full
@@ -10751,12 +10751,12 @@ src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_GARDEVOIR_categoryName	EMBRACE	A
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_GASTLY_categoryName	GAS	GAS	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_GENGAR_categoryName	SHADOW	SOMBRA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_GEODUDE_categoryName	ROCK	PEDRA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_GIRAFARIG_categoryName	LONG NECK	PESCOCO LONGO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_GIRAFARIG_categoryName	LONG NECK	PESCOCO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_GLALIE_categoryName	FACE	ROSTO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_GLIGAR_categoryName	FLYSCORPION	ESCORPIAO VOADOR	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_GLIGAR_categoryName	FLYSCORPION	ESCORPIAO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_GLOOM_categoryName	WEED	ERVA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_GOLBAT_categoryName	BAT	MORCEGO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_GOLDEEN_categoryName	GOLDFISH	PEIXE DOURADO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_GOLDEEN_categoryName	GOLDFISH	DOURADO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_GOLDUCK_categoryName	DUCK	PATO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_GOLEM_categoryName	MEGATON	MEGATON	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_GOREBYSS_categoryName	SOUTH SEA	MAR DO SUL	translate_full
@@ -10771,17 +10771,17 @@ src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_GULPIN_categoryName	STOMACH	ESTO
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_GYARADOS_categoryName	ATROCIOUS	ATROZ	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_HARIYAMA_categoryName	ARM THRUST	EMPURRAO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_HAUNTER_categoryName	GAS	GAS	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_HERACROSS_categoryName	SINGLE HORN	CHIFRE UNICO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_HERACROSS_categoryName	SINGLE HORN	CHIFRE	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_HITMONCHAN_categoryName	PUNCHING	SOCO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_HITMONLEE_categoryName	KICKING	CHUTE	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_HITMONTOP_categoryName	HANDSTAND	PARADA DE MAO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_HITMONTOP_categoryName	HANDSTAND	PARADA MAO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_HOOTHOOT_categoryName	OWL	CORUJA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_HOPPIP_categoryName	COTTONWEED	ALGODAO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_HORSEA_categoryName	DRAGON	DRAGAO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_HOUNDOOM_categoryName	DARK	SOMBRIO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_HOUNDOUR_categoryName	DARK	SOMBRIO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_HO_OH_categoryName	RAINBOW	ARCO-IRIS	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_HUNTAIL_categoryName	DEEP SEA	MAR PROFUNDO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_HUNTAIL_categoryName	DEEP SEA	PROFUNDO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_HYPNO_categoryName	HYPNOSIS	HIPNOSE	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_IGGLYBUFF_categoryName	BALLOON	BALAO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ILLUMISE_categoryName	FIREFLY	VAGALUME	translate_full
@@ -10790,34 +10790,34 @@ src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_JIGGLYPUFF_categoryName	BALLOON	
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_JIRACHI_categoryName	WISH	DESEJO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_JOLTEON_categoryName	LIGHTNING	RELAMPAGO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_JUMPLUFF_categoryName	COTTONWEED	ALGODAO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_JYNX_categoryName	HUMAN SHAPE	FORMA HUMANA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_JYNX_categoryName	HUMAN SHAPE	HUMANA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_KABUTOPS_categoryName	SHELLFISH	MOLUSCO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_KABUTO_categoryName	SHELLFISH	MOLUSCO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_KADABRA_categoryName	PSI	PSI	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_KAKUNA_categoryName	COCOON	CASULO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_KANGASKHAN_categoryName	PARENT	PAIS	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_KECLEON_categoryName	COLOR SWAP	TROCA DE COR	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_KECLEON_categoryName	COLOR SWAP	TROCA COR	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_KINGDRA_categoryName	DRAGON	DRAGAO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_KINGLER_categoryName	PINCER	PINCA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_KIRLIA_categoryName	EMOTION	EMOCAO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_KOFFING_categoryName	POISON GAS	GAS VENENOSO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_KRABBY_categoryName	RIVER CRAB	CARANGUEJO DE RIO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_KYOGRE_categoryName	SEA BASIN	BACIA MARINHA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LAIRON_categoryName	IRON ARMOR	ARMADURA DE FERRO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_KOFFING_categoryName	POISON GAS	VENENOSO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_KRABBY_categoryName	RIVER CRAB	CARANGUEJO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_KYOGRE_categoryName	SEA BASIN	BACIA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LAIRON_categoryName	IRON ARMOR	ARMADURA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LANTURN_categoryName	LIGHT	LUZ	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LAPRAS_categoryName	TRANSPORT	TRANSPORTE	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LARVITAR_categoryName	ROCK SKIN	PELE DE PEDRA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LARVITAR_categoryName	ROCK SKIN	PELE PEDRA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LATIAS_categoryName	EON	EON	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LATIOS_categoryName	EON	EON	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LEDIAN_categoryName	FIVE STAR	CINCO ESTRELAS	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LEDYBA_categoryName	FIVE STAR	CINCO ESTRELAS	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LEDIAN_categoryName	FIVE STAR	ESTRELAS	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LEDYBA_categoryName	FIVE STAR	ESTRELAS	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LICKITUNG_categoryName	LICKING	LAMBIDA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LILEEP_categoryName	SEA LILY	LIRIO DO MAR	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LILEEP_categoryName	SEA LILY	LIRIO MAR	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LINOONE_categoryName	RUSHING	CORRIDA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LOMBRE_categoryName	JOLLY	ALEGRE	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LOTAD_categoryName	WATER WEED	ERVA AQUATICA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LOTAD_categoryName	WATER WEED	AQUATICA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LOUDRED_categoryName	BIG VOICE	VOZ ALTA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LUDICOLO_categoryName	CAREFREE	DESPREOCUPADO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LUDICOLO_categoryName	CAREFREE	ALEGRE	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LUGIA_categoryName	DIVING	MERGULHO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LUNATONE_categoryName	METEORITE	METEORITO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_LUVDISC_categoryName	RENDEZVOUS	ENCONTRO	translate_full
@@ -10832,26 +10832,26 @@ src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MAGNEMITE_categoryName	MAGNET	IM
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MAGNETON_categoryName	MAGNET	IMA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MAKUHITA_categoryName	GUTS	CORAGEM	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MANECTRIC_categoryName	DISCHARGE	DESCARGA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MANKEY_categoryName	PIG MONKEY	MACACO PORCO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MANKEY_categoryName	PIG MONKEY	MACACO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MANTINE_categoryName	KITE	PIPA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MAREEP_categoryName	WOOL	LA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MARILL_categoryName	AQUA MOUSE	RATO AQUATICO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MAROWAK_categoryName	BONE KEEPER	GUARDIAO DE OSSOS	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MARSHTOMP_categoryName	MUD FISH	PEIXE DE LAMA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MARILL_categoryName	AQUA MOUSE	RATO AQUA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MAROWAK_categoryName	BONE KEEPER	GUARDIAO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MARSHTOMP_categoryName	MUD FISH	PEIXE LAMA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MASQUERAIN_categoryName	EYEBALL	OLHO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MAWILE_categoryName	DECEIVER	ENGANADOR	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MEDICHAM_categoryName	MEDITATE	MEDITACAO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MEDITITE_categoryName	MEDITATE	MEDITACAO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MEGANIUM_categoryName	HERB	ERVA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MEOWTH_categoryName	SCRATCH CAT	GATO ARRANHAO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_METAGROSS_categoryName	IRON LEG	PERNA DE FERRO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_METANG_categoryName	IRON CLAW	GARRA DE FERRO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MEOWTH_categoryName	SCRATCH CAT	ARRANHAO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_METAGROSS_categoryName	IRON LEG	PERNA FERRO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_METANG_categoryName	IRON CLAW	GARRA FERRO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_METAPOD_categoryName	COCOON	CASULO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MEWTWO_categoryName	GENETIC	GENETICO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MEW_categoryName	NEW SPECIES	NOVA ESPECIE	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MEW_categoryName	NEW SPECIES	ESPECIE	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MIGHTYENA_categoryName	BITE	MORDIDA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MILOTIC_categoryName	TENDER	TERNURA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MILTANK_categoryName	MILK COW	VACA LEITEIRA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MILTANK_categoryName	MILK COW	LEITEIRA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MINUN_categoryName	CHEERING	TORCIDA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MISDREAVUS_categoryName	SCREECH	GRITO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MOLTRES_categoryName	FLAME	CHAMA	translate_full
@@ -10861,15 +10861,15 @@ src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_MURKROW_categoryName	DARKNESS	TR
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_NATU_categoryName	TINY BIRD	PASSARINHO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_NIDOKING_categoryName	DRILL	BROCA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_NIDOQUEEN_categoryName	DRILL	BROCA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_NIDORAN_F_categoryName	POISON PIN	ESPINHO VENENOSO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_NIDORAN_M_categoryName	POISON PIN	ESPINHO VENENOSO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_NIDORINA_categoryName	POISON PIN	ESPINHO VENENOSO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_NIDORINO_categoryName	POISON PIN	ESPINHO VENENOSO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_NIDORAN_F_categoryName	POISON PIN	ESPINHO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_NIDORAN_M_categoryName	POISON PIN	ESPINHO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_NIDORINA_categoryName	POISON PIN	ESPINHO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_NIDORINO_categoryName	POISON PIN	ESPINHO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_NINCADA_categoryName	TRAINEE	APRENDIZ	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_NINETALES_categoryName	FOX	RAPOSA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_NINJASK_categoryName	NINJA	NINJA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_NOCTOWL_categoryName	OWL	CORUJA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_NONE_categoryName	UNKNOWN	DESCONHECIDO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_NONE_categoryName	UNKNOWN	DESCONHECID	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_NOSEPASS_categoryName	COMPASS	BUSSOLA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_NUMEL_categoryName	NUMB	DORMENTE	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_NUZLEAF_categoryName	WILY	ASTUTO	translate_full
@@ -10877,11 +10877,11 @@ src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_OCTILLERY_categoryName	JET	JATO	
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ODDISH_categoryName	WEED	ERVA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_OMANYTE_categoryName	SPIRAL	ESPIRAL	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_OMASTAR_categoryName	SPIRAL	ESPIRAL	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ONIX_categoryName	ROCK SNAKE	COBRA DE PEDRA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ONIX_categoryName	ROCK SNAKE	COBRA PEDRA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_PARASECT_categoryName	MUSHROOM	COGUMELO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_PARAS_categoryName	MUSHROOM	COGUMELO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_PELIPPER_categoryName	WATER BIRD	AVE AQUATICA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_PERSIAN_categoryName	CLASSY CAT	GATO ELEGANTE	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_PELIPPER_categoryName	WATER BIRD	AVE AQUA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_PERSIAN_categoryName	CLASSY CAT	ELEGANTE	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_PHANPY_categoryName	LONG NOSE	NARIZ LONGO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_PICHU_categoryName	TINY MOUSE	RATINHO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_PIDGEOTTO_categoryName	BIRD	PASSARO	translate_full
@@ -10896,25 +10896,25 @@ src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_POLITOED_categoryName	FROG	SAPO	
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_POLIWAG_categoryName	TADPOLE	GIRINO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_POLIWHIRL_categoryName	TADPOLE	GIRINO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_POLIWRATH_categoryName	TADPOLE	GIRINO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_PONYTA_categoryName	FIRE HORSE	CAVALO DE FOGO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_PONYTA_categoryName	FIRE HORSE	CAVALO FOGO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_POOCHYENA_categoryName	BITE	MORDIDA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_PORYGON2_categoryName	VIRTUAL	VIRTUAL	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_PORYGON_categoryName	VIRTUAL	VIRTUAL	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_PRIMEAPE_categoryName	PIG MONKEY	MACACO PORCO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_PRIMEAPE_categoryName	PIG MONKEY	MACACO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_PSYDUCK_categoryName	DUCK	PATO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_PUPITAR_categoryName	HARD SHELL	CASCA DURA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_QUAGSIRE_categoryName	WATER FISH	PEIXE AQUATICO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_QUAGSIRE_categoryName	WATER FISH	PEIXE AQUA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_QUILAVA_categoryName	VOLCANO	VULCAO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_QWILFISH_categoryName	BALLOON	BALAO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_RAICHU_categoryName	MOUSE	RATO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_RAIKOU_categoryName	THUNDER	TROVAO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_RALTS_categoryName	FEELING	SENTIMENTO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_RAPIDASH_categoryName	FIRE HORSE	CAVALO DE FOGO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_RAPIDASH_categoryName	FIRE HORSE	CAVALO FOGO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_RATICATE_categoryName	MOUSE	RATO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_RATTATA_categoryName	MOUSE	RATO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_RAYQUAZA_categoryName	SKY HIGH	ALTO CEU	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_REGICE_categoryName	ICEBERG	ICEBERG	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_REGIROCK_categoryName	ROCK PEAK	PICO DE PEDRA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_REGIROCK_categoryName	ROCK PEAK	PICO PEDRA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_REGISTEEL_categoryName	IRON	FERRO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_RELICANTH_categoryName	LONGEVITY	LONGEVIDADE	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_REMORAID_categoryName	JET	JATO	translate_full
@@ -10929,12 +10929,12 @@ src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SCEPTILE_categoryName	FOREST	FLO
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SCIZOR_categoryName	PINCER	PINCA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SCYTHER_categoryName	MANTIS	LOUVA-DEUS	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SEADRA_categoryName	DRAGON	DRAGAO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SEAKING_categoryName	GOLDFISH	PEIXE DOURADO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SEAKING_categoryName	GOLDFISH	DOURADO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SEALEO_categoryName	BALL ROLL	ROLA BOLA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SEEDOT_categoryName	ACORN	BOLOTA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SEEL_categoryName	SEA LION	LEAO-MARINHO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SEEL_categoryName	SEA LION	MARINHO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SENTRET_categoryName	SCOUT	BATEDOR	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SEVIPER_categoryName	FANG SNAKE	COBRA DE PRESA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SEVIPER_categoryName	FANG SNAKE	COBRA PRESA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SHARPEDO_categoryName	BRUTAL	BRUTAL	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SHEDINJA_categoryName	SHED	MUDA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SHELGON_categoryName	ENDURANCE	RESISTENCIA	translate_full
@@ -10944,48 +10944,48 @@ src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SHROOMISH_categoryName	MUSHROOM	
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SHUCKLE_categoryName	MOLD	MOFO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SHUPPET_categoryName	PUPPET	FANTOCHE	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SILCOON_categoryName	COCOON	CASULO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SKARMORY_categoryName	ARMOR BIRD	PASSARO ARMADURA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SKARMORY_categoryName	ARMOR BIRD	PASSARO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SKIPLOOM_categoryName	COTTONWEED	ALGODAO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SKITTY_categoryName	KITTEN	GATINHO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SLAKING_categoryName	LAZY	PREGUICOSO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SLAKOTH_categoryName	SLACKER	FOLGADO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SLOWBRO_categoryName	HERMIT CRAB	CARANGUEJO EREMITA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SLOWBRO_categoryName	HERMIT CRAB	CARANGUEJO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SLOWKING_categoryName	ROYAL	REAL	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SLOWPOKE_categoryName	DOPEY	BOBO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SLUGMA_categoryName	LAVA	LAVA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SMEARGLE_categoryName	PAINTER	PINTOR	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SMOOCHUM_categoryName	KISS	BEIJO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SNEASEL_categoryName	SHARP CLAW	GARRA AFIADA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SNEASEL_categoryName	SHARP CLAW	AFIADA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SNORLAX_categoryName	SLEEPING	DORMINHOCO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SNORUNT_categoryName	SNOW HAT	CHAPEU DE NEVE	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SNORUNT_categoryName	SNOW HAT	CHAPEU NEVE	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SNUBBULL_categoryName	FAIRY	FADA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SOLROCK_categoryName	METEORITE	METEORITO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SPEAROW_categoryName	TINY BIRD	PASSARINHO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SPHEAL_categoryName	CLAP	PALMAS	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SPINARAK_categoryName	STRING SPIT	FIO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SPINDA_categoryName	SPOT PANDA	PANDA MANCHADO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SPINDA_categoryName	SPOT PANDA	MANCHADO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SPOINK_categoryName	BOUNCE	SALTO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_STANTLER_categoryName	BIG HORN	CHIFRE GRANDE	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_STANTLER_categoryName	BIG HORN	CHIFRE	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_STARMIE_categoryName	MYSTERIOUS	MISTERIOSO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_STARYU_categoryName	STAR SHAPE	FORMA DE ESTRELA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_STEELIX_categoryName	IRON SNAKE	COBRA DE FERRO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_STARYU_categoryName	STAR SHAPE	ESTRELA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_STEELIX_categoryName	IRON SNAKE	COBRA FERRO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SUDOWOODO_categoryName	IMITATION	IMITACAO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SUICUNE_categoryName	AURORA	AURORA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SUNFLORA_categoryName	SUN	SOL	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SUNKERN_categoryName	SEED	SEMENTE	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SURSKIT_categoryName	POND SKATER	PATINADOR	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SWABLU_categoryName	COTTON BIRD	PASSARO DE ALGODAO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SWALOT_categoryName	POISON BAG	BOLSA DE VENENO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SWAMPERT_categoryName	MUD FISH	PEIXE DE LAMA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SWABLU_categoryName	COTTON BIRD	PASSARO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SWALOT_categoryName	POISON BAG	BOLSA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SWAMPERT_categoryName	MUD FISH	PEIXE LAMA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SWELLOW_categoryName	SWALLOW	ANDORINHA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_SWINUB_categoryName	PIG	PORCO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_TAILLOW_categoryName	TINYSWALLOW	PEQUENA ANDORINHA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_TAILLOW_categoryName	TINYSWALLOW	ANDORINHA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_TANGELA_categoryName	VINE	VINHA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_TAUROS_categoryName	WILD BULL	TOURO SELVAGEM	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_TAUROS_categoryName	WILD BULL	TOURO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_TEDDIURSA_categoryName	LITTLE BEAR	URSINHO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_TENTACOOL_categoryName	JELLYFISH	AGUA-VIVA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_TENTACRUEL_categoryName	JELLYFISH	AGUA-VIVA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_TOGEPI_categoryName	SPIKE BALL	BOLA DE ESPINHOS	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_TOGEPI_categoryName	SPIKE BALL	ESPINHOS	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_TOGETIC_categoryName	HAPPINESS	FELICIDADE	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_TORKOAL_categoryName	COAL	CARVAO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_TRAPINCH_categoryName	ANT PIT	FORMIGUEIRO	translate_full
@@ -10996,37 +10996,37 @@ src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_TYROGUE_categoryName	SCUFFLE	BRI
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_UMBREON_categoryName	MOONLIGHT	LUAR	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_UNOWN_categoryName	SYMBOL	SIMBOLO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_URSARING_categoryName	HIBERNATOR	HIBERNADOR	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_VAPOREON_categoryName	BUBBLE JET	JATO DE BOLHAS	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_VENOMOTH_categoryName	POISON MOTH	MARIPOSA VENENOSA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_VAPOREON_categoryName	BUBBLE JET	BOLHAS	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_VENOMOTH_categoryName	POISON MOTH	MARIPOSA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_VENONAT_categoryName	INSECT	INSETO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_VENUSAUR_categoryName	SEED	SEMENTE	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_VIBRAVA_categoryName	VIBRATION	VIBRACAO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_VICTREEBEL_categoryName	FLYCATCHER	PAPA-MOSCAS	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_VIGOROTH_categoryName	WILD MONKEY	MACACO SELVAGEM	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_VIGOROTH_categoryName	WILD MONKEY	MACACO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_VILEPLUME_categoryName	FLOWER	FLOR	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_VOLBEAT_categoryName	FIREFLY	VAGALUME	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_VOLTORB_categoryName	BALL	BOLA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_VULPIX_categoryName	FOX	RAPOSA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_WAILMER_categoryName	BALL WHALE	BALEIA BOLA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_WAILORD_categoryName	FLOAT WHALE	BALEIA FLUTUANTE	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_WAILORD_categoryName	FLOAT WHALE	BALEIA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_WALREIN_categoryName	ICE BREAK	QUEBRA-GELO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_WARTORTLE_categoryName	TURTLE	TARTARUGA	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_WEEDLE_categoryName	HAIRY BUG	INSETO PELUDO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_WEEDLE_categoryName	HAIRY BUG	INSETO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_WEEPINBELL_categoryName	FLYCATCHER	PAPA-MOSCAS	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_WEEZING_categoryName	POISON GAS	GAS VENENOSO	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_WEEZING_categoryName	POISON GAS	VENENOSO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_WHISCASH_categoryName	WHISKERS	BIGODES	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_WHISMUR_categoryName	WHISPER	SUSSURRO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_WIGGLYTUFF_categoryName	BALLOON	BALAO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_WINGULL_categoryName	SEAGULL	GAIVOTA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_WOBBUFFET_categoryName	PATIENT	PACIENTE	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_WOOPER_categoryName	WATER FISH	PEIXE DE AGUA	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_WOOPER_categoryName	WATER FISH	PEIXE AGUA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_WURMPLE_categoryName	WORM	VERME	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_WYNAUT_categoryName	BRIGHT	BRILHANTE	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_XATU_categoryName	MYSTIC	MISTICO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_YANMA_categoryName	CLEAR WING	ASA TRANSPARENTE	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_YANMA_categoryName	CLEAR WING	ASA	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ZANGOOSE_categoryName	CAT FERRET	GATO FURAO	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ZAPDOS_categoryName	ELECTRIC	ELETRICO	translate_full
-src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ZIGZAGOON_categoryName	TINYRACCOON	PEQUENO GUAXINIM	translate_full
+src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ZIGZAGOON_categoryName	TINYRACCOON	GUAXINIM	translate_full
 src/data/pokemon/pokedex_entries.h	NATIONAL_DEX_ZUBAT_categoryName	BAT	MORCEGO	translate_full
 src/data/pokemon/pokedex_text.h	gAbraPokedexText	A POKéMON that sleeps 18 hours a day.\nObservation revealed that it uses\nTELEPORT to change its location once\nevery hour.	Um POKEMON que dorme 18 horas por dia.\nObservacoes revelaram que ele usa\nTELEPORT para mudar de lugar uma\nvez por hora.	translate_full
 src/data/pokemon/pokedex_text.h	gAbsolPokedexText	It sharply senses even subtle changes in\nthe sky and the land to predict natural\ndisasters. It is a long-lived POKéMON that\nhas a life-span of 100 years.	Ele sente ate mudancas sutis no\nceu e na terra para prever desastres\nnaturais. E um POKEMON longevo, com\numa vida de 100 anos.	translate_full

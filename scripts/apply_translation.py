@@ -127,9 +127,13 @@ def escape_for_literal(s: str) -> str:
     """Escape a Portuguese text for a C literal / .string line.
 
     The TSV's Portuguese only ever contains these backslashes: the
-    control codes \\n \\p \\l (kept as-is) and the already-escaped quote
-    \\" (kept as-is). A bare " is escaped to \\". Any other backslash
-    would be a Jo5-K artifact and is a hard error, not silently dropped.
+    control codes \\n \\p \\l (kept as-is). A straight double quote
+    must NEVER reach here: the build's preproc has no charmap mapping
+    for `"` (it errors "no mapping exists for double quote"), so
+    quotes in the translation must be the curly quotes “ ” (which are
+    in charmap.txt) — load_tsv rejects a straight quote loudly. Any
+    other backslash would be a Jo5-K artifact and is a hard error,
+    not silently dropped.
     """
     out = []
     i = 0
@@ -137,18 +141,45 @@ def escape_for_literal(s: str) -> str:
         c = s[i]
         if c == "\\":
             nxt = s[i + 1] if i + 1 < len(s) else ""
-            if nxt in ("n", "p", "l", '"'):
+            if nxt in ("n", "p", "l"):
                 out.append(c + nxt)
                 i += 2
                 continue
             raise SystemExit(f"Unexpected backslash escape in PT text: ...{s[max(0, i-20):i+20]!r}...")
         if c == '"':
-            out.append('\\"')
-            i += 1
-            continue
+            raise SystemExit(f"Straight double quote in PT text (use curly quotes): ...{s[max(0, i-20):i+20]!r}...")
         out.append(c)
         i += 1
     return "".join(out)
+
+
+def _brace_aware_words(s: str) -> list[str]:
+    """Split a text into words, treating {...} control tokens as atomic.
+
+    A space inside braces (e.g. the one in {PAUSE 0x0F} or
+    {PLAY_SE SE_BALL_BOUNCE_1}) is NOT a word break. Splitting a token
+    makes the build's preproc fail with "unexpected character '\\'
+    within curly brackets" (CI Run #44, v0.8): the wrap inserted \\n
+    inside the token. Consecutive spaces are preserved as empty words,
+    as str.split(" ") would.
+    """
+    words: list[str] = []
+    cur: list[str] = []
+    depth = 0
+    for ch in s:
+        if ch == "{":
+            depth += 1
+            cur.append(ch)
+        elif ch == "}":
+            depth = max(0, depth - 1)
+            cur.append(ch)
+        elif ch == " " and depth == 0:
+            words.append("".join(cur))
+            cur = []
+        else:
+            cur.append(ch)
+    words.append("".join(cur))
+    return words
 
 
 def split_display_lines(pt: str) -> list[tuple[str, str]]:
@@ -174,11 +205,11 @@ def split_display_lines(pt: str) -> list[tuple[str, str]]:
         # Preserve intentional leading spaces (sign indentation) across a wrap.
         lead = len(text) - len(text.lstrip(" "))
         body = text[lead:]
-        if len(text) <= MAX_LINE or " " not in body:
+        words = _brace_aware_words(body)
+        if len(text) <= MAX_LINE or len(words) == 1:
             lines.append((text, code))
             continue
         # Word-wrap this piece into <= MAX_LINE chunks.
-        words = body.split(" ")
         cur = words[0]
         for w in words[1:]:
             if len(cur) + 1 + len(w) <= MAX_LINE:
@@ -383,15 +414,141 @@ def rendered_c_bytes(pt: str) -> int:
     return total
 
 
-def check_fixed_array_size(relative: str, row: dict, content: str, span: dict) -> None:
+# Fixed-size string tables that a translation can overflow. The 1D
+# move-description labels are caught by the regex in
+# check_fixed_array_size; the 2D tables are found by scanning the file
+# for `u8 NAME[...][...] = { ... }` and resolving the second dimension
+# through the tree's #defines (gTypeNames[][TYPE_NAME_LENGTH + 1] = 7
+# bytes, gAbilityNames[][ABILITY_NAME_LENGTH + 1] = 13,
+# gTrainerClassNames[][13] = 13). Struct fields (item names, Pokedex
+# categories) cannot be found that way: their size lives in the struct
+# definition in another header, so they are listed here explicitly.
+# Resizing any of these fields would change struct/array layout (and
+# save compatibility), so the fix is always to shorten the translation.
+STRUCT_FIELD_LIMITS = {
+    # (file, identifier suffix): max rendered bytes including the NUL.
+    ("src/data/items.h", "_name"): 14,            # struct Item .name[ITEM_NAME_LENGTH]
+    ("src/data/pokemon/pokedex_entries.h", "_categoryName"): 12,  # .categoryName[12]
+}
+
+_DEFINE_CACHE = None
+
+
+def _load_defines() -> dict:
+    """NAME -> int for every `#define NAME <number>` under include/."""
+    global _DEFINE_CACHE
+    if _DEFINE_CACHE is not None:
+        return _DEFINE_CACHE
+    defs: dict = {}
+    for path in (ROOT / "include").rglob("*.h"):
+        try:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        for m in re.finditer(r"#define\s+([A-Za-z_][A-Za-z0-9_]*)\s+(\d+)\b", text):
+            defs.setdefault(m.group(1), int(m.group(2)))
+    _DEFINE_CACHE = defs
+    return defs
+
+
+def _resolve_dim(expr: str):
+    """Resolve an array dimension: `13`, `SYM`, or `SYM + 1` -> int/None."""
+    expr = expr.strip()
+    if expr.isdigit():
+        return int(expr)
+    m = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*)\s*\+\s*1", expr)
+    if m:
+        v = _load_defines().get(m.group(1))
+        return v + 1 if v is not None else None
+    return _load_defines().get(expr)
+
+
+def _matching_brace_end(content: str, open_pos: int):
+    """Index just past the `}` matching the `{` at open_pos, or None.
+
+    Braces inside string literals (e.g. the {PKMN} tokens in trainer
+    class names) do not count.
+    """
+    depth = 0
+    i = open_pos
+    n = len(content)
+    in_str = False
+    while i < n:
+        c = content[i]
+        if in_str:
+            if c == "\\":
+                i += 2
+                continue
+            if c == '"':
+                in_str = False
+            i += 1
+            continue
+        if c == '"':
+            in_str = True
+        elif c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return i + 1
+        i += 1
+    return None
+
+
+def _scan_fixed_string_arrays(content: str) -> list:
+    """(start, end, max_bytes, name) for 2D u8 string tables in a file.
+
+    Matches `u8 NAME[dim1][dim2] = { ... }` where dim2 resolves to a
+    number. Numeric 2D tables also match, but no translated _() span
+    ever falls inside one, so they are harmless.
+    """
+    out = []
+    for m in re.finditer(r"\bu8\s+([A-Za-z_][A-Za-z0-9_]*)\s*\[[^\]]*\]\s*\[([^\]]+)\]\s*=\s*\{", content):
+        size = _resolve_dim(m.group(2))
+        if size is None:
+            continue
+        end = _matching_brace_end(content, m.end() - 1)
+        if end is None:
+            continue
+        out.append((m.start(), end, size, m.group(1)))
+    return out
+
+
+def check_fixed_array_size(relative: str, row: dict, content: str, span: dict, fixed_arrays=None) -> None:
     """Fail loudly if a translation overflows a fixed-size u8 array.
 
-    The only such arrays in the tree are the move-description labels
-    in src/battle_controller_player.c (u8 *_desc[7]). A translation
-    longer than the declared size compiles as "excess elements in
-    array initializer" under -Werror (CI Run #43, v0.8), so catch it
-    here at apply time with the file/identifier named.
+    Covers, in order: (1) struct fields with a fixed size
+    (STRUCT_FIELD_LIMITS); (2) 2D string tables in this file
+    (gTypeNames, gAbilityNames, gTrainerClassNames, ...), found by
+    _scan_fixed_string_arrays; (3) 1D arrays declared immediately
+    before the _() call (the move-description labels
+    u8 *_desc[7] in src/battle_controller_player.c). An overflow
+    compiles as "excess elements in array initializer" under -Werror
+    (CI Runs #43/#44, v0.8), so catch it here at apply time with the
+    file/identifier named.
     """
+    need = rendered_c_bytes(row["pt"])
+    # 1. Struct fields (size lives in another header).
+    for (fname, suffix), size in STRUCT_FIELD_LIMITS.items():
+        if relative == fname and row["identifier"].endswith(suffix):
+            if need > size:
+                raise SystemExit(
+                    f"{relative}: {row['identifier']} translation needs {need} bytes "
+                    f"but {suffix[1:]}[{size}] only holds {size} "
+                    f"(PT: {row['pt']!r}). Shorten the translation."
+                )
+            return
+    # 2. 2D string tables in this file.
+    for start, end, size, name in (fixed_arrays or []):
+        if start <= span["start"] < end:
+            if need > size:
+                raise SystemExit(
+                    f"{relative}: {row['identifier']} translation needs {need} bytes "
+                    f"but {name}[...][{size}] only holds {size} "
+                    f"(PT: {row['pt']!r}). Shorten the translation."
+                )
+            return
+    # 3. 1D fixed array declared immediately before the _() call.
     before = content[max(0, span["start"] - 200):span["start"]]
     # The declaration immediately before the _() call is the LAST
     # sized-array match in the window, not the first.
@@ -400,7 +557,6 @@ def check_fixed_array_size(relative: str, row: dict, content: str, span: dict) -
         return
     m = matches[-1]
     size = int(m.group(2))
-    need = rendered_c_bytes(row["pt"])
     if need > size:
         raise SystemExit(
             f"{relative}: {row['identifier']} translation needs {need} bytes "
@@ -412,6 +568,7 @@ def check_fixed_array_size(relative: str, row: dict, content: str, span: dict) -
 def apply_c_file(relative: str, rows: list[dict], dry_run: bool, stats: dict) -> None:
     content = read_text(relative)
     spans = parse_c_spans(content)
+    fixed_arrays = _scan_fixed_string_arrays(content)
     by_ident: dict[str, list[dict]] = defaultdict(list)
     by_text: dict[str, list[dict]] = defaultdict(list)
     for sp in spans:
@@ -431,9 +588,16 @@ def apply_c_file(relative: str, rows: list[dict], dry_run: bool, stats: dict) ->
                 for sp in cands:
                     check_current(relative, row, sp["text"], stats)
                     if stats["last_action"] == "apply":
-                        check_fixed_array_size(relative, row, content, sp)
+                        check_fixed_array_size(relative, row, content, sp, fixed_arrays)
                         edits.append((sp["start"], sp["end"], format_c_literal(row["pt"])))
                         stats["applied"] += 1
+                continue
+            # Idempotent re-run: every copy already holds this
+            # translation (e.g. sText_NothingToSort, defined twice in
+            # src/item_menu.c). Skip all copies instead of failing.
+            if all(norm_words(sp["text"]) == norm_words(row["pt"]) for sp in cands):
+                stats["skipped"] += len(cands)
+                print(f"  skip (already translated): {relative} {ident} ({len(cands)} copies)")
                 continue
             raise SystemExit(
                 f"{relative}: identifier {ident} matches {len(cands)} spans with different text (ambiguous)"
@@ -457,7 +621,7 @@ def apply_c_file(relative: str, rows: list[dict], dry_run: bool, stats: dict) ->
         check_current(relative, row, span["text"], stats)
         if stats["last_action"] == "skip":
             continue
-        check_fixed_array_size(relative, row, content, span)
+        check_fixed_array_size(relative, row, content, span, fixed_arrays)
         edits.append((span["start"], span["end"], format_c_literal(row["pt"])))
         stats["applied"] += 1
     if dry_run:
@@ -508,6 +672,19 @@ def load_tsv(path: Path) -> list[dict]:
             continue  # header, if present
         if not pt:
             raise SystemExit(f"{path}:{lineno}: empty Portuguese text for {file_path} {ident}")
+        # A Portuguese text with unbalanced braces, or a backslash
+        # inside braces, can never compile: the build's preproc only
+        # allows identifiers/digits/whitespace inside {...} (CI Run
+        # #44, v0.8). Catch it here instead of at compile time.
+        if pt.count("{") != pt.count("}"):
+            raise SystemExit(f"{path}:{lineno}: unbalanced braces in Portuguese text for {file_path} {ident}: {pt!r}")
+        if re.search(r"\{[^}]*\\[^}]*\}", pt):
+            raise SystemExit(f"{path}:{lineno}: backslash inside braces in Portuguese text for {file_path} {ident}: {pt!r}")
+        # A straight double quote has no charmap mapping (the build's
+        # preproc errors "no mapping exists for double quote"); quotes
+        # must be the curly “ ” (CI Run #44 follow-up, v0.8).
+        if '"' in pt:
+            raise SystemExit(f"{path}:{lineno}: straight double quote in Portuguese text for {file_path} {ident}: {pt!r}")
         rows.append({"file": file_path, "identifier": ident, "en": en, "pt": pt, "src": src})
     return rows
 
