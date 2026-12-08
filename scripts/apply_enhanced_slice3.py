@@ -24,6 +24,7 @@ TICKETS_HEADER_BLOCK = f"""{MARKER_TICKETS_BEGIN}
 #define GUARD_ENHANCED_FATIA3_TICKETS_H
 
 #include "global.h"
+#include "event_data.h"
 
 // Escopo: 386 especies (Geracoes I a III), mecanicas de Gen III, sem acento.
 // Nao altera formato de save e nao inventa falas novas: usa apenas
