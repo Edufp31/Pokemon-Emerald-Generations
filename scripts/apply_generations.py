@@ -72,7 +72,7 @@ static const u8 *const sStarterGenerationNames[] =
     _("HOENN - GEN III"),
 };
 
-static const u8 sText_StarterControls[] = _("ESQ/DIR: INICIAL  CIMA/BAIXO: GERACAO");""",
+static const u8 sText_StarterControls[] = _("ESQ/DIR: INICIAL\\nCIMA/BAIXO: GERACAO");""",
         1,
         "nine starter species table",
     )
