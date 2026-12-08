@@ -198,14 +198,24 @@ TIME_SPEED_CLOCK_C = r"""// GEN_SETTINGS_WIRING_V1: Time Speed fast-forwards the
 // shrinking localTimeOffset (gLocalTime = RTC - offset). The rate is measured
 // with the VBlank counter so it does not depend on how often this function
 // is called.
-static u32 sTimeSpeedLastVblank = 0;
-static u32 sTimeSpeedRemainder = 0;
-static bool8 sTimeSpeedBaselineSet = FALSE;
+// NOTE (build #72): clock.c must not gain any initialized static data.
+// The previous version had three "= 0 / = FALSE" file-scope statics plus a
+// "static const" lookup table inside this function; the link then failed with
+// "`.data' referenced in section `.text' of src/clock.o: defined in discarded
+// section `.data'". Vanilla clock.c has no static data at all, and every other
+// inserted block in this project uses uninitialized statics (tentative -> .bss)
+// or file-scope "static const" (-> .rodata), which linked fine. So here the
+// state is left uninitialized (the first call always takes the early-return
+// branch below and sets all three before any read) and the table is replaced
+// by a switch, so the patched clock.c contains no datum that can land in .data.
+static u32 sTimeSpeedLastVblank;
+static u32 sTimeSpeedRemainder;
+static bool8 sTimeSpeedBaselineSet;
 
 static void ApplyTimeSpeedOffset(void)
 {
-    static const u8 sTimeSpeedExtraPerSecond[OPT_TIME_COUNT] = {0, 1, 3, 11};
     u8 mode = OptionMenu_GetTimeSpeedMode();
+    u8 extraPerSecond;
     u32 elapsed;
     u32 extraSeconds;
     s32 seconds;
@@ -231,7 +241,26 @@ static void ApplyTimeSpeedOffset(void)
     if (elapsed == 0)
         return;
 
-    sTimeSpeedRemainder += elapsed * sTimeSpeedExtraPerSecond[mode];
+    // Extra seconds per real second: NORMAL 0, x2 1, x4 3, x12 11.
+    // (Was a "static const" table; replaced by a switch so no initialized
+    // static data is added to clock.c — see note above.)
+    switch (mode)
+    {
+    case OPT_TIME_X2:
+        extraPerSecond = 1;
+        break;
+    case OPT_TIME_X4:
+        extraPerSecond = 3;
+        break;
+    case OPT_TIME_X12:
+        extraPerSecond = 11;
+        break;
+    default:
+        extraPerSecond = 0;
+        break;
+    }
+
+    sTimeSpeedRemainder += elapsed * extraPerSecond;
     extraSeconds = sTimeSpeedRemainder / 60;
     sTimeSpeedRemainder %= 60;
     if (extraSeconds == 0)
