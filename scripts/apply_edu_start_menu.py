@@ -30,6 +30,13 @@ so aparecia a tela de start comum):
      que nao e inicializador constante -> erro de compilacao na CI
      (run #59, src/start_menu.c linhas 1415-1422). Rotulos agora sao
      arrays nomeados com _(), o idioma do proprio codigo.
+  6. StartMenu_MoveGridCursor era definido no bloco da grade (antes
+     de AppendToList, linha ~1474) mas chamado em
+     HandleStartMenuInput (linha ~568), ANTES da definicao: chamada
+     implicita, erro com -Werror na CI (run #62). Agora ha uma
+     declaracao antecipada `static u8 StartMenu_MoveGridCursor(s8
+     delta);` junto as outras declaracoes antecipadas do arquivo
+     (perto de HandleStartMenuInput, linha ~113).
 
 Escopo estrito: apenas o Start Menu (sem alterar titulo, menu principal,
 selecao de inicial, traducao, fundos de batalha, roda de itens, Resumo
@@ -214,6 +221,36 @@ def patch_start_menu_header(root: Path, dry_run: bool, report_lines: list[str]) 
     report_lines.append(f"[{tag}] {path}: declaradas constantes de icone 32x32 (<=16 cores) e helper de grade.")
 
 
+def patch_start_menu_grid_fwd_decl(root: Path, dry_run: bool, report_lines: list[str]) -> None:
+    path = "src/start_menu.c"
+    src = read_text(root, path)
+    marker = "/* === SWSH START MENU GRID FWD DECL START === */"
+    if marker in src:
+        report_lines.append(f"[IGNORADO] {path}: declaracao antecipada de StartMenu_MoveGridCursor ja presente.")
+        return
+    # A definicao de StartMenu_MoveGridCursor fica no bloco da grade
+    # (inserido antes de AppendToList, depois de HandleStartMenuInput),
+    # mas HandleStartMenuInput chama a funcao ANTES da definicao: sem
+    # declaracao antecipada o compilador trata como chamada implicita e
+    # -Werror quebra a compilacao (CI run #62, src/start_menu.c:568).
+    # A declaracao vai junto as outras declaracoes antecipadas do
+    # arquivo, logo apos a de HandleStartMenuInput.
+    anchor = "static bool8 HandleStartMenuInput(void);"
+    addition = (
+        f"\n{marker}\n"
+        "// Grade estilo Sword/Shield: declaracao antecipada de\n"
+        "// StartMenu_MoveGridCursor (definido no bloco da grade, depois\n"
+        "// de HandleStartMenuInput, que ja o chama).\n"
+        "static u8 StartMenu_MoveGridCursor(s8 delta);\n"
+        "/* === SWSH START MENU GRID FWD DECL END === */\n"
+    )
+    assert_no_accents(addition, "start_menu_grid_fwd_decl")
+    updated = replace_exact(src, anchor, anchor + addition, 1, "start_menu.c grid fwd decl")
+    write_text(root, path, updated, dry_run=dry_run)
+    tag = "SIMULADO (--dry-run)" if dry_run else "OK"
+    report_lines.append(f"[{tag}] {path}: declaracao antecipada de StartMenu_MoveGridCursor antes de HandleStartMenuInput.")
+
+
 def patch_start_menu_grid(root: Path, dry_run: bool, report_lines: list[str]) -> None:
     path = "src/start_menu.c"
     src = read_text(root, path)
@@ -221,10 +258,15 @@ def patch_start_menu_grid(root: Path, dry_run: bool, report_lines: list[str]) ->
     if GRID_MARKER_START in src and "StartMenu_MoveGridCursor" in src:
         block = src.split(GRID_MARKER_START, 1)[1].split(GRID_MARKER_END, 1)[0]
         # Guarda: o bloco esta certo somente sem TEXT_COLOR_BLACK (nao
-        # existe neste codigo) E sem COMPOUND_STRING (tambem nao existe;
-        # a versao intermediaria do script corrigia o primeiro mas nao
-        # o segundo, e precisa ser substituida tambem).
-        if "TEXT_COLOR_BLACK" not in block and "COMPOUND_STRING" not in block:
+        # existe neste codigo) E sem uso de COMPOUND_STRING (tambem nao
+        # existe; a versao intermediaria do script corrigia o primeiro
+        # mas nao o segundo, e precisa ser substituida tambem).
+        # Checa o PADRAO DE USO "COMPOUND_STRING(" (chamada do macro),
+        # nao a palavra sozinha: o comentario do proprio bloco
+        # corrigido menciona o nome sem parenteses, e checar a palavra
+        # nua faria a guarda falhar sempre e o bloco ser reescrito a
+        # cada execucao (conteudo identico, mas sem IGNORADO limpo).
+        if "TEXT_COLOR_BLACK" not in block and "COMPOUND_STRING(" not in block:
             report_lines.append(f"[IGNORADO] {path}: bloco de grade corrigido ja presente (sem duplicacao).")
             return
     if GRID_MARKER_START in src and GRID_MARKER_END in src:
@@ -431,7 +473,7 @@ def write_report(root: Path, report_lines: list[str], dry_run: bool) -> None:
         f"Gerado em: {datetime.now().isoformat(timespec='seconds')}",
         f"Modo: {'DRY-RUN (nenhum arquivo modificado no disco)' if dry_run else 'APLICADO'}",
         "Grade 4x2, rotulos curtos pt-BR sem acento, selecao por cor (azul) | Janela 21x6 tiles (126 tiles, igual a original).",
-        "Correcoes: TEXT_COLOR_BLACK -> TEXT_COLOR_DARK_GRAY; grade ligada em InitStartMenuStep; cursor em grade; janela centralizada.",
+        "Correcoes: TEXT_COLOR_BLACK -> TEXT_COLOR_DARK_GRAY; grade ligada em InitStartMenuStep; cursor em grade; janela centralizada; declaracao antecipada de StartMenu_MoveGridCursor (run #62).",
         "Regras: Gen I-III (386), sem Mega/Battle Net/Costume, dificuldade fixa, pt-BR sem acento, golpes em ingles, especies sem mudar.",
         "Escopo: apenas Start Menu (sem mexer em titulo, menu principal, inicial, traducao, battle bg, item wheel, Resumo nem caixas de mensagem).",
         "=" * 78,
@@ -453,6 +495,7 @@ def main() -> None:
     report_lines: list[str] = []
     patch_start_menu_header(root, dry_run, report_lines)
     patch_start_menu_grid(root, dry_run, report_lines)
+    patch_start_menu_grid_fwd_decl(root, dry_run, report_lines)
     patch_start_menu_steps(root, dry_run, report_lines)
     patch_start_menu_input(root, dry_run, report_lines)
     patch_start_menu_window(root, dry_run, report_lines)
