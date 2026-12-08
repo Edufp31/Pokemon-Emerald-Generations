@@ -42,7 +42,10 @@ def replace_exact(content: str, old: str, new: str, expected: int, label: str) -
 
 
 def install_graphics() -> None:
-    pack = PROJECT_ROOT / "assets" / "edu_fp_title" / "Edufp_Title_GBA_Assets_256color.zip"
+    # v0.4 pack: same art and palette as v0.3, with the streaked top
+    # (rows 0-11) and bottom (rows 147-159) edges replaced by flat bars.
+    # Built by scripts/build_edu_title_v04_assets.py from the v0.3 pack.
+    pack = PROJECT_ROOT / "assets" / "edu_fp_title" / "Edufp_Title_GBA_Assets_256color_v0.4.zip"
     if not pack.is_file():
         raise SystemExit(f"EDUFP title graphics pack not found: {pack}")
 
@@ -54,6 +57,8 @@ def install_graphics() -> None:
         "edu_fp_bg.gbapal",
         "edu_title_letters.4bpp.lz",
         "edu_title_letters.gbapal",
+        "edu_title_logo.4bpp.lz",
+        "edu_title_logo.gbapal",
     }
     with zipfile.ZipFile(pack, "r") as archive:
         entries = set(archive.namelist())
@@ -71,7 +76,7 @@ def patch_title_screen() -> None:
     src = replace_exact(
         src,
         "    TAG_LOGO_SHINE,\n};",
-        "    TAG_LOGO_SHINE,\n    TAG_EDUFP_TITLE_LETTERS,\n};",
+        "    TAG_LOGO_SHINE,\n    TAG_EDUFP_TITLE_LOGO,\n};",
         1,
         "EDUFP title sprite tag",
     )
@@ -79,9 +84,9 @@ def patch_title_screen() -> None:
         src,
         "static void SpriteCB_PokemonLogoShine(struct Sprite *sprite);",
         """static void SpriteCB_PokemonLogoShine(struct Sprite *sprite);
-static void SpriteCB_EdufpTitleLetter(struct Sprite *sprite);
-static void CreateEdufpTitleLetters(void);
-static void CreateEdufpTitleWord(const u8 *text, s16 x, s16 targetY, s16 stride, u8 style, u8 firstDelay);
+static void SpriteCB_EdufpTitleLogo(struct Sprite *sprite);
+static void CreateEdufpTitleLogo(void);
+static void CreateEdufpTitleLogoWord(u8 firstPiece, u8 numPieces, s16 centerY, u8 delay, u8 phase);
 static void CreatePressStartBanner(s16 x, s16 y);""",
         1,
         "EDUFP title function declarations",
@@ -94,8 +99,8 @@ static void CreatePressStartBanner(s16 x, s16 y);""",
 static const u32 sEdufpTitleBgGfx[] = INCBIN_U32("graphics/title_screen/edu_fp_bg.4bpp.lz");
 static const u32 sEdufpTitleBgTilemap[] = INCBIN_U32("graphics/title_screen/edu_fp_bg.bin.lz");
 static const u16 sEdufpTitleBgPal[] = INCBIN_U16("graphics/title_screen/edu_fp_bg.gbapal");
-static const u32 sEdufpTitleLettersGfx[] = INCBIN_U32("graphics/title_screen/edu_title_letters.4bpp.lz");
-static const u16 sEdufpTitleLettersPal[] = INCBIN_U16("graphics/title_screen/edu_title_letters.gbapal");""",
+static const u32 sEdufpTitleLogoGfx[] = INCBIN_U32("graphics/title_screen/edu_title_logo.4bpp.lz");
+static const u16 sEdufpTitleLogoPal[] = INCBIN_U16("graphics/title_screen/edu_title_logo.gbapal");""",
         1,
         "EDUFP title graphics includes",
     )
@@ -118,49 +123,51 @@ static const u16 sEdufpTitleLettersPal[] = INCBIN_U16("graphics/title_screen/edu
     {},
 };
 
-static const struct OamData sEdufpTitleLetterOamData =
+// EDUFP logo: eight 64x32 4bpp pieces (EMERALD 0-2, GENERATIONS 3-5,
+// EDUFP 6-7), 32 tiles each, one 16-colour palette.
+static const struct OamData sEdufpTitleLogoOamData =
 {
     .y = DISPLAY_HEIGHT,
     .affineMode = ST_OAM_AFFINE_OFF,
     .objMode = ST_OAM_OBJ_NORMAL,
     .mosaic = FALSE,
     .bpp = ST_OAM_4BPP,
-    .shape = SPRITE_SHAPE(16x16),
+    .shape = SPRITE_SHAPE(64x32),
     .x = 0,
     .matrixNum = 0,
-    .size = SPRITE_SIZE(16x16),
+    .size = SPRITE_SIZE(64x32),
     .tileNum = 0,
     .priority = 0,
     .paletteNum = 0,
     .affineParam = 0,
 };
 
-static const struct SpriteTemplate sEdufpTitleLetterSpriteTemplate =
+static const struct SpriteTemplate sEdufpTitleLogoSpriteTemplate =
 {
-    .tileTag = TAG_EDUFP_TITLE_LETTERS,
-    .paletteTag = TAG_EDUFP_TITLE_LETTERS,
-    .oam = &sEdufpTitleLetterOamData,
+    .tileTag = TAG_EDUFP_TITLE_LOGO,
+    .paletteTag = TAG_EDUFP_TITLE_LOGO,
+    .oam = &sEdufpTitleLogoOamData,
     .anims = gDummySpriteAnimTable,
     .images = NULL,
     .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCB_EdufpTitleLetter,
+    .callback = SpriteCB_EdufpTitleLogo,
 };
 
-static const struct CompressedSpriteSheet sSpriteSheet_EdufpTitleLetters[] =
+static const struct CompressedSpriteSheet sSpriteSheet_EdufpTitleLogo[] =
 {
     {
-        .data = sEdufpTitleLettersGfx,
-        .size = 0x1A00,
-        .tag = TAG_EDUFP_TITLE_LETTERS
+        .data = sEdufpTitleLogoGfx,
+        .size = 0x2000,
+        .tag = TAG_EDUFP_TITLE_LOGO
     },
     {},
 };
 
-static const struct SpritePalette sSpritePalette_EdufpTitleLetters[] =
+static const struct SpritePalette sSpritePalette_EdufpTitleLogo[] =
 {
     {
-        .data = sEdufpTitleLettersPal,
-        .tag = TAG_EDUFP_TITLE_LETTERS
+        .data = sEdufpTitleLogoPal,
+        .tag = TAG_EDUFP_TITLE_LOGO
     },
     {},
 };""",
@@ -202,10 +209,10 @@ static const struct SpritePalette sSpritePalette_EdufpTitleLetters[] =
         LoadSpritePalette(&sSpritePalette_PressStart[0]);""",
         """        LoadCompressedSpriteSheet(&sSpriteSheet_PressStart[0]);
         LoadCompressedSpriteSheet(&sPokemonLogoShineSpriteSheet[0]);
-        LoadCompressedSpriteSheet(&sSpriteSheet_EdufpTitleLetters[0]);
+        LoadCompressedSpriteSheet(&sSpriteSheet_EdufpTitleLogo[0]);
         LoadPalette(gTitleScreenEmeraldVersionPal, OBJ_PLTT_ID(0), PLTT_SIZE_4BPP);
         LoadSpritePalette(&sSpritePalette_PressStart[0]);
-        LoadSpritePalette(&sSpritePalette_EdufpTitleLetters[0]);""",
+        LoadSpritePalette(&sSpritePalette_EdufpTitleLogo[0]);""",
         1,
         "EDUFP title sprite loading",
     )
@@ -306,7 +313,7 @@ static const struct SpritePalette sSpritePalette_EdufpTitleLetters[] =
     UpdatePaletteFade();
 }
 
-static void SpriteCB_EdufpTitleLetter(struct Sprite *sprite)
+static void SpriteCB_EdufpTitleLogo(struct Sprite *sprite)
 {
     if (sprite->data[0] > 0)
     {
@@ -316,6 +323,7 @@ static void SpriteCB_EdufpTitleLetter(struct Sprite *sprite)
 
     if (sprite->data[3] == 0)
     {
+        // Fall in, accelerating, then stop on the target line.
         sprite->data[1] += 3;
         if (sprite->data[1] > 24)
             sprite->data[1] = 24;
@@ -327,42 +335,43 @@ static void SpriteCB_EdufpTitleLetter(struct Sprite *sprite)
             sprite->data[3] = 1;
         }
     }
-}
-
-static void CreateEdufpTitleWord(const u8 *text, s16 x, s16 targetY, s16 stride, u8 style, u8 firstDelay)
-{
-    u8 i;
-    u16 tileStart = GetSpriteTileStartByTag(TAG_EDUFP_TITLE_LETTERS);
-    u8 paletteNum = IndexOfSpritePaletteTag(TAG_EDUFP_TITLE_LETTERS);
-
-    for (i = 0; text[i] != '\\0'; i++)
+    else
     {
-        u8 letterIndex;
-        u8 spriteId;
-
-        if (text[i] < 'A' || text[i] > 'Z')
-            continue;
-
-        letterIndex = text[i] - 'A';
-        spriteId = CreateSprite(&sEdufpTitleLetterSpriteTemplate, x + i * stride, -20, 0);
-        if (spriteId == MAX_SPRITES)
-            continue;
-
-        // First alphabet: emerald green. Second alphabet: cream/gold.
-        gSprites[spriteId].oam.tileNum = tileStart + style * 26 * 4 + letterIndex * 4;
-        gSprites[spriteId].oam.paletteNum = paletteNum;
-        gSprites[spriteId].data[0] = (firstDelay + i) * 2;
-        gSprites[spriteId].data[1] = 0;
-        gSprites[spriteId].data[2] = targetY;
-        gSprites[spriteId].data[3] = 0;
+        // Landed: gentle idle wave of +/-2 px. All pieces of one word share
+        // the same phase, so the word moves as one block.
+        sprite->data[4] += 2;
+        sprite->y2 = Sin((sprite->data[4] + sprite->data[5]) & 0xFF, 2);
     }
 }
 
-static void CreateEdufpTitleLetters(void)
+static void CreateEdufpTitleLogoWord(u8 firstPiece, u8 numPieces, s16 centerY, u8 delay, u8 phase)
 {
-    CreateEdufpTitleWord((const u8 *)"EMERALD", 66, 44, 16, 0, 0);
-    CreateEdufpTitleWord((const u8 *)"GENERATIONS", 38, 64, 15, 1, 7);
-    CreateEdufpTitleWord((const u8 *)"EDUFP", 90, 84, 13, 0, 18);
+    u8 i;
+    u16 tileStart = GetSpriteTileStartByTag(TAG_EDUFP_TITLE_LOGO);
+    s16 x = DISPLAY_WIDTH / 2 - numPieces * 32 + 32;
+
+    for (i = 0; i < numPieces; i++, x += 64)
+    {
+        u8 spriteId = CreateSprite(&sEdufpTitleLogoSpriteTemplate, x, -24, 0);
+        if (spriteId == MAX_SPRITES)
+            continue;
+
+        gSprites[spriteId].oam.tileNum = tileStart + (firstPiece + i) * 32;
+        gSprites[spriteId].data[0] = delay;
+        gSprites[spriteId].data[1] = 0;
+        gSprites[spriteId].data[2] = centerY;
+        gSprites[spriteId].data[3] = 0;
+        gSprites[spriteId].data[4] = 0;
+        gSprites[spriteId].data[5] = phase;
+    }
+}
+
+static void CreateEdufpTitleLogo(void)
+{
+    // Words drop one after another, centred on the 240 px screen.
+    CreateEdufpTitleLogoWord(0, 3, 52, 0, 0);     // EMERALD     (192x32)
+    CreateEdufpTitleLogoWord(3, 3, 78, 14, 48);   // GENERATIONS (192x32)
+    CreateEdufpTitleLogoWord(6, 2, 98, 28, 96);   // EDUFP       (128x32)
 }
 """
     src = replace_exact(src, marker, helpers, 1, "EDUFP title letter animation helpers")
@@ -377,7 +386,7 @@ static void CreateEdufpTitleLetters(void)
         """    // Start the logo once; each character drops into its final position.
     if (gTasks[taskId].tPointless == -16)
     {
-        CreateEdufpTitleLetters();
+        CreateEdufpTitleLogo();
         gTasks[taskId].tPointless = 0;
     }
 
@@ -437,7 +446,7 @@ static void CreateEdufpTitleLetters(void)
     }""",
         """    else
     {
-        // All letters have landed; reveal the blinking Start prompt.
+        // The logo has landed; reveal the blinking Start prompt.
         gTasks[taskId].func = Task_TitleScreenPhase2;
     }""",
         1,
@@ -449,14 +458,27 @@ static void CreateEdufpTitleLetters(void)
     phase2_end = src.index("\n// Show Rayquaza silhouette and process main title screen input", phase2_start)
     phase2 = """static void Task_TitleScreenPhase2(u8 taskId)
 {
-    CreatePressStartBanner(START_BANNER_X, 140);
+    // Centred on the v0.4 bottom bar (rows 148-159): 8 px tall, rows 149-156.
+    CreatePressStartBanner(START_BANNER_X, 153);
     gTasks[taskId].func = Task_TitleScreenPhase3;
 }
 """
     src = src[:phase2_start] + phase2 + src[phase2_end:]
 
+    # UpdateLegendaryMarkingColor pulses BG colour BG_PLTT_ID(14) + 15,
+    # i.e. index 239. With 16-colour BGs that was Rayquaza's markings; with
+    # the 256-colour EDUFP palette it is an ordinary colour of the artwork
+    # (all of row 159 and the bottom edge), which then blinked yellow.
+    src = replace_exact(
+        src,
+        "        UpdateLegendaryMarkingColor(gTasks[taskId].tCounter);\n",
+        "        // No UpdateLegendaryMarkingColor: it overwrote EDUFP palette index 239.\n",
+        1,
+        "stop animating BG palette index 239 in title phase 3",
+    )
+
     write_text(path, src)
-    print("Title screen pass: EDUFP 256-color background installed; dead original title loads removed; logo shine neutralised; letters fall in sequence; blinking PRESS START appears afterward.")
+    print("Title screen pass: EDUFP 256-color background installed; dead original title loads removed; logo shine neutralised; EDUFP logo words fall in sequence; blinking PRESS START appears afterward.")
 
 
 def main() -> None:
