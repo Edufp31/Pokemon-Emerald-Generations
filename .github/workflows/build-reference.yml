@@ -6,7 +6,6 @@ on:
     paths:
       - ".github/workflows/build-reference.yml"
       - "config/**"
-      - "docs/**"
       - "patches/**"
       - "scripts/**"
   workflow_dispatch:
