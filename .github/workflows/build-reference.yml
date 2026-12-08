@@ -55,6 +55,10 @@ jobs:
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_edu_title.py" "$GITHUB_WORKSPACE/upstream"
 
+      - name: Apply EDUFP main menu
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_main_menu.py" "$GITHUB_WORKSPACE/upstream"
+
       - name: Compile Generations gameplay baseline
         working-directory: upstream
         run: |
@@ -82,7 +86,7 @@ jobs:
         run: |
           {
             echo "Project: Pokemon Emerald Generations"
-            echo "Build stage: gameplay prototype v0.6 with EDUFP title screen (not the final localization build)"
+            echo "Build stage: gameplay prototype v0.7 with EDUFP title screen (not the final localization build)"
             echo "Reference repository: Mickosis/Modern_Emerald"
             echo "Reference commit: ff218fcf18679e87e61a2b2523c83aa9e3f0df69"
             echo "Generations changes applied:"
@@ -90,7 +94,7 @@ jobs:
             echo "- Nine starter species with Kanto/Johto/Hoenn pages"
             echo "- Stronger AI flags and healing-item stocks for major trainers"
             echo "- EDUFP title screen: falling letters EMERALD / GENERATIONS / EDUFP, then blinking PRESS START"
-            echo "- v0.6: starter selection clean frameless panels like the examples, frame rings erased, preview box filled and enlarged"
+            echo "- v0.7: main menu CONTINUAR / NOVO JOGO / OPCOES in pt-BR, no Mystery Gift/Events, starter line omitted"
             echo "Still pending: full pt-BR localization, graphics polish, complete capture/evolution audit"
             echo "Vanilla retail build SHA-1:"
             sha1sum vanilla_emerald_verified.gba
@@ -106,20 +110,20 @@ jobs:
           python3 tools/make_bps.py \
             "$GITHUB_WORKSPACE/vanilla_emerald_verified.gba" \
             pokeemerald.gba \
-            "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_0.6_test.bps"
+            "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_0.7_test.bps"
           {
             echo "BPS patch SHA-256:"
-            sha256sum "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_0.6_test.bps"
+            sha256sum "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_0.7_test.bps"
             echo "BPS patch size:"
-            stat -c "%s bytes" "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_0.6_test.bps"
+            stat -c "%s bytes" "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_0.7_test.bps"
           } >> "$GITHUB_WORKSPACE/build-report.txt"
 
       - name: Upload Generations test patch and report (no ROM binary)
         uses: actions/upload-artifact@v4
         with:
-          name: pokemon-emerald-generations-v0.6-test-build
+          name: pokemon-emerald-generations-v0.7-test-build
           path: |
-            Pokemon_Emerald_Generations_0.6_test.bps
+            Pokemon_Emerald_Generations_0.7_test.bps
             build-report.txt
           if-no-files-found: error
 ---
