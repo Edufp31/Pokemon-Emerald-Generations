@@ -29,9 +29,12 @@ Fontes de conferência:
 - Tamanho: 16,777,216 bytes (16 MiB)
 - Game code: `BPEE`
 - Header checksum armazenado/calculado: `0x72` / `0x72` (válido)
+- CRC32: `BD826A51`
+- MD5: `5f91214a7b563c858a94920796817d83`
+- SHA-1: `18a2b0acdba046c71b8677bb58c9ee7d36f7a91f`
 - SHA-256: `801dbb13523385676d129c837165806f12dcac04080a2272b994613831d385d9`
 
-Essa ROM é uma versão modificada/traduzida. Será usada somente como referência para investigar e portar a localização pt-BR. O checksum de cabeçalho, por si só, não valida compatibilidade com o código-fonte.
+Os hashes CRC32 e SHA-1 coincidem com o registro público da tradução PT-BR de Pokémon Emerald por Zambrakas (2013). Isso identifica com precisão a versão enviada como referência de localização. Será usada somente para investigar e portar os textos/gráficos; não vamos aplicar essa ROM por cima da compilação Modern Emerald, pois os endereços e a estrutura da base decompilada podem ser diferentes.
 
 ## Regras de manuseio
 
