@@ -51,6 +51,9 @@ A tela usará três páginas de três Pokémon. Esquerda/direita seleciona dentr
 - `docs/EVOLUTIONS.md` — regras de evolução
 - `docs/ROM_REFERENCE.md` — hashes das ROMs de referência
 - `docs/TECHNICAL_DECISIONS.md` — base técnica e integração
+- `docs/LOCALIZATION.md` — porte da tradução Zambrakas PT-BR
 - `docs/ART_DIRECTION.md` — direção visual e tela EDUFP
+- `docs/SESSION_HANDOFF.md` — resumo para continuar em outra conversa
+- `docs/INSTALL_TEST_PATCH.md` — como aplicar o patch no mGBA
 - `docs/GENERATION_CHANGES_0.1.md` — primeira implementação técnica
 - `config/project.json` — configuração central
