@@ -57,6 +57,14 @@
     "clean_usa_europe_sha1": "f3ae088181bf583e55daf962a92bb46f4f1d07b7",
     "pt_br_reference_sha256": "801dbb13523385676d129c837165806f12dcac04080a2272b994613831d385d9"
   },
-  "build_status": "generations_gameplay_patch_script_committed_awaiting_ci",
-  "implementation_script": "scripts/apply_generations.py"
+  "build_status": "gameplay_prototype_v0.1_bps_verified_mgba_test_pending",
+  "implementation_script": "scripts/apply_generations.py",
+  "last_verified_build": {
+    "github_actions_run": 47971640783,
+    "conclusion": "success",
+    "date": "2026-12-08",
+    "bps_sha256": "f756f6c8ac4ac9e5e09dd4dd34153252b88c907333128d6644e885286a4dac4e",
+    "output_sha256": "18db42d399c5dcbf558bc7d008b37ecfb27901cc699ab0af2d83647af228d395",
+    "mGBA_visual_test": "pending"
+  }
 }
