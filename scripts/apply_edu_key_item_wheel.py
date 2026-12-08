@@ -37,15 +37,17 @@ Adaptations to Modern Emerald ff218fcf... (vanilla bag, not the SwSh bag):
 
 Save layout (declared break, v1.0 bump): SaveBlock1 gains
 u16 registeredItemsExtra[3] right after registeredItem (slots 2-4),
-shifting everything from pcItems down by 8 bytes (6 data + 2 alignment)
-and sizeof(SaveBlock1) from 0x3D88 to 0x3D90. Test saves from v0.1-v0.9
+shifting fields from pcItems down by 6 bytes (data); fields at
+objectEvents (0xA30) and after gain 2 more bytes of alignment padding,
+for +8 total; sizeof(SaveBlock1) goes from 0x3D88 to 0x3D90. Test saves
+from v0.1-v0.9
 will not load their registered item correctly; that is expected and
 declared in docs/KEY_ITEM_WHEEL_V1.0.md. The struct still fits the
 save sectors (STATIC_ASSERT in src/save.c is a <= check).
 
 Code changes:
 - include/global.h: MAX_REGISTERED_ITEMS 4 + registeredItemsExtra[3] in
-  SaveBlock1; offset comments from pcItems down shifted by +8.
+  SaveBlock1; offset comments from pcItems down shifted by +6 (and +8 from objectEvents at 0xA30 on, where 4-byte alignment adds 2 padding bytes).
 - include/item.h: Get/Set/RegisteredItemIndex/CountRegisteredItems decls.
 - src/item.c: the 4 helpers + SwapRegisteredBike rewritten on top of them.
 - src/strings.c + include/strings.h: gText_PressAnyDpadKey and the 4
@@ -133,7 +135,11 @@ def _shift_offset_comment(match: "re.Match[str]") -> str:
     value = int(digits, 16)
     if value < 0x498:
         return match.group(0)
-    shifted = value + 8
+    # pcItems (0x498) ate objectEvents (0xA30): +6 (so os 6 bytes do array).
+    # De objectEvents em diante: +8, porque objectEvents comeca com
+    # bitfields u32 (alinhamento 4) e o compilador insere 2 bytes de
+    # padding depois do deslocamento de 6. O sizeof final (0x3D90) nao muda.
+    shifted = value + (6 if value < 0xA30 else 8)
     if digits.isupper():
         new_digits = f"{shifted:0{len(digits)}X}"
     elif digits.islower():
@@ -146,6 +152,12 @@ def _shift_offset_comment(match: "re.Match[str]") -> str:
 def patch_saveblock1() -> None:
     path = "include/global.h"
     src = read_text(path)
+    # (Cacada de bugs 2026-12-08, achado M-1.) Sem esta guarda a 2a execucao
+    # abortava aqui com exit 1 — e, pior, o 1o replace_exact acima casaria
+    # de novo e duplicaria o #define se a 2a checagem nao abortasse antes.
+    if "registeredItemsExtra[MAX_REGISTERED_ITEMS - 1]" in src:
+        print("global.h: SaveBlock1 already has registeredItemsExtra[3]; skipping (idempotente).")
+        return
     src = replace_exact(
         src,
         """struct SaveBlock1
@@ -153,7 +165,9 @@ def patch_saveblock1() -> None:
         """// Key-item wheel (v1.0): up to MAX_REGISTERED_ITEMS key items can be
 // registered to SELECT, one per D-Pad direction. Slot 1 reuses
 // registeredItem; slots 2-4 live in registeredItemsExtra[] below.
-// Adding the array shifts SaveBlock1 by 8 bytes (6 data + 2 alignment)
+// Adding the array shifts later fields by 6 bytes (data); fields at
+// objectEvents (0xA30) and after gain 2 more bytes of alignment padding,
+// for +8 total. (Cacada de bugs 2026-12-08, achado F2.)
 // and breaks old test saves (v1.0 bump).
 #define MAX_REGISTERED_ITEMS 4
 
@@ -172,7 +186,8 @@ struct SaveBlock1
         1,
         "registeredItemsExtra in SaveBlock1",
     )
-    # Shift every /*0x...*/ offset comment at or after pcItems (0x498) by +8,
+    # Shift every /*0x...*/ offset comment at or after pcItems (0x498) by +6
+    # before objectEvents (0xA30), +8 from there on (alignment padding),
     # inside the SaveBlock1 struct only. The struct ends at the sizeof comment.
     start = src.index("struct SaveBlock1\n{")
     end = src.index("    // sizeof: 0x3D88", start)
@@ -191,12 +206,18 @@ struct SaveBlock1
         "SaveBlock1 sizeof comment",
     )
     write_text(path, src)
-    print(f"global.h: SaveBlock1 gained registeredItemsExtra[3]; {count} offset comments scanned, pcItems is now 0x4A0.")
+    print(f"global.h: SaveBlock1 gained registeredItemsExtra[3]; {count} offset comments scanned, pcItems is now 0x49E.")
 
 
 def patch_item_header() -> None:
     path = "include/item.h"
     src = read_text(path)
+    # (M-1.) A ancora abaixo sobrevive a 1a execucao (o texto novo a
+    # re-inclui), entao sem esta guarda a 2a execucao duplicaria as
+    # declaracoes antes de patch_item_c falhar alto.
+    if "u16 GetRegisteredItem(u32 slot);" in src:
+        print("item.h: registered-item helper declarations already present; skipping (idempotente).")
+        return
     src = replace_exact(
         src,
         """void SwapRegisteredBike(void);
@@ -217,6 +238,12 @@ u32 CountRegisteredItems(void);
 def patch_item_c() -> None:
     path = "src/item.c"
     src = read_text(path)
+    # (M-1.) Guarda propria: sem ela a 2a execucao falharia alto aqui
+    # (a ancora some na 1a execucao), depois de patch_item_header ja ter
+    # duplicado as declaracoes em item.h.
+    if "u16 GetRegisteredItem(u32 slot)\n{" in src:
+        print("item.c: registered-item helpers already present; skipping (idempotente).")
+        return
     src = replace_exact(
         src,
         """void SwapRegisteredBike(void)
@@ -294,6 +321,12 @@ void SwapRegisteredBike(void)
 def patch_strings() -> None:
     path = "src/strings.c"
     src = read_text(path)
+    # (M-1.) A ancora regex casa de novo na 2a execucao (a linha
+    # gText_Register sobrevive), entao sem esta guarda as 5 strings
+    # seriam duplicadas antes de qualquer falha alta.
+    if "gText_PressAnyDpadKey" in src:
+        print("strings.c: key-item wheel strings already present; skipping (idempotente).")
+        return
     # Anchor on the gText_Register line by identifier: the v0.8 translation
     # (which runs before this script in the workflow) already changed its
     # text to REGISTRAR, so an exact-text anchor would fail on the CI tree.
@@ -316,6 +349,11 @@ const u8 gText_WheelDirLeft[] = _("{DPAD_LEFT}");''',
 def patch_strings_header() -> None:
     path = "include/strings.h"
     src = read_text(path)
+    # (M-1.) Mesma razao de patch_strings: a ancora sobrevive a 1a
+    # execucao e os externs seriam duplicados na 2a.
+    if "extern const u8 gText_PressAnyDpadKey[];" in src:
+        print("strings.h: key-item wheel string externs already present; skipping (idempotente).")
+        return
     src = replace_exact(
         src,
         """extern const u8 gText_Register[];
@@ -337,6 +375,12 @@ extern const u8 gText_WheelDirLeft[];
 def patch_item_menu() -> None:
     path = "src/item_menu.c"
     src = read_text(path)
+    # (M-1.) Os tres primeiros replaces desta funcao casariam de novo na
+    # 2a execucao (as ancoras sobrevivem) e duplicariam includes e
+    # prototipos antes do 4o replace falhar alto; a guarda evita isso.
+    if "static const u8 sRegisterUp_Gfx[]" in src:
+        print("item_menu.c: key-item wheel already applied; skipping (idempotente).")
+        return
 
     # --- includes for the wheel window helpers. -----------------------
     src = replace_exact(
