@@ -79,12 +79,9 @@ def patch_starters() -> None:
     SPECIES_MUDKIP,
 };
 
-static const u8 *const sStarterGenerationNames[] =
-{
-    _("KANTO - GEN I"),
-    _("JOHTO - GEN II"),
-    _("HOENN - GEN III"),
-};
+static const u8 sText_StarterKanto[] = _("KANTO - GEN I");
+static const u8 sText_StarterJohto[] = _("JOHTO - GEN II");
+static const u8 sText_StarterHoenn[] = _("HOENN - GEN III");
 
 static const u8 sText_StarterControls[] = _("ESQ/DIR: INICIAL\\nCIMA/BAIXO: GERACAO");""",
         1,
@@ -242,7 +239,12 @@ static const u8 sText_StarterControls[] = _("ESQ/DIR: INICIAL\\nCIMA/BAIXO: GERA
     u16 species = GetStarterPokemon(selection);
     CopyMonCategoryText(SpeciesToNationalPokedexNum(species), categoryText);
     speciesName = gSpeciesNames[species];
-    generationName = sStarterGenerationNames[selection / STARTER_PAGE_SIZE];
+    if (selection < STARTER_PAGE_SIZE)
+        generationName = sText_StarterKanto;
+    else if (selection < STARTER_PAGE_SIZE * 2)
+        generationName = sText_StarterJohto;
+    else
+        generationName = sText_StarterHoenn;
 
     winTemplate = sWindowTemplate_StarterLabel;"""
     src = replace_exact(src, label_old, label_new, 1, "starter generation label data")
