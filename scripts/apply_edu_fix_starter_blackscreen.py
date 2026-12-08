@@ -44,6 +44,22 @@ v14-fixes/docs/INVESTIGATION.md for the full evidence):
   fix) so the list no longer depends only on the text printer's
   flush.
 
+- CACADA DE BUGS (2026-12-08): the caller guards above are NOT
+  enough on their own. CreatePokemonFrontSprite itself (v1.2,
+  src/starter_choose.c) truncates the u16 CreateMonPicSprite_Affine
+  result to u8 and then writes gSprites[spriteId].oam.priority = 0
+  UNCONDITIONALLY, before returning. On pic/alloc failure
+  CreateMonPicSprite_Affine returns 0xFFFF, truncated to 0xFF, so
+  that write lands at index 255 - 190 entries past the 65-entry
+  gSprites array (gflib/sprite.c: MAX_SPRITES + 1) - before either
+  caller guard runs. (Index 64 = MAX_SPRITES, the no-free-slot
+  case, lands in the deliberate spare slot and is harmless, but
+  returning 0xFF for both failures keeps one failure value for the
+  callers.) This script therefore also guards INSIDE
+  CreatePokemonFrontSprite: it keeps the full u16 result, returns
+  0xFF on failure without touching gSprites, and only then sets
+  priority.
+
 Files patched: src/starter_choose.c only. No accents in added
 strings. Idempotent: a marker comment is left in the file and a
 second run skips without duplicating anything.
@@ -57,6 +73,40 @@ from pathlib import Path
 
 MARKER = "// Generations (v1.4, fix-starter-blackscreen): preview/confirm sprite failure guards + explicit starter-list VRAM flush."
 REPORT_NAME = "edu_fix_starter_blackscreen_report.txt"
+
+HELPER_OLD = """static u8 CreatePokemonFrontSprite(u16 species, u8 x, u8 y)
+{
+    u8 spriteId;
+
+    spriteId = CreateMonPicSprite_Affine(species, SHINY_ODDS, 0, MON_PIC_AFFINE_FRONT, x, y, 14, TAG_NONE);
+    gSprites[spriteId].oam.priority = 0;
+    return spriteId;
+}"""
+
+HELPER_NEW = """static u8 CreatePokemonFrontSprite(u16 species, u8 x, u8 y)
+{
+    u16 spriteId;
+
+    // Generations (v1.4, fix-starter-blackscreen, cacada de bugs):
+    // CreateMonPicSprite_Affine returns u16: 0xFFFF on pic/alloc
+    // failure, MAX_SPRITES (64) when CreateSprite finds no free
+    // slot. The old code truncated that to u8 and wrote
+    // gSprites[spriteId].oam.priority = 0 before returning, so on
+    // pic/alloc failure (0xFFFF -> 0xFF) it wrote at index 255,
+    // 190 entries past the 65-entry gSprites array (MAX_SPRITES
+    // + 1, gflib/sprite.c) - before either caller guard below
+    // could run. (Index 64 lands in the deliberate spare slot and
+    // is harmless, but returning 0xFF for both failures keeps one
+    // failure value for the callers.) Keep the full u16 value,
+    // return 0xFF on failure without touching gSprites, and only
+    // then set the priority. Both callers already treat 0xFF as
+    // "no sprite".
+    spriteId = CreateMonPicSprite_Affine(species, SHINY_ODDS, 0, MON_PIC_AFFINE_FRONT, x, y, 14, TAG_NONE);
+    if (spriteId == 0xFFFF || spriteId >= MAX_SPRITES)
+        return 0xFF;
+    gSprites[spriteId].oam.priority = 0;
+    return (u8)spriteId;
+}"""
 
 
 def read_text(root: Path, relative: str) -> str:
@@ -118,9 +168,54 @@ def patch_starter_blackscreen(root: Path, dry_run: bool) -> str:
     src = read_text(root, path)
 
     if MARKER in src:
-        return "SKIPPED: marker already present, fix-starter-blackscreen already applied; no changes made."
+        # The v1.4 fix is already in the file - but the version that
+        # ran before the cacada de bugs guarded only the two callers,
+        # not the helper. If the helper guard is still missing, apply
+        # just that patch instead of skipping outright.
+        if HELPER_OLD not in src:
+            return "SKIPPED: marker already present, fix-starter-blackscreen already applied; no changes made."
+        changes = [
+            "CreatePokemonFrontSprite: failure guard INSIDE the helper "
+            "(cacada de bugs): the old helper truncated the u16 "
+            "CreateMonPicSprite_Affine result to u8 and wrote "
+            "gSprites[spriteId].oam.priority before returning, so on "
+            "failure it corrupted EWRAM before either caller guard "
+            "could run. The caller guards from the earlier run stay."
+        ]
+        src = replace_exact(
+            src, HELPER_OLD, HELPER_NEW, 1,
+            "CreatePokemonFrontSprite failure guard (helper)",
+        )
+        report = build_report(changes)
+        if dry_run:
+            print("DRY RUN - no files modified. Planned changes:")
+            print(report)
+            return "DRY-RUN: no files modified."
+        write_text(root, path, src)
+        build_dir = root / "build"
+        build_dir.mkdir(parents=True, exist_ok=True)
+        (build_dir / REPORT_NAME).write_text(report, encoding="utf-8", newline="\n")
+        print(f"Applied starter-list black screen fix (Bug 4, helper guard) to {path}.")
+        print(f"Report written to build/{REPORT_NAME}.")
+        return report
 
     changes: list[str] = []
+
+    # --- 0. CreatePokemonFrontSprite: guard INSIDE the helper. ----
+    # The caller guards in steps 1-2 below cannot prevent the write
+    # this helper does itself before returning (see HELPER_NEW).
+    src = replace_exact(
+        src, HELPER_OLD, HELPER_NEW, 1,
+        "CreatePokemonFrontSprite failure guard (helper)",
+    )
+    changes.append(
+        "CreatePokemonFrontSprite: failure check INSIDE the helper - "
+        "the u16 CreateMonPicSprite_Affine result is checked before "
+        "any gSprites write, returning 0xFF on failure (0xFFFF or "
+        "MAX_SPRITES); the old code truncated to u8 and wrote "
+        "gSprites[spriteId].oam.priority unconditionally, corrupting "
+        "EWRAM before either caller guard could run."
+    )
 
     # --- Marker, before the CreatePreviewSprite definition. ---------
     src = replace_exact(

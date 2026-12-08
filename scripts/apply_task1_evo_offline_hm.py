@@ -3,6 +3,13 @@
 Tarefa 1: Evolucoes offline (sem troca) e uso de Surf/Fly sem ensinar HM
 nem manter escravo de HM na equipe em Pokemon Emerald: Generations.
 Idempotente, com --dry-run real e textos sem acento.
+
+Correcao cacada-bugs 2026-12-08 (BUG-ENH-01): ELECTABUZZ e MAGMAR nao sao
+especies de evolucao por troca na Gen III (nao evoluem; as evolucoes sao
+Gen IV). A versao anterior os listava em Task1_IsTradeEvolutionSpecies e
+fazia Task1_GetOfflineTradeEvolutionTarget devolver a propria especie, o
+que fazia Task1_CanEvolveOffline devolver TRUE para "evoluir para si
+mesmo". Agora: fora da lista de troca e alvo SPECIES_NONE.
 """
 
 from __future__ import annotations
@@ -24,6 +31,7 @@ OFFLINE_EVO_BLOCK = f"""{BEGIN_EVO}
 #define GUARD_TASK1_OFFLINE_EVOLUTIONS_H
 
 #include "global.h"
+#include "constants/items.h" // ITEM_* (global.h nao inclui constants/items.h)
 
 // Escopo estrito: 386 especies (Geracoes I a III), mecanicas de Gen III.
 // Permite evoluir especies de troca sem necessidade de troca fisica/link.
@@ -41,8 +49,6 @@ static inline bool8 Task1_IsTradeEvolutionSpecies(u16 species)
     case SPECIES_RHYDON:
     case SPECIES_SEADRA:
     case SPECIES_SCYTHER:
-    case SPECIES_ELECTABUZZ:
-    case SPECIES_MAGMAR:
     case SPECIES_PORYGON:
     case SPECIES_CLAMPERL:
         return TRUE;
@@ -70,15 +76,14 @@ static inline u16 Task1_GetOfflineTradeEvolutionTarget(u16 species, u16 heldItem
     case SPECIES_ONIX:
         return (heldItem == ITEM_METAL_COAT) ? SPECIES_STEELIX : SPECIES_NONE;
     case SPECIES_RHYDON:
-        return (heldItem == ITEM_PROTECTOR) ? SPECIES_RHYDON : SPECIES_NONE; // Gen III estrito
+        return SPECIES_NONE; // Gen III estrito: Rhydon nao evolui (sem Protector na Gen III)
     case SPECIES_SEADRA:
         return (heldItem == ITEM_DRAGON_SCALE) ? SPECIES_KINGDRA : SPECIES_NONE;
     case SPECIES_SCYTHER:
         return (heldItem == ITEM_METAL_COAT) ? SPECIES_SCIZOR : SPECIES_NONE;
     case SPECIES_ELECTABUZZ:
-        return SPECIES_ELECTABUZZ; // Gen III estrito (sem Gen IV)
     case SPECIES_MAGMAR:
-        return SPECIES_MAGMAR;     // Gen III estrito (sem Gen IV)
+        return SPECIES_NONE; // Gen III estrito: nao evoluem (sem Gen IV)
     case SPECIES_PORYGON:
         return (heldItem == ITEM_UP_GRADE) ? SPECIES_PORYGON2 : SPECIES_NONE;
     case SPECIES_CLAMPERL:

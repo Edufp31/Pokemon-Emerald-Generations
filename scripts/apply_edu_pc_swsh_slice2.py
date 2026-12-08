@@ -57,25 +57,17 @@ static void ApplySwShSlice2Layout(void)
 """
 REPLACEMENTS: list[tuple[str, str]] = [
     (
-        """static void ApplySwShBoxVisualTheme(void)
-{
-    // Aplica paleta escura moderna estilo Sword/Shield no fundo rolante (BG3)
-    if (sStorage->boxOption != OPTION_MOVE_ITEMS)
-        LoadPalette(sSwShScrollingBgPal, BG_PLTT_ID(3), sizeof(sSwShScrollingBgPal));
-
-    // Realca bordas e destaques da interface (BG1) sem alterar o layout de VRAM
-    LoadPalette(sSwShInterfaceAccentPal, BG_PLTT_ID(0) + 1, sizeof(sSwShInterfaceAccentPal));
-}
+        # CORRECAO cacada-bugs 2026-12-08 (ver findings-pc-battle.md, achado PC-2):
+        # a versao original ancorava o corpo INTEIRO de
+        # ApplySwShBoxVisualTheme (incluindo o load do acento em BG_PLTT_ID(1)).
+        # A fatia 1 corrigida removeu esse load, entao a ancora original nao
+        # casa mais (bloco 1: 0 ocorrencias). A ancora curta abaixo (fim da
+        # funcao + marcador de fim da fatia 1) e identica nas duas versoes
+        # da fatia 1, entao esta fatia 2 funciona com a fatia 1 original
+        # e com a corrigida.
+        """}
 // [/GEN_SWSH_PC_SLICE_1]""",
-        """static void ApplySwShBoxVisualTheme(void)
-{
-    // Aplica paleta escura moderna estilo Sword/Shield no fundo rolante (BG3)
-    if (sStorage->boxOption != OPTION_MOVE_ITEMS)
-        LoadPalette(sSwShScrollingBgPal, BG_PLTT_ID(3), sizeof(sSwShScrollingBgPal));
-
-    // Realca bordas e destaques da interface (BG1) sem alterar o layout de VRAM
-    LoadPalette(sSwShInterfaceAccentPal, BG_PLTT_ID(0) + 1, sizeof(sSwShInterfaceAccentPal));
-}
+        """}
 // [/GEN_SWSH_PC_SLICE_1]
 """
         + SLICE2_HELPER_BLOCK.strip("\n"),

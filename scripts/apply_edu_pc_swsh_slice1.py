@@ -22,22 +22,20 @@ static const u16 sSwShScrollingBgPal[16] =
     RGB(5, 8, 14),   RGB(7, 11, 18),  RGB(12, 17, 26), RGB(18, 24, 31)
 };
 
-static const u16 sSwShInterfaceAccentPal[4] =
-{
-    RGB(4, 5, 10),   // Fundo escuro do painel
-    RGB(31, 31, 31), // Branco puro
-    RGB(0, 26, 31),  // Ciano destaque SwSh
-    RGB(31, 7, 12)   // Vermelho/Rosa destaque SwSh
-};
-
 static void ApplySwShBoxVisualTheme(void)
 {
     // Aplica paleta escura moderna estilo Sword/Shield no fundo rolante (BG3)
     if (sStorage->boxOption != OPTION_MOVE_ITEMS)
         LoadPalette(sSwShScrollingBgPal, BG_PLTT_ID(3), sizeof(sSwShScrollingBgPal));
 
-    // Realca bordas e destaques da interface (BG1) sem alterar o layout de VRAM
-    LoadPalette(sSwShInterfaceAccentPal, BG_PLTT_ID(0) + 1, sizeof(sSwShInterfaceAccentPal));
+    // CORRECAO cacada-bugs 2026-12-08: a versao anterior carregava tambem
+    // sSwShInterfaceAccentPal em BG_PLTT_ID(0) + 1 (paleta 1), mas
+    // InitSupplementalTilemaps (Task_InitPokeStorage, caso 7, logo depois do
+    // caso 6 que chama InitPalettesAndSprites) carrega
+    // gStorageSystemPartyMenu_Pal em BG_PLTT_ID(1) com PLTT_SIZE_4BPP
+    // (a paleta inteira), sobrescrevendo os 4 cores do acento antes de
+    // qualquer frame visivel: o acento era um no-op. Array removido junto
+    // (sem uso, quebraria a compilacao com -Werror).
 }
 // [/GEN_SWSH_PC_SLICE_1]
 """

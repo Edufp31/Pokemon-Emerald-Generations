@@ -2,6 +2,10 @@
 """
 Aplica a Fatia 3 do PC Sword/Shield (tilesets/tilemaps do painel lateral e barra
 da equipe + ajustes finos de animacao de transicao) em pokemon_storage_system.c.
+CORRIGIDO cacada-bugs 2026-12-08 (ver findings-pc-battle.md, achado PC-3):
+removido o load da paleta em BG_PLTT_ID(2) + array sSwShSidePanelAndPartyPal
+(sobrescrevia a paleta do painel "Pkmn Data"). Base: versao do repo main
+(com correcao #71 e migracao do bloco antigo), SHA 5d3ac979d0341ac4a292ab6eed93e66b89474a30cd4ec3ae50a28a66b387018e.
 """
 
 from __future__ import annotations
@@ -26,14 +30,6 @@ static void TilemapUtil_Update(u8);
 #define SWSH_PARTY_SLIDE_STEP_PX     8
 #define SWSH_PARTY_SLIDE_STEPS       20
 
-static const u16 sSwShSidePanelAndPartyPal[16] =
-{
-    RGB(4, 6, 11),    RGB(7, 10, 18),   RGB(11, 16, 26),  RGB(16, 22, 31),
-    RGB(0, 22, 28),   RGB(0, 28, 31),   RGB(24, 9, 15),   RGB(31, 13, 20),
-    RGB(19, 24, 30),  RGB(26, 29, 31),  RGB(8, 12, 20),   RGB(14, 19, 29),
-    RGB(3, 4, 8),     RGB(20, 25, 31),  RGB(12, 17, 27),  RGB(31, 31, 31)
-};
-
 static void SwSh_RefinePartyAndSidePanelTilemaps(void)
 {
     u16 idx;
@@ -41,8 +37,15 @@ static void SwSh_RefinePartyAndSidePanelTilemaps(void)
     if (sStorage == NULL)
         return;
 
-    // Aplica paleta de acabamento Sword/Shield no slot auxiliar BG1 sem tocar em BG0/BG3
-    LoadPalette(sSwShSidePanelAndPartyPal, BG_PLTT_ID(2), sizeof(sSwShSidePanelAndPartyPal));
+    // CORRECAO cacada-bugs 2026-12-08 (ver findings-pc-battle.md, achado PC-3):
+    // a versao anterior carregava sSwShSidePanelAndPartyPal em
+    // BG_PLTT_ID(2), mas a paleta 2 e a paleta do painel "Pkmn Data"
+    // (sPkmnDataGray_Pal, carregada em InitPalettesAndSprites) e nada a
+    // recarrega depois de InitSupplementalTilemaps: o load sobrescrevia
+    // o painel Pkmn Data em toda abertura do PC. A paleta 1 e a do menu
+    // da equipe (gStorageSystemPartyMenu_Pal) e tambem nao esta livre.
+    // O refinamento vivo (bit de paleta 12 + TilemapUtil_Update) fica;
+    // o array foi removido junto (sem uso, -Werror).
 
     // Garante bit de paleta consistente nas linhas dos slots da barra da equipe
     for (idx = 0; idx < ARRAY_COUNT(sStorage->partyMenuTilemapBuffer); idx++)

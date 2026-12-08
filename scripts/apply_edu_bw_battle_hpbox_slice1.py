@@ -14,23 +14,22 @@ SLICE_START = "// [GEN_BW_BATTLE_HPBOX_SLICE_1]"
 SLICE_END = "// [/GEN_BW_BATTLE_HPBOX_SLICE_1]"
 
 SLICE_1_BLOCK = """// [GEN_BW_BATTLE_HPBOX_SLICE_1] Visual estilo Black/White - Caixas de HP (Fatia 1)
-#define BW_HPBOX_PAL_SLOT_OPPONENT   3
-#define BW_HPBOX_PAL_SLOT_PLAYER     4
-
-// Paleta RGB555 inspirada no estilo Black/White para acabamento das caixas de HP
-static const u16 sBwHpBoxStylePalette[16] =
-{
-    RGB(0, 0, 0),      RGB(6, 7, 10),     RGB(11, 13, 18),   RGB(18, 21, 27),
-    RGB(29, 30, 24),   RGB(24, 27, 29),   RGB(15, 26, 17),   RGB(10, 21, 13),
-    RGB(28, 22, 9),    RGB(25, 16, 8),    RGB(26, 9, 12),    RGB(19, 6, 9),
-    RGB(14, 10, 22),   RGB(20, 14, 30),   RGB(29, 29, 29),   RGB(31, 31, 31)
-};
-
+// CORRECAO cacada-bugs 2026-12-08 (ver findings-pc-battle.md, achado BW-1):
+// a versao anterior carregava sBwHpBoxStylePalette em BG_PLTT_ID(3) e
+// BG_PLTT_ID(4), mas esses slots pertencem ao terreno da batalha:
+// DrawMainBattleBackground carrega as paletas do terreno em
+// BG_PLTT_ID(2) com 3 * PLTT_SIZE_4BPP (slots 2, 3 e 4) e roda SEMPRE
+// depois de BattleInitBgsAndWindows (battle_main.c:681-682,
+// battle_script_commands.c:10249-10250, reshow caso 1 ->
+// LoadBattleTextboxAndBackground). A paleta era sobrescrita antes de
+// qualquer frame visivel: a fatia nao fazia nada. As caixas de HP sao
+// janelas e usam a paleta 5 (gBattleWindowTextPalette), entao nao existe
+// slot BG livre para essa paleta. A funcao fica como no-op documentado
+// ate um rework real das caixas de HP (array removido junto: sem uso,
+// quebraria a compilacao com -Werror).
 static void BW_ApplyHpBoxVisualStyle(void)
 {
-    // Aplica paleta de acabamento das caixas de HP sem tocar em BG0/BG2/BG3
-    LoadPalette(sBwHpBoxStylePalette, BG_PLTT_ID(BW_HPBOX_PAL_SLOT_OPPONENT), sizeof(sBwHpBoxStylePalette));
-    LoadPalette(sBwHpBoxStylePalette, BG_PLTT_ID(BW_HPBOX_PAL_SLOT_PLAYER), sizeof(sBwHpBoxStylePalette));
+    // No-op intencional (ver comentario acima).
 }
 // [/GEN_BW_BATTLE_HPBOX_SLICE_1]
 """
