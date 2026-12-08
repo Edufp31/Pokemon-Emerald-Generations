@@ -83,7 +83,7 @@ jobs:
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_edu_swsh_message_boxes.py" "$GITHUB_WORKSPACE/upstream"
 
-      - name: Apply icon Start menu v1.3
+      - name: Apply icon Start menu v1.3 (fixed script in v1.5)
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_edu_start_menu.py" "$GITHUB_WORKSPACE/upstream"
 
@@ -106,6 +106,114 @@ jobs:
       - name: Apply Journey-style settings menu v1.3
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_edu_settings_menu.py" --repo "$GITHUB_WORKSPACE/upstream"
+
+      - name: Fix main-menu EDUFP wordmark v1.4
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_fix_menu_logo.py" "$GITHUB_WORKSPACE/upstream"
+
+      - name: Fix Birch intro Pokemon to Charmander v1.4
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_fix_birch_charmander.py" "$GITHUB_WORKSPACE/upstream"
+
+      - name: Fix starter window geometry v1.4
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_fix_starter_windows.py" --repo "$GITHUB_WORKSPACE/upstream"
+
+      - name: Fix starter-list black screen v1.4
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_fix_starter_blackscreen.py" --repo "$GITHUB_WORKSPACE/upstream"
+
+      - name: Apply Enhanced reusable TMs v1.4
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_enhanced_reusable_tms.py" --repo "$GITHUB_WORKSPACE/upstream"
+
+      - name: Apply Enhanced repel prompt v1.4
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_enhanced_repel_prompt.py" --repo "$GITHUB_WORKSPACE/upstream"
+
+      - name: Apply SwSh PC Slice 1 v1.4
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_pc_swsh_slice1.py" --target "$GITHUB_WORKSPACE/upstream/src/pokemon_storage_system.c"
+
+      - name: Apply SwSh PC Slice 2 v1.4
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_pc_swsh_slice2.py" --target "$GITHUB_WORKSPACE/upstream/src/pokemon_storage_system.c"
+
+      - name: Apply SwSh PC Slice 3 v1.4
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_pc_swsh_slice3.py" --target "$GITHUB_WORKSPACE/upstream/src/pokemon_storage_system.c"
+
+      - name: Generate SwSh PC Slice 3 assets v1.4
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/generate_pc_slice3_assets.py" --out-dir "$GITHUB_WORKSPACE/upstream/graphics/pokemon_storage"
+
+      - name: Apply BW battle HP box Slice 1 v1.4
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_bw_battle_hpbox_slice1.py" --target "$GITHUB_WORKSPACE/upstream/src/battle_bg.c"
+
+      - name: Apply BW battle move box Slice 2 v1.4
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_bw_battle_movebox_slice2.py" --target "$GITHUB_WORKSPACE/upstream/src/battle_bg.c"
+
+      - name: Generate BW battle assets v1.4
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/generate_bw_battle_assets.py" --out-dir "$GITHUB_WORKSPACE/upstream/graphics/battle_bw"
+
+      - name: Apply ChatGPT text-review corrections v1.4
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_text_review_corrections.py" --tsv "$GITHUB_WORKSPACE/scripts/translations_ptbr_full.tsv"
+
+      - name: Apply settings-effects wiring v1.5
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_settings_wiring.py" --repo "$GITHUB_WORKSPACE/upstream"
+
+      - name: Apply SwSh trainer card Slice 1 v1.5
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_trainer_card_slice1.py" --file "$GITHUB_WORKSPACE/upstream/src/trainer_card.c"
+
+      - name: Apply Pokedex Slice 2 v1.5
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_pokedex_slice2.py" --file "$GITHUB_WORKSPACE/upstream/src/pokedex.c"
+
+      - name: Apply Enhanced slice 2 (encounters/Feebas/HM) v1.5
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_enhanced_slice2.py" --root "$GITHUB_WORKSPACE/upstream"
+
+      - name: Apply Enhanced slice 3 (tickets/Johto starters) v1.5
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_enhanced_slice3.py" --root "$GITHUB_WORKSPACE/upstream"
+
+      - name: Apply Enhanced task 1 (offline evolutions, Surf/Fly without HM) v1.5
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_task1_evo_offline_hm.py" --root "$GITHUB_WORKSPACE/upstream"
+
+      - name: Apply Enhanced task 2 (386 capture/evolution audit) v1.5
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_task2_audit_386.py" --root "$GITHUB_WORKSPACE/upstream"
+
+      - name: Apply Enhanced task 3 (progressive boss balance) v1.5
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_task3_boss_balance.py" --root "$GITHUB_WORKSPACE/upstream"
+
+      - name: Apply Enhanced task 4 (Start-menu icon spec) v1.5
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_task4_start_icons_spec.py" --root "$GITHUB_WORKSPACE/upstream"
+
+      - name: Apply Enhanced task 5 (Battle Pike design) v1.5
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_task5_battle_pike.py" --root "$GITHUB_WORKSPACE/upstream"
+
+      - name: Apply visible wild Pokemon density/region v1.5
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_owe_density_region.py" --repo "$GITHUB_WORKSPACE/upstream"
+
+      - name: Install Start-menu icon assets v1.5
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/install_start_menu_icons.py" --root "$GITHUB_WORKSPACE/upstream" --assets "$GITHUB_WORKSPACE/assets/edu_start_menu_icons"
+
+      - name: Apply text-review corrections v1.5
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_text_review_corrections_v15.py" --tsv "$GITHUB_WORKSPACE/scripts/translations_ptbr_full.tsv"
 
       - name: Compile Generations gameplay baseline
         working-directory: upstream
@@ -134,7 +242,7 @@ jobs:
         run: |
           {
             echo "Project: Pokemon Emerald Generations"
-            echo "Build stage: gameplay prototype v1.3 with EDUFP title screen, main-menu visual, Journey-style starter selection, clean Birch intro, full pt-BR translation, Vanilla+ battle backgrounds, key-item wheel, cheap summary slice, SwSh message boxes, icon Start menu, SwSh Bag, full SwSh Party menu and Journey-style settings menu"
+            echo "Build stage: gameplay prototype v1.5 with EDUFP title screen, main-menu visual, Journey-style starter selection, clean Birch intro, full pt-BR translation, Vanilla+ battle backgrounds, key-item wheel, cheap summary slice, SwSh message boxes, icon Start menu (fixed), SwSh Bag, full SwSh Party menu, Journey-style settings menu with wired effects, v1.2 test fixes (menu logo removed, Birch Charmander, starter window geometry, starter black-screen guard), Enhanced reusable TMs + repel prompt, SwSh PC, BW battle UI (visual only), 212 ChatGPT text-review corrections, SwSh trainer card, Pokedex filters, Enhanced encounters/Feebas/HM/tickets/Johto starters, offline evolutions + Surf/Fly without HM, 386 audit, boss balance, Battle Pike design, visible wild Pokemon density/region and 92 more text-review corrections"
             echo "Reference repository: Mickosis/Modern_Emerald"
             echo "Reference commit: ff218fcf18679e87e61a2b2523c83aa9e3f0df69"
             echo "Generations changes applied:"
@@ -153,11 +261,32 @@ jobs:
             echo "- v1.2: complete pt-BR translation (14,259 strings, 99.95%, Jo5-K + ChatGPT batch 01 + in-house), move names English, no accents - incl. 286 deferred review strings + 26 data/event_scripts.s strings the export had missed; SELECT hint fixed (MOCHILA, with \$ terminator)"
             echo "- v1.2: cheap summary slice (Gemini) - nature colours in BufferStat (green for +10%, red for -10%), IV/EV cycle on the Skills tab, rename from the Info tab (DoNamingScreen); only src/pokemon_summary_screen.c changes, no save change"
             echo "- v1.3: SwSh message boxes (Gemini) - rounded white box, thin blue border, black text, safe pt-BR width, bottom option-help box; helpers only, plugged into no menu yet"
-            echo "- v1.3: icon Start menu (Gemini, corrigido na auditoria pre-commit) - grade 4x2 com rotulos curtos pt-BR (DEX/PKMN/BOLSA/POKENAV/TREIN./SALVAR/OPCOES/SAIR), selecao pela cor do rotulo, mesma ordem e funcao (incl. POKENAV), janela 21x6 centralizada (126 tiles, igual a original); icones 32x32 ainda sem arte, os rotulos ocupam o lugar deles; vanilla logic unchanged"
+            echo "- v1.3: icon Start menu (Gemini) - 4x2 grid of pt-BR labels (DEX/PKMN/BOLSA/POKENAV/TREIN./SALVAR/OPCOES/SAIR), same 8 options in the same order (incl. POKENAV), follower support; vanilla logic unchanged; 32x32 icons not drawn yet (labels only); v1.5 FIX: the v1.3 script never called the grid-drawing function (only the plain vertical list showed) and used the nonexistent TEXT_COLOR_BLACK, and the grid labels used the nonexistent COMPOUND_STRING - fixed script wires the 4x2 grid into InitStartMenuStep, uses TEXT_COLOR_DARK_GRAY and _() label arrays, 21x6-tile window (126 tiles, same VRAM cost as the vanilla window)"
             echo "- v1.3: SwSh Bag (Gemini, 3 slices) - tabs on top + 19x12 list, styled description panel below, item icons, generated 240x160 background (swsh_menu.png/.bin/.pal, gbagfx converts to .lz at make); SELECT wheel kept working (per-direction icons preserved)"
             echo "- v1.3: full SwSh Party menu (Gemini) - list left / big preview sprite right over procedural Pokeball backdrop, HP + held item in right panel, 22 blocks in src/party_menu.c; REPLACES the v1.2 Slice 1 red-diagonal theme (Slice 1 step removed from this workflow); vanilla party logic unchanged, no save change"
-            echo "- v1.3: Journey-style settings menu (Gemini) - 3 L/R tabs + 13 QoL options with values, help line and navigation; MENU ONLY: the effects of the 10 new options are NOT wired into the engine yet (field/battle/clock/save wiring is a later step, via getters in option_menu.h and sExtraOptions in Options_LoadToTask/Options_SaveFromTask)"
-            echo "Still pending: PC (SwSh), BW battle UI, Enhanced Emerald implementation, settings-effects wiring for the 10 new options, graphics polish, complete capture/evolution audit, mGBA text-width check"
+            echo "- v1.3: Journey-style settings menu (Gemini) - 3 L/R tabs + 13 QoL options with values, help line and navigation; effects wired in v1.5 (see below)"
+            echo "- v1.4: main-menu EDUFP wordmark removed - the v1.2 menu logo sprites showed cut off at the top of the main menu; Eduardo confirmed they should not show there, so the wordmark (CreateEduMenuLogo, TAG_EDU_MENU_LOGO) is removed; BG2 Hoenn scenery kept"
+            echo "- v1.4: Birch intro Pokemon is now Charmander (was Lotad) - species-driven change at both main_menu.c sites (intro sprite + Pokeball release cry); Route 101 rescue battle unaffected"
+            echo "- v1.4: starter window geometry fixed - region list 11x9 (A: ESCOLHER no longer clipped), nameplate moved to row 12, BG0 tile repack 506/512 so the region list no longer overwrites the window-0 frame tiles (bottom message box frame artifacts gone), preview category line no longer clipped"
+            echo "- v1.4: starter-list black-screen guard - preview/confirm sprite failure check moved before any gSprites write and catches both failure values, plus explicit starter-list CopyWindowToVram; NOTE: the exact black-screen trigger could NOT be established from code alone (see docs/PREPARE_V14_MEGA.md), so this is a hardening fix that needs an mGBA repro check - the black screen is NOT certainly fixed"
+            echo "- v1.4: Enhanced Emerald slice 1 (Gemini) - reusable TMs (TM is not consumed in the party menu, with an informative message) and repel prompt (asks to use another Repel when the effect ends); logic only in src/party_menu.c and src/wild_encounter.c, no save change"
+            echo "- v1.4: SwSh PC (Gemini, slices 1-3) - box visual theme, 6x5 grid geometry + side panel, side-panel/party finishing touches and transitions, plus generated side-panel/party assets in graphics/pokemon_storage/; visual only, struct PokemonStorage untouched, no save change"
+            echo "- v1.4: BW battle UI (Gemini, slices 1-2, visual only) - BW-style HP boxes and move box + M-INFO in src/battle_bg.c, plus generated assets in graphics/battle_bw/; no battle logic, damage or effect changes, no donor code copied"
+            echo "- v1.4: ChatGPT text-review corrections - 119 CORRIGIDO rows applied to the translation TSV (Frontier 2, Birch/Pokedex ratings 21, Pokedex categories 12 that fit, Pokedex descriptions 84); 93 category rows EXCLUDED because the revised names exceed the fixed categoryName[12] field (see docs/PREPARE_V14_MEGA.md); control codes verified identical; rows marked OK unchanged; the Frontier/Match Call rest review is still pending, no corrections invented for it"
+            echo "- v1.5: Start-menu fix - see v1.3 bullet above (grid now drawn, TEXT_COLOR_BLACK fixed, 4x2 grid in the 126-tile window); labels only for now, the 32x32 icons are installed as files (graphics/start_menu_swsh/) but no code draws them yet"
+            echo "- v1.5: settings-effects wiring - all 10 new options wired (Auto Run, Instant Text, Exp Share, Auto Save after Pokemon Center heal, Run shortcut on R, Shiny Rate 1/4096-1/1024, Catch Combo, Time Speed x2/x4/x12, Require Badge, Poison Damage outside battle); options + combo stored in the unused filler_90[0x8] of SaveBlock2 (magic 0xA5), sizeof(SaveBlock2) still 0xF2C, no save-layout change"
+            echo "- v1.5: SwSh trainer card Slice 1 - Hoenn one-region card with seen/caught counts, badges and play time, SwSh-style front stats"
+            echo "- v1.5: Pokedex Slice 2 - new search filters for the 386 Gen I-III species (mode/order/ABC group/body colour/type)"
+            echo "- v1.5: Enhanced Emerald slice 2 - unified encounter pools (Ruby/Sapphire/Emerald merged, 386 Gen I-III), 6 fixed Feebas fishing spots (no day/night dependence), HM learn by badge + automatic Flash; NEW FILES: include/enhanced_fatia2_encounters.h, src/enhanced_fatia2_feebas.c, src/enhanced_fatia2_hm_flash.c - the two .c files are compiled by the Makefile wildcard; they now include global.h (added in v1.5 prep - the Gemini originals had no include and would not compile); the helpers are static inline and nothing calls them yet, so the features are present but NOT wired into the engine"
+            echo "- v1.5: Enhanced Emerald slice 3 - Eon Ticket (Mom), Old Sea Map (Captain Stern), Mystic Ticket (Steven), Aurora Ticket (Space Center) and post-game Johto starters from Prof. Birch, using the ready ChatGPT dialogues; NEW FILES: include/enhanced_fatia3_tickets.h, src/enhanced_fatia3_johto_starters.c - same global.h fix as slice 2; the ticket/starters helpers are static inline and nothing calls them yet, so the features are present but NOT wired into the engine"
+            echo "- v1.5: Enhanced task 1 - offline trade evolutions (Kadabra/Machoke/Graveler/Haunter/etc. evolve without a link trade) and Surf/Fly on your own Pokemon without teaching the HM; NEW FILES: include/task1_offline_evolutions.h, src/task1_free_surf_fly.c - same global.h fix; helpers are static inline and nothing calls them yet, so the features are present but NOT wired into the engine"
+            echo "- v1.5: Enhanced task 2 - 386 capture/evolution audit header (spec/manifest: obtain method per species); NOT a proven per-species audit - the helper returns TRUE for dex 1-386 only, the real obtainability check is still pending"
+            echo "- v1.5: Enhanced task 3 - progressive boss balance header (Gyms, Elite Four, Champion tuned for the fixed harder difficulty, no level inflation)"
+            echo "- v1.5: Enhanced task 4 - Start-menu icon spec/manifest (8 icons 32x32, paths graphics/start_menu_swsh/icon_*_32x32.png); the 8 committed 16-colour PNGs are installed by install_start_menu_icons.py"
+            echo "- v1.5: Enhanced task 5 - Battle Pike design header (rules and pt-BR dialogues, ready to become full logic later)"
+            echo "- v1.5: visible wild Pokemon - at most 3 visible at once (was 4 in upstream) and each area shows only the region of its dominant encounter pool (Kanto/Johto/Hoenn); random battles, fishing and Rock Smash unchanged; roamers/Feebas/outbreaks never filtered"
+            echo "- v1.5: text-review corrections - 92 more CORRIGIDO rows applied to the translation TSV (Frontier/Match Call lote 02: 22, item descriptions complete 311: 70); 46 item revised texts arrived with real newlines and were normalized to literal \\n; {POKEBLOCK} restored 15x from the English original, {PKMN} removed 2x (invented by the v1.2 PT, absent from English); sBasementKeyDesc fixed from MAUVILLE CITY to CIDADE DE MAUVILLE; the 93 over-limit Pokedex categories from v1.4 stay EXCLUDED"
+            echo "Still pending: title/menu animation (art ready, assembly in progress), message-box plug-in to a menu, Start-menu icon drawing code (icons are files only in v1.5, labels still drawn), Battle Pike full logic, per-species obtainability audit (Task 2 header is a spec, not a proven audit), mGBA visual tests (v1.3/v1.4/v1.5), Frontier/Match Call rest text review (now with Gemini, pending)"
             echo "Vanilla retail build SHA-1:"
             sha1sum vanilla_emerald_verified.gba
             echo "Generations prototype output:"
@@ -172,20 +301,20 @@ jobs:
           python3 tools/make_bps.py \
             "$GITHUB_WORKSPACE/vanilla_emerald_verified.gba" \
             pokeemerald.gba \
-            "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.3_test.bps"
+            "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.5_test.bps"
           {
             echo "BPS patch SHA-256:"
-            sha256sum "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.3_test.bps"
+            sha256sum "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.5_test.bps"
             echo "BPS patch size:"
-            stat -c "%s bytes" "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.3_test.bps"
+            stat -c "%s bytes" "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.5_test.bps"
           } >> "$GITHUB_WORKSPACE/build-report.txt"
 
       - name: Upload Generations test patch and report (no ROM binary)
         uses: actions/upload-artifact@v4
         with:
-          name: pokemon-emerald-generations-v1.3-test-build
+          name: pokemon-emerald-generations-v1.5-test-build
           path: |
-            Pokemon_Emerald_Generations_1.3_test.bps
+            Pokemon_Emerald_Generations_1.5_test.bps
             build-report.txt
           if-no-files-found: error
 ---
