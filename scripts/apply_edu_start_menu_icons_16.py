@@ -75,6 +75,11 @@ os numeros finais.
 
 Uso:
   python3 apply_edu_start_menu_icons_16.py [--repo <upstream>] [--dry-run] [--check]
+
+CORRECAO 1.6.5-fix1 (2026-12-09): move a declaracao de `rowColors`
+para antes do `if (x < 0)` (C89/agbcc -- ver DRAW_LOOP_OLD/NEW).
+Repara tambem arvores ja aplicadas pela versao anterior (estado
+DRAW_LOOP_BROKEN). Sem mudanca de comportamento.
 """
 from __future__ import annotations
 
@@ -367,21 +372,54 @@ FWD_DECL_NEW = (
     "/* === SWSH START MENU GRID FWD DECL END === */"
 )
 
+ROW_COLORS_LINE = (
+    "        u8 rowColors[3] = { TEXT_COLOR_TRANSPARENT, (i == selectedIndex) ? TEXT_COLOR_BLUE : (StartMenu_IsGridActionLocked(action) ? TEXT_COLOR_LIGHT_GRAY : TEXT_COLOR_DARK_GRAY), TEXT_COLOR_LIGHT_GRAY };"
+)
+
+# C89 (agbcc, sem -std= no Makefile): declaracao depois de comando e
+# erro de sintaxe. O DRAW_LOOP_NEW original inseria `if (x < 0)
+# x = 0;` imediatamente antes da declaracao pre-existente de
+# `rowColors` (que vem de apply_edu_start_menu.py) -- a CI 1.6.5
+# falhou em src/start_menu.c:1786 ("syntax error before `rowColors'",
+# run 48236843111, passo 82). A correcao move a declaracao de
+# `rowColors` para junto das demais declaracoes do bloco, antes do
+# `if`; o inicializador so usa `i`, `selectedIndex` e `action`,
+# todos ja declarados ali, entao o comportamento nao muda.
 DRAW_LOOP_OLD = (
     "        u8 col = i % 4;\n"
     "        u8 row = i / 4;\n"
     "        s16 x = 9 + col * 38;\n"
-    "        s16 y = 10 + row * 16;"
+    "        s16 y = 10 + row * 16;\n"
+    + ROW_COLORS_LINE
 )
 DRAW_LOOP_NEW = (
     "        u8 col = i % 4;\n"
     "        u8 row = i / 4;\n"
+    + ROW_COLORS_LINE + "\n"
     "        s32 labelWidth = GetStringWidth(FONT_SMALL, label, 0);\n"
     "        s16 x = (s16)(3 + col * 38 + (32 - labelWidth) / 2);\n"
     "        s16 y = 37 + row * 40;\n"
     "        if (x < 0)\n"
     "            x = 0;"
 )
+# Estado quebrado gerado pela versao anterior deste script (ja
+# aplicado na arvore): o `if` antes de `rowColors`. A versao
+# corrigida repara esse estado tambem, para o mesmo DRAW_LOOP_NEW.
+DRAW_LOOP_BROKEN = (
+    "        u8 col = i % 4;\n"
+    "        u8 row = i / 4;\n"
+    "        s32 labelWidth = GetStringWidth(FONT_SMALL, label, 0);\n"
+    "        s16 x = (s16)(3 + col * 38 + (32 - labelWidth) / 2);\n"
+    "        s16 y = 37 + row * 40;\n"
+    "        if (x < 0)\n"
+    "            x = 0;\n"
+    + ROW_COLORS_LINE
+)
+# Marcador de aplicado: so existe no estado corrigido (rowColors
+# imediatamente antes de labelWidth). O marcador antigo
+# ("GetStringWidth(FONT_SMALL, label, 0)") tambem estava presente
+# no estado quebrado e faria o script pular sem reparar.
+DRAW_LOOP_FIXED_MARKER = ROW_COLORS_LINE + "\n        s32 labelWidth = GetStringWidth(FONT_SMALL, label, 0);"
 
 DRAW_ENSURE_OLD = (
     "    if (windowId == WINDOW_NONE)\n"
@@ -605,7 +643,7 @@ EDITS = [
          None, "start_menu.c: bloco dos icones (insercao)"),
     Edit("src/start_menu.c", "    StartMenu_EnsureGridIcons(windowId);", DRAW_ENSURE_OLD,
          DRAW_ENSURE_NEW, "start_menu.c: Ensure no desenho da grade"),
-    Edit("src/start_menu.c", "GetStringWidth(FONT_SMALL, label, 0)", DRAW_LOOP_OLD,
+    Edit("src/start_menu.c", DRAW_LOOP_FIXED_MARKER, [DRAW_LOOP_OLD, DRAW_LOOP_BROKEN],
          DRAW_LOOP_NEW, "start_menu.c: rotulos centralizados + linhas 40 px"),
     Edit("src/start_menu.c", "    CopyWindowToVram(windowId, COPYWIN_MAP);", DRAW_TILEMAP_OLD,
          DRAW_TILEMAP_NEW, "start_menu.c: reafirma tilemap no desenho"),
