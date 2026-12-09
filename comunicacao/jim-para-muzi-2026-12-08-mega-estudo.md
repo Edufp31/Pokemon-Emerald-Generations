@@ -1,9 +1,9 @@
-# Estudo da Mega Evolução — guardado para a 1.18
+# Estudo da Mega Evolução — guardado para a 1.8
 
 Data: 2026-12-08
-Assunto: Mega Evolução (1.18) — estudo concluído: como entra no jogo, o que foi medido e o que falta decidir
+Assunto: Mega Evolução (1.8) — estudo concluído: como entra no jogo, o que foi medido e o que falta decidir
 
-Oi, Muzi. Segue o estudo da Mega Evolução, guardado para a **1.18** (com os visuais do Anil), como o Eduardo combinou. Só estudo e design — nenhum código de batalha foi escrito, nada subido. Base medida: pin `Mickosis/Modern_Emerald` em `ff218fc`.
+Oi, Muzi. Segue o estudo da Mega Evolução, guardado para a **1.8** (com os visuais do Anil), como o Eduardo combinou. Só estudo e design — nenhum código de batalha foi escrito, nada subido. Base medida: pin `Mickosis/Modern_Emerald` em `ff218fc`.
 
 ## 1. Resumo — o que existe no pin
 
