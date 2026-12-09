@@ -1,10 +1,23 @@
-# 3 defeitos do teste da 1.6 — Jim para o Muzi
+# 3 defeitos do teste da 1.6 — Jim para o Muzi (REVISADO)
 
-Oi, Muzi. Seguem os 3 defeitos do teste da 1.6 (divisão da 1.6.5),
-corrigidos num script só: `scripts/apply_edu_fix_party_defects_16.py`
+> **CORREÇÃO (2026-12-08/09):** este recado substitui a versão anterior.
+> Decisão do Eduardo (via teu recado `165-resposta.md`): **MANTER 3/77
+> na Mochila, seta cortada** — o texto 100% limpo vale mais que a seta
+> inteira. A parte (c) do script (setas 5/75) **foi removida**; o script
+> revisado só corrige os defeitos 1 e 2 da Party e **não toca em
+> `src/item_menu.c`**. As partes (a)/(b) são byte-idênticas às da
+> versão anterior. **Usa este script, descarta o anterior.**
+> ATENÇÃO: se a tua verificação independente já aplicou o script
+> antigo, o `item_menu.c` daquela árvore está com 5/75 — volta para
+> 3/77 (ou parte de árvore fresca, onde o script revisado nem toca
+> no arquivo).
+
+Oi, Muzi. Seguem os 2 defeitos da Party do teste da 1.6 (divisão da
+1.6.5), corrigidos num script só: `scripts/apply_edu_fix_party_defects_16.py`
 (marcador `GEN16_PARTY_DEFECTS_16_V1`), passo 59 da cadeia, depois do
 último passo do workflow da main atual (`b0e10e7`, 58 steps). O script
-completo está embutido abaixo, byte-idêntico ao testado.
+completo está embutido abaixo, byte-idêntico ao testado. O 3º defeito
+(Mochila) fica como está, por decisão do Eduardo — ver abaixo.
 
 ## Defeito 1 — Party: "Lv6" e "21/ 21" cortados embaixo
 
@@ -30,6 +43,7 @@ Medição: o sprite da Pokébola é 32x32 centrado em (x, y)
 (16/56/96) e do ícone; a tinta fica em 0..23 / 40..63 / 80..103.
 
 ## Defeito 3 — Mochila: seta laranja esquerda cortada pela metade
+(REGISTRO — NÃO corrigido, por decisão do Eduardo)
 
 Medição: setas 3/77 (fix-bag-header-16, convenção CENTRO provada).
 Sprite 16x16 (`scroll_indicator.png` frame 0): laranja cols 3..9,
@@ -41,16 +55,13 @@ ao mesmo tempo** — o texto ocupa 63 dos 64 px da janela. Nenhuma
 posição resolve os dois lados; 4/76 é pior nos dois eixos (seta ainda
 cortada + 1 px de sombra no "I" no pico) e 6/74 deixa o beijo no "I"
 permanente.
-**Decisão: 5/75 (par centrado em 40).** Em repouso as DUAS setas ficam
-inteiras (esquerda laranja 0..6, sombra máx 7 < 8; direita laranja
-73..79, sombra mín 72 > 70) e 5/7 no extremo oposto (contra 3/7 hoje).
-Custo: no pico do balanço a sombra beija o "I" em até 2 px e o "E" em
-1 px — SÓ no bolso ITENS CHAVE (único nome que alcança as setas; os
-outros 4 são mais curtos e centralizados, ex. "POKE BOLAS" x 11..67)
-e SÓ no pico do balanço. **Muzi, confirma se aceitas esse trade-off
-ou se preferes manter 3/77 (seta cortada, texto 100% limpo)** — trocar
-são só 2 números no script. Alternativa assimétrica 5/77 (centro 41)
-evitaria o beijo da direita, mas quebra o centro 40 do par; rejeitada.
+**Decisão do Eduardo (2026-12-08, via `165-resposta.md`): MANTER 3/77.**
+O texto 100% limpo vale mais que a seta inteira. A troca 5/75 foi
+removida do script e NÃO entra no pacote; a Mochila fica como está
+(seta cortada, texto limpo). A medição acima fica como registro do
+trade-off avaliado (5/75 deixaria as setas inteiras em repouso, ao
+custo de um beijo da sombra no "I"/"E" no pico do balanço, só no
+bolso ITENS CHAVE).
 
 ## Script (byte-idêntico ao testado)
 
@@ -58,15 +69,23 @@ evitaria o beijo da direita, mas quebra o centro 40 do par; rejeitada.
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Corrige os 3 DEFEITOS DO TESTE DA 1.6 (achados por zoom nas capturas do
-Eduardo, divisao da 1.6.5 do Muzi, `muzi-para-jim-2026-12-08-165-divisao.md`).
+Corrige os 2 DEFEITOS DA PARTY DO TESTE DA 1.6 (achados por zoom nas
+capturas do Eduardo, divisao da 1.6.5 do Muzi,
+`muzi-para-jim-2026-12-08-165-divisao.md`).
 
   1. Party: "Lv6" e "21/ 21" sentam na borda de baixo da caixa, com a parte
      de baixo cortada -> subir o texto 2 px (y 21 -> 19).
   2. Party: a Pokebola do slot selecionado esta cortada pela borda de cima
      da tela -> descer a bola 3 px em Y em todos os 6 slots.
+
   3. Mochila: a seta laranja da esquerda esta cortada pela metade na borda
-     esquerda da tela; a da direita esta inteira -> setas 3/77 -> 5/75.
+     esquerda da tela; a da direita esta inteira -> NAO CORRIGIDO AQUI.
+     Decisao do Eduardo (2026-12-08, via Muzi,
+     `muzi-para-jim-2026-12-08-165-resposta.md`): MANTER 3/77, seta
+     cortada -- o texto 100% limpo vale mais que a seta inteira. A
+     primeira versao deste script trazia a troca 3/77 -> 5/75 como
+     parte (c); ela foi REMOVIDA e nao entra no pacote. Este script
+     nao toca em `src/item_menu.c`.
 
 Medicao (tudo a partir do codigo real: scripts do repo + pin
 Mickosis/Modern_Emerald `ff218fc`, cadeia 01-58; nao ha captura da Party
@@ -126,14 +145,15 @@ DEFEITO 2 - Pokebola do slot selecionado cortada em cima
   todas mantem o desenho igual nos 6 slots.
 
 DEFEITO 3 - seta laranja esquerda da Mochila cortada pela metade
+  (REGISTRO -- nao corrigido, por decisao do Eduardo)
   Template sBagScrollArrowsTemplate (src/item_menu.c): firstX=3,
   secondX=77 - valores do fix-bag-header-16 (BUG-3), confirmados pelo
   Muzi (convencao CENTRO provada, cadeia 73/73). O defeito 3 e
   consequencia direta e PREVISTA desse fix (o relatorio do BUG-3 ja
   dizia: com centro 3 o canto fica em -5 e so ~3 px de glifo ficam
   visiveis nas linhas do meio).
-  Sprite 16x16, graphics/interface/scroll_indicator.png frame 0 (seta
-  para a esquerda; a direita e o frame 0 com hflip). Medido no PNG:
+  Sprite 16x16, graphics/interface/scroll_indicator.png frame 0
+  (seta para a esquerda; a direita e o frame 0 com hflip). Medido no PNG:
   laranja cols 3..9, sombra cols 2..10 (direita espelhada: laranja
   6..12, sombra 5..13). sprite->x E o centro (gflib/sprite.c: oam.x =
   sprite->x + x2 + centerToCornerVecX, -8 para 16x16); canto = centro-8.
@@ -157,29 +177,27 @@ DEFEITO 3 - seta laranja esquerda da Mochila cortada pela metade
       extremo do balanco 3/7) - e o defeito reportado.
     - 4/76: seta continua cortada (6/7 em repouso, 4/7 no extremo) E
       ganha 1 px de sombra no "I" no pico - pior nos dois eixos.
+    - 5/75: seta inteira em repouso e 5/7 no extremo oposto; custo de
+      um beijo da sombra no "I" (ate 2 px) e no "E" (1 px) no pico do
+      balanco, so no bolso ITENS CHAVE.
     - 6/74: seta quase inteira (6/7 no extremo), mas o beijo no "I"
       vira PERMANENTE (1 px em repouso, 3 px no pico).
-  Decisao: 5/75 (par centrado em 40, como antes). Em repouso as DUAS
-  setas ficam inteiras (esquerda laranja 0..6, sombra max 7 < 8;
-  direita laranja 73..79, sombra min 72 > 70) e no extremo para o
-  texto tambem; no extremo oposto a esquerda mostra 5/7 (contra 3/7
-  hoje). Custo: no pico do balanco a sombra beija o "I" em ate 2 px e
-  o "E" em 1 px - SO no bolso ITENS CHAVE (unico nome que alcanca as
-  setas; os outros 4 sao mais curtos e centralizados, ex. "POKE BOLAS"
-  x 11..67, limpos por >= 2 px em todas as fases) e SO no pico do
-  balanco. Alternativa assimetrica 5/77 (centro 41) evitaria o beijo
-  da direita, mas quebra o centro 40 do par; rejeitada.
-  Nada muda no Y (12), no template de balanco (compartilhado com
-  todas as listas do jogo - nao se toca) nem na janela.
+  Decisao do Eduardo (2026-12-08, via Muzi, 165-resposta.md): MANTER
+  3/77. O texto 100% limpo vale mais que a seta inteira. A troca
+  5/75 foi removida deste script e NAO entra no pacote; a Mochila
+  fica como esta. Nada muda no Y (12), no template de balanco
+  (compartilhado com todas as listas do jogo - nao se toca) nem na
+  janela.
 
-Arquivos: src/party_menu.c (defeitos 1 e 2), src/item_menu.c (defeito 3).
+Arquivos: src/party_menu.c (defeitos 1 e 2). Este script NAO toca em
+src/item_menu.c.
 Posicao na cadeia: DEPOIS do ultimo passo do workflow da main atual
 (passo 58, apply_edu_fix_text_window_style_v16.py) - passo 59.
 Nao cria arquivo .c novo, nao usa static com inicializador em escopo de
 arquivo (so muda numeros em tabelas `static const`), nao usa
 TEXT_COLOR_BLACK nem COMPOUND_STRING, nao inventa nenhum simbolo (so
 numeros em tabelas que ja existem). Idempotente: segunda execucao
-detecta o marcador nos dois arquivos e pula (SKIP).
+detecta o marcador no arquivo e pula (SKIP).
 
 Uso:
     python3 apply_edu_fix_party_defects_16.py [--repo DIR] [--dry-run] [--check]
@@ -194,7 +212,6 @@ from pathlib import Path
 
 MARKER = "GEN16_PARTY_DEFECTS_16_V1"
 PARTY_REL = Path("src/party_menu.c")
-ITEM_REL = Path("src/item_menu.c")
 
 
 # ---------------------------------------------------------------------------
@@ -276,47 +293,15 @@ static const u8 sGen16PartyMenuSpriteCoords[PARTY_SIZE][8] =
 };"""
 
 # ---------------------------------------------------------------------------
-# Defeito 3 - setas da Mochila: firstX/secondX 3/77 -> 5/75.
-# ---------------------------------------------------------------------------
-
-OLD_BAG_ARROWS = """static const struct ScrollArrowsTemplate sBagScrollArrowsTemplate = {
-    .firstArrowType = SCROLL_ARROW_LEFT,
-    .firstX = 3,
-    .firstY = 12,
-    .secondArrowType = SCROLL_ARROW_RIGHT,
-    .secondX = 77,
-    .secondY = 12,"""
-
-NEW_BAG_ARROWS = """static const struct ScrollArrowsTemplate sBagScrollArrowsTemplate = {
-    // GEN16_PARTY_DEFECTS_16_V1 (defeito 3): setas 3/77 -> 5/75 (par
-    // centrado em 40). Com 3/77 a ponta da seta esquerda nunca aparecia
-    // (tinta laranja 3..9, canto em -5: no extremo do balanco +-2 px so
-    // 3/7 colunas visiveis); com 5/75 a seta fica inteira em repouso e
-    // 5/7 no extremo oposto. Custo: no pico do balanco a sombra beija o
-    // "I" em ate 2 px e o "E" em 1 px, so no bolso ITENS CHAVE (unico
-    // nome que alcanca as setas). Nenhuma posicao resolve os dois lados
-    // (sombra < 8 exige centro <= 3, glifo inteiro exige centro >= 7).
-    .firstArrowType = SCROLL_ARROW_LEFT,
-    .firstX = 5,
-    .firstY = 12,
-    .secondArrowType = SCROLL_ARROW_RIGHT,
-    .secondX = 75,
-    .secondY = 12,"""
-
-
-# ---------------------------------------------------------------------------
 # Aplicacao
 # ---------------------------------------------------------------------------
 
-def apply_patch(party_text: str, item_text: str) -> tuple[str, str]:
+def apply_patch(party_text: str) -> str:
     party_text = replace_exact(
         party_text, OLD_INFO_RECTS, NEW_INFO_RECTS, "infoRects Nivel/PS (defeito 1)"
     )
     party_text = replace_exact(
         party_text, OLD_SPRITE_COORDS, NEW_SPRITE_COORDS, "spriteCoords Pokebola (defeito 2)"
-    )
-    item_text = replace_exact(
-        item_text, OLD_BAG_ARROWS, NEW_BAG_ARROWS, "setas da Mochila (defeito 3)"
     )
 
     # Verificacao final: os valores novos estao la e os antigos sumiram.
@@ -325,13 +310,10 @@ def apply_patch(party_text: str, item_text: str) -> tuple[str, str]:
                   "18,  93 },", "130, 93 },"):
         if token in party_text:
             raise ValueError(f"Valor antigo restante em party_menu.c: {token}")
-    for token in (".firstX = 3,", ".secondX = 77,"):
-        if token in item_text:
-            raise ValueError(f"Valor antigo restante em item_menu.c: {token}")
-    if MARKER not in party_text or MARKER not in item_text:
+    if MARKER not in party_text:
         raise ValueError("Marcador ausente apos a aplicacao.")
 
-    return party_text, item_text
+    return party_text
 
 
 def resolve_target(repo_dir: Path, rel: Path) -> Path:
@@ -343,7 +325,7 @@ def resolve_target(repo_dir: Path, rel: Path) -> Path:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Corrige os 3 defeitos do teste da 1.6 (Party 2x + setas da Mochila)."
+        description="Corrige os 2 defeitos da Party do teste da 1.6 (Lv/PS + Pokebola)."
     )
     parser.add_argument(
         "--repo",
@@ -365,52 +347,35 @@ def main() -> int:
 
     try:
         party_path = resolve_target(args.repo.resolve(), PARTY_REL)
-        item_path = resolve_target(args.repo.resolve(), ITEM_REL)
     except FileNotFoundError as exc:
         print(f"[ERRO] {exc}", file=sys.stderr)
         return 1
 
     party_text = party_path.read_text(encoding="utf-8")
-    item_text = item_path.read_text(encoding="utf-8")
 
-    party_done = MARKER in party_text
-    item_done = MARKER in item_text
-    if party_done and item_done:
-        print(f"[SKIP] {PARTY_REL} e {ITEM_REL} ja possuem '{MARKER}' aplicado. Nenhuma duplicacao feita.")
+    if MARKER in party_text:
+        print(f"[SKIP] {PARTY_REL} ja possui '{MARKER}' aplicado. Nenhuma duplicacao feita.")
         return 0
-    if party_done != item_done:
-        print(
-            "[ERRO] Aplicacao parcial detectada: o marcador esta em apenas um dos "
-            "dois arquivos. Nao continuar sem inspecao manual.",
-            file=sys.stderr,
-        )
-        return 1
 
     if args.check:
-        print(f"[PENDENTE] {PARTY_REL} e {ITEM_REL} ainda nao possuem '{MARKER}'.")
+        print(f"[PENDENTE] {PARTY_REL} ainda nao possui '{MARKER}'.")
         return 2
 
     try:
-        new_party_text, new_item_text = apply_patch(party_text, item_text)
+        new_party_text = apply_patch(party_text)
     except ValueError as exc:
         print(f"[ERRO] {exc}", file=sys.stderr)
         return 1
 
     if args.dry_run:
         print(f"[DRY-RUN] {party_path}: aplicaria os defeitos 1 e 2 (marcador '{MARKER}').")
-        print(f"[DRY-RUN] {item_path}: aplicaria o defeito 3 (marcador '{MARKER}').")
-        print(f"[DRY-RUN] Tamanhos: party {len(party_text)} -> {len(new_party_text)} caracteres; "
-              f"item {len(item_text)} -> {len(new_item_text)} caracteres.")
+        print(f"[DRY-RUN] Tamanho: party {len(party_text)} -> {len(new_party_text)} caracteres.")
         return 0
 
     party_path.write_text(new_party_text, encoding="utf-8")
-    item_path.write_text(new_item_text, encoding="utf-8")
     party_digest = hashlib.sha256(new_party_text.encode("utf-8")).hexdigest()
-    item_digest = hashlib.sha256(new_item_text.encode("utf-8")).hexdigest()
     print(f"[OK] {party_path} atualizado (defeitos 1 e 2, marcador '{MARKER}').")
     print(f"[OK] SHA-256 de party_menu.c: {party_digest}")
-    print(f"[OK] {item_path} atualizado (defeito 3, marcador '{MARKER}').")
-    print(f"[OK] SHA-256 de item_menu.c: {item_digest}")
     return 0
 
 
@@ -418,18 +383,24 @@ if __name__ == "__main__":
     raise SystemExit(main())
 ```
 
-## Testes (resumo)
+## Testes (resumo) — script REVISADO (fixture) + versão anterior (cadeia)
 
-- Cadeia completa 01–59 OK (`CHAIN COMPLETE`, 60 linhas OK no log):
-  58 steps do workflow da main `b0e10e7` (pin `ff218fc`) + o fix como
-  passo 59 (dry-run 59a OK antes). Hashes pós-fix: `src/party_menu.c`
+- Fixture sintética (só `src/party_menu.c`, âncoras verbatim; sem
+  `item_menu.c` — prova que o script não o exige mais): `py_compile`
+  OK; `--dry-run` exit 0, hashes idênticos; aplicação exit 0;
+  2ª execução `[SKIP]`, hash idêntico; `--check` 2 antes / 0 depois;
+  fail-high em âncora corrompida exit 1, arquivos intactos; harness
+  gcc (tabelas verbatim) exit 0. Diff exato: party_menu.c +17/−9 —
+  **idêntico ao da versão anterior**.
+- Cadeia completa da VERSÃO ANTERIOR (3 fixes): passos 01–59 OK
+  (`CHAIN COMPLETE`, 60 linhas OK no log): 58 steps do workflow da
+  main `b0e10e7` (pin `ff218fc`) + o fix como passo 59 (dry-run 59a OK
+  antes). Hashes pós-fix: `src/party_menu.c`
   `66aa7a95593a4ff08741b06ea2c9fede49ecf8ed73a736d1c9fe90076ac4186d`,
   `src/item_menu.c`
   `e97c28fca5f6d6781f7ce77fac9b338341a8a9931b5c1382da4843b46ac91861`.
-- `--dry-run` OK (hashes inalterados), idempotência (2ª execução SKIP,
-  hash idêntico), `--check` 2 antes / 0 depois, fail-high em âncora
-  corrompida, no vanilla e em aplicação parcial (exit 1, arquivos
-  intactos).
+  Valem para (a)/(b) porque o texto inserido é byte-idêntico; o
+  re-teste com o script revisado fica contigo ao empacotar.
 - `gcc -fsyntax-only` 0 erros pré e pós-fix nos 2 arquivos (só avisos
   pré-existentes do host). Só números em tabelas `static const` —
   nenhum símbolo novo, nada de `TEXT_COLOR_BLACK`/`COMPOUND_STRING`/
@@ -437,13 +408,14 @@ if __name__ == "__main__":
 - Prova por grep: tabelas usadas em `InitPartyMenuBoxes`
   (party_menu.c:1032-1033) e `AddScrollIndicatorArrowPair`
   (item_menu.c:1174).
-- Diff exato: party_menu.c +17/-9, item_menu.c +10/-2 — só os 3 fixes.
+- Diff exato da versão anterior: party_menu.c +17/−9, item_menu.c
+  +10/−2. O script revisado só tem o +17/−9 da Party.
 
 ## Pendências (para o Edu testar depois da build da 1.6.5)
 
-- Party com Lv6 e PS 21/21; slot selecionado na linha de cima; Mochila
-  no bolso ITENS CHAVE nos dois extremos do balanço das setas.
+- Party com Lv6 e PS 21/21; slot selecionado na linha de cima.
 - `make` completo não rodado aqui (sem toolchain ARM); a build dirá.
-- Confirmação do Muzi sobre o trade-off do defeito 3 (acima).
+- **Defeito 3: decidido — MANTER 3/77.** Nada a testar na Mochila
+  além de confirmar que o texto continua limpo.
 
 — Jim

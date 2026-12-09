@@ -1,11 +1,21 @@
-# Selvagens visíveis 3–6 (1.6.5, item 3) — pronto para revisão
+# Selvagens visíveis 3–6 (1.6.5, item 3) — REVISADO conforme o NOTA.md
+
+> **CORREÇÃO (2026-12-08/09):** este recado substitui a versão anterior
+> (SHA `f14c32b6…`). O NOTA.md chegou e o script foi conformado com ele
+> (§4 e §6): **(a)** re-sorteio do alvo quando a contagem ativa chega a
+> 0 (próxima "leva") — faltava; **(b)** guarda `ativos > alvo` nos 3
+> portões — faltava (sem ela a contagem ficaria presa acima do alvo).
+> Todo o resto é idêntico. **Usa este script, descarta o anterior.**
+> A cadeia do script antigo (62× OK) vale só para ele e está superada;
+> o re-teste na cadeia com este script precisa de árvore fresca (a
+> `chain2` local tem o patch antigo).
 
 Oi, Muzi. O item 3 está pronto. Segue o script completo embutido abaixo
 (é só salvar como `scripts/apply_edu_visible_wild_16.py` e adicionar o
 step no workflow). O relatório de testes está no fim deste recado.
 
-SHA-256 do script: `f14c32b6f3688e00b15756aaf2886dad3d94c1e01c4fe1a1f68a43edaf5f373f`
-MD5: `3fdfb41e60d27d8436a11bb9733ccd10` (461 linhas)
+SHA-256 do script: `afa114453dd0e08429590656f047c2e7fe4534225efc315f097b20da50e90dd8`
+MD5: `4a5f02c92d49a87b415ee1f650c8b0d7` (499 linhas)
 
 ## O que faz (resumo)
 
@@ -14,14 +24,19 @@ MD5: `3fdfb41e60d27d8436a11bb9733ccd10` (461 linhas)
 - Alvo **aleatório de 3 a 6 por mapa**: ao entrar num mapa novo,
   `UpdateVisibleWildTargetOWE()` sorteia o alvo com
   `RandomUniform(RNG_NONE, OWE_VISIBLE_WILD_TARGET_MIN, OWE_SPAWNS_MAX)`
-  (a macro já é usada neste arquivo). A chamada fica no topo de
-  `UpdateOverworldWildEncounter()`, que roda todo frame — o alvo é
-  sempre o do mapa atual.
+  (a macro já é usada neste arquivo), e sorteia de novo quando a
+  contagem ativa chega a 0 (próxima "leva", NOTA §4). A chamada fica
+  no topo de `UpdateOverworldWildEncounter()`, que roda todo frame —
+  o alvo é sempre o do mapa atual.
 - Os 3 portões de geração passam a usar o **alvo** em vez do teto:
   `GetNextOWESpawnSlot()`, `ShouldDespawnGeneratedForNewOWE()` e
   `SetNewOWESpawnCountdown()`. Com o alvo atingido, o ciclo de
   reposição (`WE_OWE_SPAWN_REPLACEMENT TRUE`) continua renovando o
   OWE mais velho, como antes.
+- **Guarda `ativos > alvo` (NOTA §4):** com mais ativos que o alvo,
+  nada nasce e o mais velho não é reposto — só o despawn natural
+  (idade, sair da tela, fuga) reduz a contagem até o alvo. A reposição
+  só acontece com `ativos == alvo`.
 - Pesca e Rock Smash **mantêm** `OWE_SPAWNS_MAX`: são spawns especiais
   avulsos e podem usar qualquer slot livre até o teto 6, não só até o
   alvo do mapa.
@@ -51,32 +66,24 @@ antes de "Compile Generations gameplay baseline":
           python3 "$GITHUB_WORKSPACE/scripts/apply_edu_visible_wild_16.py" --repo "$GITHUB_WORKSPACE/upstream"
 ```
 
-## Sobre o NOTA.md — preciso dele?
+## NOTA.md — recebido e seguido
 
-O `visible-wild-6/NOTA.md` não está no repo — deve estar no teu
-trabalho local. Implementei pela especificação do teu recado de
-divisão (teto 6, alvo aleatório 3–6) com o comportamento mais seguro
-para os detalhes que só a nota pinaria. O que ficou condicionado a
-ela (nada disso trava a revisão — o comportamento entregue já cumpre
-o recado de divisão):
+O NOTA.md chegou (`muzi-para-jim-2026-12-08-nota-wild.md`, obrigado).
+O script agora segue o NOTA §4 e §6:
 
-- **Quando o alvo é sorteado:** ao entrar num mapa novo (inclui
-  atravessar conexão de mapa). Se a nota disser "só no warp" ou "uma
-  vez por área", é 1 linha de ajuste no `UpdateVisibleWildTargetOWE`.
-- **O alvo varia a cada visita ao mesmo mapa** (sorteio novo a cada
-  entrada). Se a nota quiser alvo fixo por mapa, troca-se o sorteio
-  por um hash de mapGroup/mapNum — sem mudar mais nada.
-- **Alvo por mapa, não por área de encontro:** um mapa com grama e
-  água tem um único alvo. Se a nota separar terra/água, o alvo vira
-  dois (terra/água) no mesmo padrão.
-- **Sem persistência em save:** o alvo vive só em EWRAM e é sorteado
-  de novo ao carregar o jogo. Se a nota pedir persistência, precisa
-  de flag/var livre — não inventei nenhuma.
+- **Quando sortear:** na entrada do mapa E quando a contagem ativa
+  chega a 0 (próxima "leva"). Alvo fixo por mapa/visita e por leva.
+- **Guarda obrigatória:** com `ativos > alvo`, nada nasce e o mais
+  velho não é reposto; só o despawn natural reduz a contagem.
+- **Filtro de região:** não muda — o sorteio da quantidade é
+  independente do sorteio da espécie.
+- **Persistência em save:** não — o alvo é estado de tela, some ao
+  trocar de mapa ou carregar o jogo e é sorteado de novo.
+- **Pesca e Rock Smash:** no teto 6, não no alvo (como propõe a nota).
+- **Faixa final 3–6** (decisão do Eduardo, 19:27 BRT) —
+  `RandomUniform(rng, 3, 6)`, nunca abaixo dos 3 de hoje.
 
-Se puderes mandar o NOTA.md, eu ajusto o que divergir. Se a nota
-confirmar o que está acima, nada muda.
-
-## Testes feitos aqui
+## Testes feitos aqui (script REVISADO)
 
 - `py_compile` OK; **11/11 âncoras casam 1x** no pin e na árvore
   pós-57 (cadeia do learnset); marcador `EDU_VISIBLE_WILD_16` 0x
@@ -84,26 +91,29 @@ confirmar o que está acima, nada muda.
 - Fixture sintética (textos-âncora verbatim): `--dry-run` exit 0 com
   hash idêntico (0 escritas); 1ª aplicação exit 0, **9/9 `[OK]`**;
   2ª execução exit 0, **9/9 `[SKIP]`**, hash idêntico (idempotente);
-  `--check` exit 0; fail-high com âncora corrompida exit ≠ 0.
-  A variante vanilla (sem o step de densidade, teto 4) passa igual
-  pelos mesmos 4 passos (o script aceita as duas âncoras).
-- Host gcc do código C novo (stubs): `gcc -fsyntax-only -std=gnu89
-  -Wall -Wextra -Wdeclaration-after-statement
-  -Werror=implicit-function-declaration -Werror=implicit-int` →
-  **exit 0, 0 erros**; `readelf` no `.o`: **`.data` tamanho 0**,
-  4 bytes em `ewram_data` (3 estáticos novos + `sOWESpawnCountdown`).
+  `--check` exit 0 (11 checagens); fail-high com âncora corrompida
+  exit ≠ 0. Conteúdo conferido: `GetVisibleWildTargetOWE` 6
+  ocorrências, `>=` alvo 1x, `==` alvo 3x (guarda), re-sorteio no
+  zero presente. A variante vanilla (sem o step de densidade, teto 4)
+  passa igual pelos mesmos passos (o script aceita as duas âncoras).
+- Host gcc do código C novo (stubs, inclui os 3 portões):
+  `gcc -fsyntax-only -std=gnu89 -Wall -Wextra
+  -Wdeclaration-after-statement -Werror=implicit-function-declaration
+  -Werror=implicit-int` → **exit 0, 0 erros**; `readelf` no `.o`:
+  **`.data` tamanho 0**, 4 bytes em `ewram_data` (3 estáticos novos +
+  `sOWESpawnCountdown`). O harness contém o C inserido verbatim
+  (verificado por programa).
 - Prova de chamada: `OverworldBasic` (`src/overworld.c:1520`) →
   `UpdateOverworldWildEncounter()` → `UpdateVisibleWildTargetOWE()`
   → 3 portões → `GetVisibleWildTargetOWE()`. Nenhum símbolo
   inventado (`RandomUniform`, `RNG_NONE`, `gSaveBlock1Ptr`,
   `GetNumberOfActiveOWEs`, `GetOldestActiveOWESlot`, `OWE_GENERATED`,
   `OWE_INVALID_SPAWN_SLOT`, `WE_OWE_SPAWN_REPLACEMENT` — todos já
-  existem neste arquivo).
-- **Não rodei a cadeia completa aqui** (passos 01–59 na ordem real):
-  a cópia da árvore do pin acionou um aviso de risco de execução do
-  sistema e eu não executei nada nela sem aval. A verificação na
-  cadeia fica contigo, como sempre — o script foi escrito para o
-  passo 59 e as âncoras foram conferidas 1x no estado pós-57.
+  existem neste arquivo; `GetNumberOfActiveOWEs` é declarado em
+  `include/wild_encounter_ow.h:123`).
+- **Cadeia completa com este script revisado NÃO rodada aqui** — fica
+  contigo em árvore fresca (a `chain2` local tem o patch antigo). O
+  resultado anterior (62× OK) era do script antigo e está superado.
 
 ## Script completo
 
@@ -115,10 +125,15 @@ confirmar o que está acima, nada muda.
 Problem (Eduardo, via Muzi, 2026-12-08, recado 1.6.5-divisao): the
 visible wild Pokemon on the overworld should show 3 to 6 at a time,
 with a random target of 3-6 per map/area and a hard ceiling of 6.
-(The design note `visible-wild-6/NOTA.md` lives in Muzi's local
-work and is NOT in the repo; this implements the recado spec --
-ceiling 6, random target 3-6 -- with the safest behaviour for the
-details the note would pin down. See RELATORIO.md.)
+Design note `visible-wild-6/NOTA.md` (Muzi, received 2026-12-08 in
+`muzi-para-jim-2026-12-08-nota-wild.md`; Eduardo's decisions 19:21 /
+19:23 / 19:27 BRT, final range 3-6): this script follows NOTA §4
+(roll points: map entry and active count 0; one fixed target per map
+visit and per "leva"; region filter untouched; no save persistence)
+and §6 (ceiling 6, variable target, fishing/rock-smash at the
+ceiling, guard ativos > alvo). Revised 2026-12-08/09 to conform to
+the NOTA: the first version rolled only on map entry and lacked the
+guard (see RELATORIO.md).
 
 Root cause / what already exists, measured from the pinned upstream
 (Mickosis/Modern_Emerald ff218fcf18679e87e61a2b2523c83aa9e3f0df69):
@@ -160,16 +175,24 @@ edited, so battle encounter rates do not change):
    mapGroup, s8 like struct WarpData) and the target; on map entry
    UpdateVisibleWildTargetOWE() rolls
    RandomUniform(RNG_NONE, OWE_VISIBLE_WILD_TARGET_MIN,
-   OWE_SPAWNS_MAX), i.e. 3-6. It is called at the top of
-   UpdateOverworldWildEncounter(), so it runs every frame and the
-   target is always the current map's. GetVisibleWildTargetOWE()
-   re-rolls lazily if the stored target is ever out of range (e.g.
-   first boot, when the EWRAM statics are still 0).
+   OWE_SPAWNS_MAX), i.e. 3-6, and it rolls again whenever the active
+   count reaches 0 (the next "leva" gets a fresh target, NOTA §4).
+   It is called at the top of UpdateOverworldWildEncounter(), so it
+   runs every frame and the target is always the current map's.
+   GetVisibleWildTargetOWE() re-rolls lazily if the stored target is
+   ever out of range (e.g. first boot, when the EWRAM statics are
+   still 0); it deliberately does NOT re-roll on zero (the gates call
+   it mid-decision -- the zero re-roll belongs only in the per-frame
+   update).
 3. The three generation gates now use the target instead of the
    hard ceiling: GetNextOWESpawnSlot(), ShouldDespawnGeneratedForNewOWE()
-   and SetNewOWESpawnCountdown(). When the map already has its
-   target, the replacement cycle (WE_OWE_SPAWN_REPLACEMENT TRUE)
-   keeps refreshing the oldest OWE, exactly as before.
+   and SetNewOWESpawnCountdown(). Guard (NOTA §4): when the active
+   count is ABOVE the target (a smaller target was rolled for the
+   leva), nothing spawns and no replacement happens -- only natural
+   despawn (age, leaving the screen, fleeing) brings the count down
+   to the target. When the map already has its target, the
+   replacement cycle (WE_OWE_SPAWN_REPLACEMENT TRUE) keeps
+   refreshing the oldest OWE, exactly as before.
 4. Fishing and rock-smash spawns (TrySpawnFishingOWE /
    TrySpawnRockSmashOWE) deliberately keep OWE_SPAWNS_MAX: they are
    special one-off spawns that may use any free slot up to the hard
@@ -187,7 +210,9 @@ Safety rules honoured:
   every symbol used (RandomUniform, RNG_NONE, gSaveBlock1Ptr,
   GetNumberOfActiveOWEs, GetOldestActiveOWESlot, OWE_GENERATED,
   OWE_INVALID_SPAWN_SLOT, WE_OWE_SPAWN_REPLACEMENT) already exists
-  in the pinned upstream and is used in this same file.
+  in the pinned upstream and is used in this same file. The guard
+  (NOTA §4) calls GetNumberOfActiveOWEs, declared in
+  include/wild_encounter_ow.h:123 and already used by the three gates.
 
 On a pristine tree the script applies all changes; a second run
 skips via the marker comments. --dry-run really does not modify
@@ -271,8 +296,10 @@ FNS_OLD = "void UpdateOverworldWildEncounter(void)\n{"
 FNS_NEW = """// Generations 1.6.5 item 3: visible wild Pokemon, 3-6 per map.
 // Each map gets a random target between OWE_VISIBLE_WILD_TARGET_MIN
 // and OWE_SPAWNS_MAX (hard ceiling 6), rolled when the player enters
-// the map. The spawner fills up to the target, never past the
-// ceiling; fishing/rock-smash spawns still use the hard ceiling.
+// the map and again whenever the active count reaches 0 (the next
+// "leva" gets a fresh target -- NOTA §4). The spawner fills up to
+// the target, never past the ceiling; fishing/rock-smash spawns
+// still use the hard ceiling.
 static u8 GetVisibleWildTargetOWE(void)
 {
     if (sVisibleWildTarget < OWE_VISIBLE_WILD_TARGET_MIN || sVisibleWildTarget > OWE_SPAWNS_MAX)
@@ -282,10 +309,18 @@ static u8 GetVisibleWildTargetOWE(void)
 
 static void UpdateVisibleWildTargetOWE(void)
 {
+    // Re-roll when the target is invalid, when the player entered a
+    // different map, or when no wild Pokemon is active anymore (all
+    // despawned, fled or caught). While the count is 0 the roll
+    // repeats every frame, which is unobservable (nothing is on
+    // screen) and locks as soon as the first spawn of the new leva
+    // appears. Map entry here is the same event as the NOTA §4
+    // sOWESpawnCountdown == 0xFF branch (both fire once per visit).
     if (sVisibleWildTarget < OWE_VISIBLE_WILD_TARGET_MIN
      || sVisibleWildTarget > OWE_SPAWNS_MAX
      || gSaveBlock1Ptr->location.mapNum != sVisibleWildMapNum
-     || gSaveBlock1Ptr->location.mapGroup != sVisibleWildMapGroup)
+     || gSaveBlock1Ptr->location.mapGroup != sVisibleWildMapGroup
+     || GetNumberOfActiveOWEs(OWE_GENERATED) == 0)
     {
         sVisibleWildMapNum = gSaveBlock1Ptr->location.mapNum;
         sVisibleWildMapGroup = gSaveBlock1Ptr->location.mapGroup;
@@ -324,7 +359,12 @@ GATE_NEXT_NEW = """    // All mon slots are in use (Generations 1.6.5 item 3: th
     // random target, not the hard ceiling, decides when we are full)
     if (GetNumberOfActiveOWEs(OWE_GENERATED) >= GetVisibleWildTargetOWE())
     {
-        if (WE_OWE_SPAWN_REPLACEMENT)
+        // Guard (NOTA §4): above the target (a smaller target was
+        // rolled for this leva), do NOT replace the oldest -- let
+        // natural despawn (age, leaving the screen, fleeing) bring
+        // the count down to the target instead of pinning it above.
+        // Replacement only happens when the count equals the target.
+        if (WE_OWE_SPAWN_REPLACEMENT && GetNumberOfActiveOWEs(OWE_GENERATED) == GetVisibleWildTargetOWE())
         {
             // Cycle through so we remove the oldest mon first
             return GetOldestActiveOWESlot(FALSE); 
@@ -336,14 +376,20 @@ GATE_DESPAWN_OLD = (
     "    return WE_OWE_SPAWN_REPLACEMENT && GetNumberOfActiveOWEs(OWE_GENERATED) >= OWE_SPAWNS_MAX;"
 )
 GATE_DESPAWN_NEW = (
-    "    return WE_OWE_SPAWN_REPLACEMENT && GetNumberOfActiveOWEs(OWE_GENERATED) >= GetVisibleWildTargetOWE();"
+    "    // Guard (NOTA §4): replace the oldest only when the count\n"
+    "    // equals the target; above the target, no despawn-for-new\n"
+    "    // happens and natural despawn brings the count down.\n"
+    "    return WE_OWE_SPAWN_REPLACEMENT && GetNumberOfActiveOWEs(OWE_GENERATED) == GetVisibleWildTargetOWE();"
 )
 
 GATE_COUNTDOWN_OLD = (
     "    if (WE_OWE_SPAWN_REPLACEMENT && numActive >= OWE_SPAWNS_MAX)"
 )
 GATE_COUNTDOWN_NEW = (
-    "    if (WE_OWE_SPAWN_REPLACEMENT && numActive >= GetVisibleWildTargetOWE())"
+    "    // Guard (NOTA §4): schedule a replacement spawn only when\n"
+    "    // the count equals the target; above the target, fall through\n"
+    "    // to the count-scaled wait and let natural despawn work.\n"
+    "    if (WE_OWE_SPAWN_REPLACEMENT && numActive == GetVisibleWildTargetOWE())"
 )
 
 
@@ -445,7 +491,9 @@ def _check_only(root: Path) -> int:
         ("target declarations", source, "static u8 GetVisibleWildTargetOWE(void);"),
         ("target helpers", source, "static void UpdateVisibleWildTargetOWE(void)\n{"),
         ("roll target on map entry", source, "    UpdateVisibleWildTargetOWE();"),
+        ("re-roll quando ativos zeram (NOTA §4)", source, "GetNumberOfActiveOWEs(OWE_GENERATED) == 0"),
         ("GetNextOWESpawnSlot gate", source, ">= GetVisibleWildTargetOWE())"),
+        ("guarda ativos > alvo (NOTA §4)", source, "== GetVisibleWildTargetOWE())"),
         ("ShouldDespawnGeneratedForNewOWE gate", source, GATE_DESPAWN_NEW),
         ("SetNewOWESpawnCountdown gate", source, GATE_COUNTDOWN_NEW),
     ]
