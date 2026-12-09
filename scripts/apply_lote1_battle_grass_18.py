@@ -1,0 +1,388 @@
+#!/usr/bin/env python3
+"""
+apply_lote1_battle_grass_18.py — Pokemon-Emerald-Generations (1.8, LOTE 1: GRASS + placas HP)
+
+O que este script faz:
+- Embute em base64 os 5 arquivos verificados do lote 1 (terreno de batalha
+  na grama) e os instala em graphics/battle_terrain/tall_grass/:
+  tiles.png, map.bin (ordem VRAM, L9), palette.pal, anim_tiles.png,
+  anim_map.bin.
+- Suporta:
+  - `--dry-run`: mostra o que seria escrito sem alterar o disco.
+  - `--check`: verifica se os 5 arquivos ja estao no lugar e byte-identicos
+    (exit 0) ou lista o que falta/difere (exit 1).
+  - Aplicacao padrao: pre-valida TODOS os destinos antes de escrever
+    qualquer coisa. Um destino existente so pode estar em dois estados
+    conhecidos: byte-identico ao embutido (ja instalado, no-op) ou
+    byte-identico ao conteudo atual da base (md5 "base" abaixo, medido em
+    grafica-18/scratch-etapa4/base). Qualquer outro conteudo (ex.: arquivo
+    corrompido ou de outra versao) e fail-high: o script aborta com exit 1
+    sem escrever nada.
+  - Cria diretorios faltantes e confere o MD5 de cada arquivo escrito.
+- Idempotente: segunda execucao e no-op (0 escritos, exit 0).
+- Nao altera src/, include/, workflows ou qualquer outro arquivo fora dos
+  5 assets.
+
+O que este script NAO instala (decisao medida, ver
+grafica-18/integracao-lotes18/VERIFICACAO-LOTE1.md):
+- As placas HP do lote (healthbox_singles_opponent/player): com a paleta
+  vanilla a caixa fica clara e o texto seria legivel (10,02:1), mas as cores
+  saem erradas (moldura rosa, filetes amarelos, pocos azuis) e, pior, a
+  geometria esta deslocada — a caixa do jogador esta 12 px abaixo e 11 px
+  a direita do vanilla, entao o nome e o "Lv" (posicoes fixas no codigo)
+  cairiam 82% fora da moldura, flutuando acima da caixa. A decisao L2
+  (paleta da placa) continua pendente do Eduardo, e a arte precisa ser
+  reposicionada mesmo que a paleta escura seja aprovada depois.
+- healthbox_palette_16.jasc-pal: nao instalada em lugar nenhum (L2 pendente).
+- healthbox_opponent_left/right_64x32.png: sao as duas metades do proprio
+  healthbox_singles_opponent do lote (0 px de diferenca), sem destino
+  proprio no build — nao ha arquivo 64x32 de healthbox no repo.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+from pathlib import Path
+import sys
+
+ASSETS: dict[str, tuple[str, str, str]] = {
+    "graphics/battle_terrain/tall_grass/tiles.png": (
+        "c7cef24efc201ae509aa386dcaf226ce",  # novo (lote 1)
+        "4806bff5599ab607964ba7a97b4e137d",  # base atual (scratch-etapa4/base)
+        "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAADAFBMVEUAAAAPIjcVMUsdQ2AnVnUzbItEhKBXnbRvtcSMytKp3NvD"
+        "6eHZ8ufq+O32+/T///oAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABMu3j3AAAAAXRSTlMAQObY"
+        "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"
+        "SUVORK5CYII=",
+    ),
+    "graphics/battle_terrain/tall_grass/map.bin": (
+        "f3aa4d73892e579569282195748d0172",  # novo (lote 1)
+        "c3f1b980ffaf0b9e6efb40f9c0254bd3",  # base atual (scratch-etapa4/base)
+        "0iCRIJEgxyCRIJEgkSCRIJEgkSCRIJEgkSCsIMcgkSCRIJEgkSCRIJEgkSCRIJEgkSCRIKwgkSCRIJEgrCCRIJEg0iCRIJEgxyAP"
+        "IAggESCRIJEgkSCRIIkgkSCsIKwgkSDHIMcgkSCJIJEgrCCsIJEgkSDPIKwgkSCsIMcgkSBVINUgriAKIA0gBiAvIAMgBCALIGQg"
+        "xCBzIKAgpiAbIFkgmyCuIKYgkCBZIEQgriCmIN0griB3IK4gVSCsIK4gr0BuQBhAH0BCQFZALEBbQLtAHkA0QCVAB0AOQAVA4jDj"
+        "MOQw5TDmMOcw6DDpMOow6zDsMO0w7jDvMPAwp0CvQJZAlkCWQJZAlkCWQJZAlkCWQJZAlkBgQGBAYEBgQPEw8jDzMPQw9TD2MPcw"
+        "+DD5MPow+zD8MP0w/jD/MJZAAUDXQNdA10DXQNdAmECYQJhA10DXQJZAlkCWQLBAlkABQAFAlkABQJZAlkCWQJZAlkCWQJZAlkCW"
+        "QJZAAUABQAFAtUDbQMdAx0CRQMdAx0CRQJFA20CZQEBAmEDXQLBAhkCGQIZA2ECGQIZA10CYQJhAQEBAQEBAQECYQIZAsECGQFRA"
+        "kUDHQMdAVEDcQMdAREBXQMdAx0DHQMdAkUDHQJlAmUBAQLVAmUDHQMdAx0DHQMdAx0DHQMdAx0DHQMdAmUCSMNUwmjDdMAIw1TCQ"
+        "MMQw0jCJMHcwWTDHMMcwkTDHMJowiTDSMJEwxzCRMMcwxzDHMMcwxzDHMMcwxzDHMMcwRTB3MCowJDACMMMw3zACMMQwXjA7MMgw"
+        "pDCEMDwwiTDcMHcwwzBXMFQw0jDdMIIwxzDHMLQwrDCRMMcwxzDdMFIwbDBwMCEwIzDDME0wZzAJMIwwaDA2MMsw2zCAMKIw4DDh"
+        "MMgwSTCHMGYw4TDhMIswpDDPMLww4DCsMIkwwzChMKEwoTCeMJ4wFjAWMI0wqDBpMKEwqDBMMI0woTCoMEwwFjCNMKEwIDCNMBYw"
+        "FjAWMCswnjB8MJ4wTDC8MLww2DCjMNgw2DDYMNgwljDYMNgweTDYMNgw2DDXMLAw2DDYMNgw2DCjMNgw2DDYMIYw2DDYMNgwSDDY"
+        "MNgw2DDYMIYwhjBPMIYwhjB9MLEwUzCGMIYwhjCGMIYwujDTMIowhjCGMIYwhjCGMMkwfjC9MHQw2DCGMIYwhjCGMJQwhjABMAEw"
+        "ATABMAEwATABMAEwATABMAEwATABMAEwATABMAEwATABMJYwATB5MJUw2DDYMLAwsDDRMNgw2DDYMD0whjDiMOMw5DDlMOYw5zDo"
+        "MOkw6jDrMOww7TDuMO8w8DCpMF8whjBIMIYwhjCGMKMwsDCjMKMwazA+MIYw2DAXMHYw8TDyMPMw9DD1MPYw9zD4MPkw+jD7MPww"
+        "/TD+MP8wATCfMNcwhjABMAEwATABMAEwATABMAEwljABMAEwhjABMLwwrTDQMK0wATCtMK0w0DABMAEwATCDMAEwxTCWMJYwljCW"
+        "MJYwljCWMJYw2TCWMJYwljCpMKkw2DABML0wATCVMNcw1zDXMIYwhjCGMIYwyTCGMGMwhjCGMIYwhjCGMEgw2DCGMIYwSDBDMIYw"
+        "hjCIMF8wWDCGMIYwhjCGMAEwlTABMAEwATABMAEwjzABMNcwhjCGMIYwhjCGMIYw1zBvML4wuDC/ML8wvzC/MIYwhjCGMIYwdTCG"
+        "MIYwhjABMAEwgTABMAEwATABMAEwATABMAEwATABMAEwATABMAEwATABMAEwATCWMAEwATABMAEwATCGMAEwATABMAEwyjCFME4w"
+        "ODDQMAEwATDMMLYwljDXMIYwhjCGMIYwsDDXMNcw1zDXMNcwATDXMJUw1zDaMF8w2jABMAEwATCwMK0wXDBBMKUwnDDAMHowejCy"
+        "MLIwATABMAEwATABMAEwATABMAEwATABMAEwATABMAEwATABMAEwATABMAEwATABMAEwATCWMJYwljCWMJYwljCWMJYwljCWMJYw"
+        "2DCwMIYwhjDUMIYwOjCGMNgwhjCGMFAwhjCGMIYwhjCpMNcwATABMAEwATABMNow2jCGMIYwhjCGMIYwhjCGMIYw1zCGMIYwhjCG"
+        "MIYwhjDJMNgw2DDYMNgw2DDYMMkw2DDUMIYwATABMAEwATABMKswcjABMAEwATABMAEwATABMAEwATABMAEwATDNMM0wjzCPMKow"
+        "hjCGMIYwhjCGMIYwkzBiMAEwlzBRMAEwATABMAEwATABMAEwATABMAEwATABMAEwATABMAEwATABMAEwATABMAEwATABMAEwATCw"
+        "MNgwcDAaMBIwbTAwMAEwuTDaMAEwATABMAEwATABMN4wATABMAEwATABMAEwATABMAEwATABMAEwATABMAEwhjCGMC0wLjAMMCIw"
+        "NTAxMBMwFDABMAEwATABMAEwATABMAEwATDBML0wljCWMJYw0TCGMIYw1zDXMAEwATABMAEwATBdMI4wszAoMEcwMjAQMCcwYTBK"
+        "MHEwSzDWMH8wSzDWMAEwATABMJkwATABMG8whjDXMMIwATABMAEwATABMAEw4TCCMHgwPzAVMB0wZTBaMBkwRjAzMDkwnTApMBww"
+        "tDDHMJEwxzDHMMcwxzDHMMcwxzABMMcwATDHMAEwATDHMAIwAjDEMHgwzjACMOEwzjACMHcwajAmMM4w4TDOMIIwNzC3MHsw3DCk"
+        "MKwwrDCsMNwwxjCsMNww3DCsMKwwkTDSIJEgkSDHIJEgkSCRIJEgkSCRIJEgkSCRIKwgxyCRIJEgkSCRIJEgkSCRIJEgkSCRIJEg"
+        "rCCRIJEgkSCsIJEgkSDSIJEgkSDHIA8gCCARIJEgkSCRIJEgiSCRIKwgrCCRIMcgxyCRIIkgkSCsIKwgkSCRIM8grCCRIKwgxyCR"
+        "IFUg1SCuIAogDSAGIC8gAyAEIAsgZCDEIHMgoCCmIBsgWSCbIK4gpiCQIFkgRCCuIKYg3SCuIHcgriBVIKwgriCvQG5AGEAfQEJA"
+        "VkAsQFtAu0AeQDRAJUAHQA5ABUDiMOMw5DDlMOYw5zDoMOkw6jDrMOww7TDuMO8w8DCnQK9AlkCWQJZAlkCWQJZAlkCWQJZAlkCW"
+        "QGBAYEBgQGBA8TDyMPMw9DD1MPYw9zD4MPkw+jD7MPww/TD+MP8wlkABQNdA10DXQNdA10CYQJhAmEDXQNdAlkCWQJZAsECWQAFA"
+        "AUCWQAFAlkCWQJZAlkCWQJZAlkCWQJZAlkABQAFAAUC1QNtAx0DHQJFAx0DHQJFAkUDbQJlAQECYQNdAsECGQIZAhkDYQIZAhkDX"
+        "QJhAmEBAQEBAQEBAQJhAhkCwQIZAVECRQMdAx0BUQNxAx0BEQFdAx0DHQMdAx0CRQMdAmUCZQEBAtUCZQMdAx0DHQMdAx0DHQMdA"
+        "x0DHQMdAx0CZQJIw1TCaMN0wAjDVMJAwxDDSMIkwdzBZMMcwxzCRMMcwmjCJMNIwkTDHMJEwxzDHMMcwxzDHMMcwxzDHMMcwxzBF"
+        "MHcwKjAkMAIwwzDfMAIwxDBeMDswyDCkMIQwPDCJMNwwdzDDMFcwVDDSMN0wgjDHMMcwtDCsMJEwxzDHMN0wUjBsMHAwITAjMMMw"
+        "TTBnMAkwjDBoMDYwyzDbMIAwojDgMOEwyDBJMIcwZjDhMOEwizCkMM8wvDDgMKwwiTDDMKEwoTChMJ4wnjAWMBYwjTCoMGkwoTCo"
+        "MEwwjTChMKgwTDAWMI0woTAgMI0wFjAWMBYwKzCeMHwwnjBMMLwwvDDYMKMw2DDYMNgw2DCWMNgw2DB5MNgw2DDYMNcwsDDYMNgw"
+        "2DDYMKMw2DDYMNgwhjDYMNgw2DBIMNgw2DDYMNgwhjCGME8whjCGMH0wsTBTMIYwhjCGMIYwhjC6MNMwijCGMIYwhjCGMIYwyTB+"
+        "ML0wdDDYMIYwhjCGMIYwlDCGMAEwATABMAEwATABMAEwATABMAEwATABMAEwATABMAEwATABMAEwljABMHkwlTDYMNgwsDCwMNEw"
+        "2DDYMNgwPTCGMOIw4zDkMOUw5jDnMOgw6TDqMOsw7DDtMO4w7zDwMKkwXzCGMEgwhjCGMIYwozCwMKMwozBrMD4whjDYMBcwdjDx"
+        "MPIw8zD0MPUw9jD3MPgw+TD6MPsw/DD9MP4w/zABMJ8w1zCGMAEwATABMAEwATABMAEwATCWMAEwATCGMAEwvDCtMNAwrTABMK0w"
+        "rTDQMAEwATABMIMwATDFMJYwljCWMJYwljCWMJYwljDZMJYwljCWMKkwqTDYMAEwvTABMJUw1zDXMNcwhjCGMIYwhjDJMIYwYzCG"
+        "MIYwhjCGMIYwSDDYMIYwhjBIMEMwhjCGMIgwXzBYMIYwhjCGMIYwATCVMAEwATABMAEwATCPMAEw1zCGMIYwhjCGMIYwhjDXMG8w"
+        "vjC4ML8wvzC/ML8whjCGMIYwhjB1MIYwhjCGMAEwATCBMAEwATABMAEwATABMAEwATABMAEwATABMAEwATABMAEwATABMJYwATAB"
+        "MAEwATABMIYwATABMAEwATDKMIUwTjA4MNAwATABMMwwtjCWMNcwhjCGMIYwhjCwMNcw1zDXMNcw1zABMNcwlTDXMNowXzDaMAEw"
+        "ATABMLAwrTBcMEEwpTCcMMAwejB6MLIwsjABMAEwATABMAEwATABMAEwATABMAEwATABMAEwATABMAEwATABMAEwATABMAEwATAB"
+        "MJYwljCWMJYwljCWMJYwljCWMJYwljDYMLAwhjCGMNQwhjA6MIYw2DCGMIYwUDCGMIYwhjCGMKkw1zABMAEwATABMAEw2jDaMIYw"
+        "hjCGMIYwhjCGMIYwhjDXMIYwhjCGMIYwhjCGMMkw2DDYMNgw2DDYMNgwyTDYMNQwhjABMAEwATABMAEwqzByMAEwATABMAEwATAB"
+        "MAEwATABMAEwATABMM0wzTCPMI8wqjCGMIYwhjCGMIYwhjCTMGIwATCXMFEwATABMAEwATABMAEwATABMAEwATABMAEwATABMAEw"
+        "ATABMAEwATABMAEwATABMAEwATABMLAw2DBwMBowEjBtMDAwATC5MNowATABMAEwATABMAEw3jABMAEwATABMAEwATABMAEwATAB"
+        "MAEwATABMAEwATCGMIYwLTAuMAwwIjA1MDEwEzAUMAEwATABMAEwATABMAEwATABMMEwvTCWMJYwljDRMIYwhjDXMNcwATABMAEw"
+        "ATABMF0wjjCzMCgwRzAyMBAwJzBhMEowcTBLMNYwfzBLMNYwATABMAEwmTABMAEwbzCGMNcwwjABMAEwATABMAEwATDhMIIweDA/"
+        "MBUwHTBlMFowGTBGMDMwOTCdMCkwHDC0MMcwkTDHMMcwxzDHMMcwxzDHMAEwxzABMMcwATABMMcwAjACMMQweDDOMAIw4TDOMAIw"
+        "dzBqMCYwzjDhMM4wgjA3MLcwezDcMKQwrDCsMKww3DDGMKww3DDcMKwwrDCRMA==",
+    ),
+    "graphics/battle_terrain/tall_grass/palette.pal": (
+        "2917c410ddc3f4a87b50156efb67d890",  # novo (lote 1)
+        "69a0152113ae52c041bc4a6324f9b77c",  # base atual (scratch-etapa4/base)
+        "SkFTQy1QQUwKMDEwMAo0OAowIDAgMAoxNSAzNCA1NQoyMSA0OSA3NQoyOSA2NyA5NgozOSA4NiAxMTcKNTEgMTA4IDEzOQo2OCAx"
+        "MzIgMTYwCjg3IDE1NyAxODAKMTExIDE4MSAxOTYKMTQwIDIwMiAyMTAKMTY5IDIyMCAyMTkKMTk1IDIzMyAyMjUKMjE3IDI0MiAy"
+        "MzEKMjM0IDI0OCAyMzcKMjQ2IDI1MSAyNDQKMjU1IDI1NSAyNTAKMCAwIDAKMTggNTUgMzcKMjMgNzMgNDQKMzAgOTEgNTIKNDAg"
+        "MTEwIDYxCjUyIDEzMCA3MAo2NyAxNTAgNzkKODQgMTcwIDg4CjEwNSAxODkgMTAxCjEzMCAyMDcgMTE3CjE1NyAyMjIgMTM3CjE4"
+        "MSAyMzQgMTU4CjIwNCAyNDIgMTgwCjIyNSAyNDcgMjAyCjI0MCAyNTEgMjI0CjI1MiAyNTUgMjQxCjAgMCAwCjEyIDQyIDM2CjE3"
+        "IDU3IDQzCjIyIDczIDUwCjMxIDg5IDU4CjQxIDEwNiA2Ngo1NCAxMjQgNzUKNjkgMTQ0IDg3Cjg4IDE2NSAxMDIKMTExIDE4NSAx"
+        "MjEKMTM4IDIwNCAxNDYKMTY1IDIxOSAxNjkKMTkwIDIzMSAxOTMKMjE0IDI0MSAyMTYKMjM1IDI0OCAyMzQKMjUwIDI1MyAyNDYK",
+    ),
+    "graphics/battle_terrain/tall_grass/anim_tiles.png": (
+        "0ec35714ffb3988bd74f5a82b0d91239",  # novo (lote 1)
+        "df11aabb220513750e33db7b160846c4",  # base atual (scratch-etapa4/base)
+        "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAADAFBMVEUAAAAPIjcVMUsdQ2AnVnUzbItEhKBXnbRvtcSMytKp3NvD"
+        "6eHZ8ufq+O32+/T///oAAAASNyUXSSweWzQobj00gkZDlk9UqlhpvWWCz3Wd3om16p7M8rTh98rw++D8//EAAAAMKiQROSsWSTIf"
+        "WTopakI2fEtFkFdYpWZvuXmKzJKl26m+58HW8djr+Or6/fYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACyKnYwAAAHY0lEQVR4nO2Y"
+        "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"
+        "li1btvzv5S8s1X/EStcLpAAAAABJRU5ErkJggg==",
+    ),
+    "graphics/battle_terrain/tall_grass/anim_map.bin": (
+        "a7be585c42dd85b36e9a84a3f6068fc0",  # novo (lote 1)
+        "5a8e59ef348fd8e74ae8042622ae4def",  # base atual (scratch-etapa4/base)
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAUwBTAFMAUwBTAJAAkADQANAA0ADQANAA0ADQANABEADQANAA0ADQANAA0AFQAZMBkwGTAZMBkwGTAVABkwHTANA"
+        "AUwBTAFMAUwBTAhACUABTAFMAUwBTAFMAUwBTAFMAUwBTAFMAUwKRApEC0QLRAxAA0ADQANAA0ADQANADUAOQAFMD0AQSAFMAUwB"
+        "TAFMAUwBTAFMAUwBTAFMAUwBTAFMAUwBTAFMAUwBTAFMAUwBTAFMAUwBTAFMAUwRTAZMEkgTQBRIFUwWTAFMF0gCQAFMAUwBTAFM"
+        "AUwBTBhEAUwBTAFMAUwBTAFMAUwBTAFMAUwBTAFMAUwBTAFMA0ADQBlMGkAbQBxEHUQeRB9AIEQBTAFMAUwBTAFMAUwBTAFMAUwh"
+        "TCJMI0gjSCNIJEgDQANABEAEQAFMAUwBTAFMAUwlTCZIJ0woTClIKkwrSCxMLUAuRC9MMEwxQDJIMEwxQAFMAUwBTDNIAUwBTDRA"
+        "A0AEQDVAAUwBTAFMAUwBTAFMNkg3TDhIOUw6QDtAPEg9SD5AP0BAQEFEQkRDRERERUhGREdIRkRGREZERkRGREZERkQBTEZEAUxG"
+        "RAFMAUxGREhASEBJSDhISkxIQDZISkxIQEtETEhNREpMNkhKTDdMTkhPQFBEUUhSSFNMU0xTTFFIVEhTTFFIUUhTTFNMR0gAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    ),
+}
+
+
+def md5_bytes(data: bytes) -> str:
+    return hashlib.md5(data).hexdigest()
+
+
+def decode_and_verify(rel_path: str, expected_md5: str, b64_data: str) -> bytes:
+    raw = base64.b64decode(b64_data, validate=True)
+    actual_md5 = md5_bytes(raw)
+    if actual_md5 != expected_md5:
+        raise RuntimeError(
+            f"Corrupcao interna em {rel_path}: md5={actual_md5}, esperado={expected_md5}"
+        )
+    return raw
+
+
+def cmd_check(root: Path) -> int:
+    missing: list[str] = []
+    mismatched: list[str] = []
+    for rel_path, (expected_md5, _, _) in ASSETS.items():
+        dest = root / rel_path
+        if not dest.exists():
+            missing.append(rel_path)
+        else:
+            actual_md5 = md5_bytes(dest.read_bytes())
+            if actual_md5 != expected_md5:
+                mismatched.append(f"{rel_path} (atual={actual_md5}, esperado={expected_md5})")
+    if not missing and not mismatched:
+        print(f"[CHECK OK] Todos os {len(ASSETS)} arquivos estao presentes e byte-identicos.")
+        return 0
+    for m in missing:
+        print(f"[FALTANDO] {m}", file=sys.stderr)
+    for mm in mismatched:
+        print(f"[DIVERGENTE] {mm}", file=sys.stderr)
+    return 1
+
+
+def cmd_apply(root: Path, dry_run: bool) -> int:
+    to_write: list[tuple[Path, str, bytes]] = []
+    already_ok = 0
+
+    # Pre-validacao de TODOS os destinos antes de escrever qualquer coisa.
+    for rel_path, (expected_md5, base_md5, b64_data) in ASSETS.items():
+        raw = decode_and_verify(rel_path, expected_md5, b64_data)
+        dest = root / rel_path
+        if dest.exists():
+            actual_md5 = md5_bytes(dest.read_bytes())
+            if actual_md5 == expected_md5:
+                already_ok += 1
+                continue
+            if actual_md5 != base_md5:
+                print(
+                    f"[ERRO] Arquivo existente diverge do embutido E do conteudo "
+                    f"esperado da base: {rel_path} "
+                    f"(atual={actual_md5}, esperado={expected_md5}, "
+                    f"base={base_md5}). Abortando sem escrever nada.",
+                    file=sys.stderr,
+                )
+                return 1
+        to_write.append((dest, expected_md5, raw))
+
+    if dry_run:
+        for dest, _, _ in to_write:
+            print(f"[DRY-RUN] Escreveria {dest.relative_to(root)}")
+        print(
+            f"[DRY-RUN OK] {len(to_write)} arquivo(s) seriam escritos, "
+            f"{already_ok} ja identico(s)."
+        )
+        return 0
+
+    for dest, expected_md5, raw in to_write:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(raw)
+        written_md5 = md5_bytes(dest.read_bytes())
+        if written_md5 != expected_md5:
+            print(
+                f"[ERRO] Falha na verificacao pos-escrita em {dest}: "
+                f"md5={written_md5}, esperado={expected_md5}",
+                file=sys.stderr,
+            )
+            return 1
+
+    print(
+        f"[OK] {len(to_write)} arquivo(s) escrito(s) e verificados, "
+        f"{already_ok} ja identico(s) (no-op)."
+    )
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Lote 1 (1.8): integra o terreno de batalha na grama (tall_grass)."
+    )
+    parser.add_argument("--root", type=Path, default=Path("."), help="Raiz do repositorio.")
+    parser.add_argument("--dry-run", action="store_true", help="Mostra o que seria escrito sem escrever.")
+    parser.add_argument("--check", action="store_true", help="Verifica se os 5 arquivos estao corretos.")
+    args = parser.parse_args()
+
+    if args.check:
+        return cmd_check(args.root)
+    return cmd_apply(args.root, dry_run=args.dry_run)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
