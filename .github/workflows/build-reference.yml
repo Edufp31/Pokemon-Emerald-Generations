@@ -532,7 +532,7 @@ jobs:
 
       - name: "1.7: Fix Route 119 for 9 starters"
         run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_fix_route119_starter166.py" --root "$GITHUB_WORKSPACE/upstream"
+          python3 "$GITHUB_WORKSPACE/scripts/apply_fix_route119_starter166_v2.py" --root "$GITHUB_WORKSPACE/upstream"
 
       - name: "1.7: Fix Rustboro for 9 starters"
         run: |
