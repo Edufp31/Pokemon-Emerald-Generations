@@ -387,10 +387,10 @@ jobs:
       # Passo 47 = v3 do wiring do PLAIN (a v2 esta incompleta e NAO deve rodar).
       # Bloco B (11 scripts) ja esta em scripts/ com o mesmo SHA — roda
       # de novo aqui como idempotente (SKIP), igual a verificacao local.
-      - name: "1.7: Apply Mega Fatia 1 v4"
+      - name: "1.7: Apply Mega Fatia 1 v5"
         working-directory: upstream
         run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_mega_fatia1_v4.py"
+          python3 "$GITHUB_WORKSPACE/scripts/apply_mega_fatia1_v5.py"
 
       - name: "1.7: Apply Mega Fatia 2 v4"
         working-directory: upstream
