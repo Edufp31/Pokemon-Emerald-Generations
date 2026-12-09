@@ -121,9 +121,9 @@ PROTECTED_REVIEWED = [
 # de EN em $ / \p / \l / \n. Manter o texto atual ate re-revisao humana.
 # O script FALHA se o TSV principal ja contiver a forma excluida.
 EXCLUDED_GUARD_FAIL = [
-    ('data/maps/BattleFrontier_BattleTowerMultiPartnerRoom/scripts.inc', 'BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugManiacMon2Ask', 'one {STR_VAR_2} with {STR_VAR_1}--\\nthey are what I found.\\pCould I interest you in forming\\na tag team?$', 'um {STR_VAR_2} com {STR_VAR_1} --\\nfoi o que encontrei.\\pQue tal formarmos uma dupla?$', '\\n: EN x2 -> PT x1'),
-    ('src/data/text/match_call_messages.h', 'gText_MatchCallCooltrainer_Cristin_Intro2', 'TRAINER!', 'TREINADOR!$', '$: EN x0 -> PT x1'),
-    ('src/data/text/match_call_messages.h', 'gText_MatchCallCooltrainer_Wilton_Intro2', "TRAINER'S SCHOOL.", 'ESCOLA DE TREINADORES.$', '$: EN x0 -> PT x1'),
+    ('data/maps/BattleFrontier_BattleTowerMultiPartnerRoom/scripts.inc', 'BattleFrontier_BattleTowerMultiPartnerRoom_Text_BugManiacMon2Ask', 'um {STR_VAR_2} com {STR_VAR_1} --\\nfoi o que encontrei.\\pQue tal formarmos\\numa dupla?$', 'um {STR_VAR_2} com {STR_VAR_1} --\\nfoi o que encontrei.\\pQue tal formarmos uma dupla?$', '\\n: EN x2 -> PT x1'),
+    ('src/data/text/match_call_messages.h', 'gText_MatchCallCooltrainer_Cristin_Intro2', 'TREINADORA!', 'TREINADOR!$', '$: EN x0 -> PT x1'),
+    ('src/data/text/match_call_messages.h', 'gText_MatchCallCooltrainer_Wilton_Intro2', 'ESCOLA DE TREINADORES.', 'ESCOLA DE TREINADORES.$', '$: EN x0 -> PT x1'),
     ('src/match_call.c', 'sText_PokenavCallEllipsis', '………………\\p', '………………\\p$', '$: EN x0 -> PT x1'),
     ('src/pokenav_match_call_gfx.c', 'sText_CallingDots', '·{PAUSE 4}·{PAUSE 4}·{PAUSE 4}·{PAUSE 4}·\\p', '·{PAUSE 4}·{PAUSE 4}·{PAUSE 4}·{PAUSE 4}·\\p$', '$: EN x0 -> PT x1'),
 ]
