@@ -310,10 +310,10 @@ jobs:
           python3 "$GITHUB_WORKSPACE/scripts/apply_edu_visible_wild_16.py" --repo "$GITHUB_WORKSPACE/upstream"
 
       - name: Fix OWE approach softlock v1.6.5 (timeout 300f + despawn guard)
-            run: |
-            python3 "$GITHUB_WORKSPACE/scripts/apply_edu_fix_owe_approach_softlock_165.py" --repo "$GITHUB_WORKSPACE/upstream
-    
-        - name: Add golden shiny star v1.6.5 (item 4)
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_fix_owe_approach_softlock_165.py" --repo "$GITHUB_WORKSPACE/upstream"
+
+      - name: Add golden shiny star v1.6.5 (item 4)
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_edu_shiny_star_v165.py" --repo "$GITHUB_WORKSPACE/upstream"
 
