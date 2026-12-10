@@ -1,4 +1,13 @@
 ---
+# 1.7.2 (variante Q2=SIM) — montado a partir de
+# grafica-18/upload-17/build-reference.yml (136 passos, commit 053fe29).
+# Revert fundos/caixinhas: 18 passos removidos (88, 89, 90, 93, 94, 95, 96, 97, 98, 110, 111, 124, 125, 126, 127, 128, 129, 130).
+# Fixes da 1.7.2: +10 passos (Wattson P-03, starter-list Bug 01, A-02, A-03,
+# M-01, 265 descricoes, C-02/C-03, A-01 v2, Bug 03, Adm skip-intro) e 4 passos
+# alterados (icones do Start menu v2 em 3 lugares, Adm v2). Os scripts dos
+# passos removidos continuam em scripts/ (registro da 1.7); o workflow so
+# deixa de chama-los. Q2 pendente do Eduardo no original; esta variante
+# assume SIM (placas de HP CONTAM como caixinha).
 name: Build Pokémon Emerald Generations test build
 
 on:
@@ -240,13 +249,17 @@ jobs:
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_edu_owe_density_region.py" --repo "$GITHUB_WORKSPACE/upstream"
 
-      - name: Install Start-menu icon assets v1.5
+      - name: Install Start-menu icon assets v2 (Bug 01 fix, 9th icon)
         run: |
-          python3 "$GITHUB_WORKSPACE/scripts/install_start_menu_icons.py" --root "$GITHUB_WORKSPACE/upstream" --assets "$GITHUB_WORKSPACE/assets/edu_start_menu_icons"
+          python3 "$GITHUB_WORKSPACE/scripts/install_start_menu_icons_v2.py" --root "$GITHUB_WORKSPACE/upstream" --assets "$GITHUB_WORKSPACE/assets/edu_start_menu_icons"
 
       - name: Apply Story screen v1.6
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_story_screen.py" "$GITHUB_WORKSPACE/upstream"
+
+      - name: "1.7.2: Fix WATSON -> WATTSON on Story screen (P-03)"
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/fix_wattson_story_screen_172.py" --repo "$GITHUB_WORKSPACE/upstream"
 
       - name: Apply text-review corrections v1.5
         run: |
@@ -326,9 +339,13 @@ jobs:
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_edu_bw_battle_party_panel_16.py" --target "$GITHUB_WORKSPACE/upstream/src/battle_interface.c"
 
-      - name: Draw Start-menu 32x32 icons v1.6.5 (item 9)
+      - name: Draw Start-menu 32x32 icons v2 (Bug 01 fix, item 9)
         run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_start_menu_icons_16.py" --repo "$GITHUB_WORKSPACE/upstream"
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_start_menu_icons_16_v2.py" --repo "$GITHUB_WORKSPACE/upstream"
+
+      - name: "1.7.2: Fix starter-list VRAM baseBlock (Bug 01, menus)"
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/fix_starter_list_baseblock_172.py" --repo "$GITHUB_WORKSPACE/upstream"
 
       - name: Add type-effectiveness engine v1.6.5 (item 5, motor)
         run: |
@@ -384,9 +401,10 @@ jobs:
       # O prototipo do Treecko (4 frames) roda imediatamente ANTES da
       # expansao B: a ancora dele e a tabela vanilla (ANIMCMD_END); se a
       # expansao B rodasse antes, a ancora falharia.
-      # Passo 47 = v3 do wiring do PLAIN (a v2 esta incompleta e NAO deve rodar).
+      # 1.7.2: o wiring do PLAIN (antigo passo 47 do bloco 1.7) foi removido com o revert dos fundos (Q2 SIM e NAO).
       # Bloco B (11 scripts) ja esta em scripts/ com o mesmo SHA — roda
       # de novo aqui como idempotente (SKIP), igual a verificacao local.
+      # 1.7.2: 18 passos deste bloco sairam no revert; 8 passos de fixes entraram (A-02, A-03, M-01, 265 descricoes, C-02/C-03, A-01 v2, Bug 03, Adm skip-intro).
       - name: "1.7: Apply Mega Fatia 1 v5"
         working-directory: upstream
         run: |
@@ -397,6 +415,14 @@ jobs:
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_mega_fatia2_v4.py"
 
+      - name: "1.7.2: Clear megaRequested on faint/switch (A-02)"
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_fix_mega_requested_clear_17.py" --root "$GITHUB_WORKSPACE/upstream"
+
+      - name: "1.7.2: Fire Mega switch-in abilities (A-03)"
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_fix_mega_switchin_ability_17.py" --root "$GITHUB_WORKSPACE/upstream"
+
       - name: "1.7: Fix Mega bracket [MEGA] -> (MEGA)"
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_fix_mega_bracket_18.py" --root "$GITHUB_WORKSPACE/upstream"
@@ -406,6 +432,14 @@ jobs:
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_mega_fatia3_v4.py"
 
+      - name: "1.7.2: Fix Mega Stone descriptions (M-01, 109 px)"
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/fix_mega_stone_descriptions_172.py" --repo "$GITHUB_WORKSPACE/upstream"
+
+      - name: "1.7.2: Fix remaining 265 item descriptions (109 px)"
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/fix_item_descriptions_109px_172.py" --repo "$GITHUB_WORKSPACE/upstream"
+
       - name: "1.7: Apply Mega Fatia 4 v6"
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_mega_fatia4_v6.py" --root "$GITHUB_WORKSPACE/upstream"
@@ -414,18 +448,6 @@ jobs:
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_mega_fatia5_assets.py" --root "$GITHUB_WORKSPACE/upstream"
 
-      - name: "1.7: Apply battle lot 1 (grass)"
-        run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_lote1_battle_grass_18.py" --root "$GITHUB_WORKSPACE/upstream"
-
-      - name: "1.7: Apply battle lot 1-2 healthbox"
-        run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_lote1_l2_healthbox_18.py" --root "$GITHUB_WORKSPACE/upstream"
-
-      - name: "1.7: Apply battle lot 1-2 expbar"
-        run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_lote1_l2_expbar_18.py" --root "$GITHUB_WORKSPACE/upstream"
-
       - name: "1.7: Apply battle lot 2 (types)"
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_lote2_battle_types_exp_18.py" --root "$GITHUB_WORKSPACE/upstream"
@@ -433,30 +455,6 @@ jobs:
       - name: "1.7: Apply battle lot 2-3 icons"
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_lote2l3_icons_18.py" --root "$GITHUB_WORKSPACE/upstream"
-
-      - name: "1.7: Apply battle lot 3 (message box)"
-        run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_lote3_battle_msgbox_18.py" --root "$GITHUB_WORKSPACE/upstream"
-
-      - name: "1.7: Apply battle R1 ring (local)"
-        run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_lote3r1_ring_18.py" --root "$GITHUB_WORKSPACE/upstream"
-
-      - name: "1.7: Apply battle lot 4 (panels)"
-        run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_lote4_battle_panels_18.py" --root "$GITHUB_WORKSPACE/upstream"
-
-      - name: "1.7: Apply battle lot 5 (cave)"
-        run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_lote5_battle_cave_18.py" --root "$GITHUB_WORKSPACE/upstream"
-
-      - name: "1.7: Apply battle lot 6 (water)"
-        run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_lote6_battle_water_18.py" --root "$GITHUB_WORKSPACE/upstream"
-
-      - name: "1.7: Apply battle lot 7 (building)"
-        run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_lote7_battle_building_18.py" --root "$GITHUB_WORKSPACE/upstream"
 
       - name: "1.7: Fix title v0.6 PRESS START OAM size"
         run: |
@@ -470,9 +468,9 @@ jobs:
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_edu_bw_battle_party_panel_16.py" --target "$GITHUB_WORKSPACE/upstream/src/battle_interface.c"
 
-      - name: "1.7: Draw Start-menu 32x32 icons"
+      - name: "1.7: Draw Start-menu 32x32 icons v2 (Bug 01 fix)"
         run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_start_menu_icons_16.py" --repo "$GITHUB_WORKSPACE/upstream"
+          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_start_menu_icons_16_v2.py" --repo "$GITHUB_WORKSPACE/upstream"
 
       - name: "1.7: Apply boss-balance flags (item 6)"
         run: |
@@ -502,14 +500,6 @@ jobs:
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_edu_textos_item10_165.py" --repo "$GITHUB_WORKSPACE/upstream"
 
-      - name: "1.7: Apply battle R1 speckles (Jim layout)"
-        run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_lote3r1_speckles_jim_18.py" --root "$GITHUB_WORKSPACE/upstream"
-
-      - name: "1.7: Move shiny star inside HP plate"
-        run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_edu_shiny_star_move_inside_17.py" --repo "$GITHUB_WORKSPACE/upstream"
-
       - name: "1.7: Fix rival Route 103 for 9 starters"
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_fix_rival_route103_starter165.py" --root "$GITHUB_WORKSPACE/upstream"
@@ -521,6 +511,10 @@ jobs:
       - name: "1.7: Fix Birch Lab trades for 9 starters"
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_fix_birchlab_trades_starter166.py" --root "$GITHUB_WORKSPACE/upstream"
+
+      - name: "1.7.2: Fix Birch Lab Mudkip fall-through (C-02/C-03)"
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_fix_birchlab_mudkip_fallthrough_17.py" --root "$GITHUB_WORKSPACE/upstream"
 
       - name: "1.7: Fix Route 104 for 9 starters"
         run: |
@@ -546,6 +540,10 @@ jobs:
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_mega_rayquaza_17.py" --root "$GITHUB_WORKSPACE/upstream"
 
+      - name: "1.7.2: Limit 1 Mega per side in doubles (A-01 v2)"
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_fix_mega_used_per_side_17_v2.py" --root "$GITHUB_WORKSPACE/upstream"
+
       - name: "1.7: Apply Treecko 4-frame prototype"
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_edu_treecko_anim_4frames.py" --repo "$GITHUB_WORKSPACE/upstream" --assets "$GITHUB_WORKSPACE/assets/edu_treecko_prototype"
@@ -558,37 +556,17 @@ jobs:
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/fix_bug02_revert_expansao_b_17.py" --repo "$GITHUB_WORKSPACE/upstream"
 
-      - name: "1.7: Apply terrain long_grass (ChatGPT)"
+      - name: "1.7.2: Fix main-menu framing (Bug 03)"
         run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_long_grass_18.py" --root "$GITHUB_WORKSPACE/upstream" --apply
+          python3 "$GITHUB_WORKSPACE/scripts/fix_bug03_main_menu_enquadramento_17.py" --repo "$GITHUB_WORKSPACE/upstream"
 
-      - name: "1.7: Apply terrain sand (ChatGPT)"
+      - name: "1.7: Apply Adm test profile v2 (case-insensitive)"
         run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_sand_18.py" --root "$GITHUB_WORKSPACE/upstream" --apply
+          python3 "$GITHUB_WORKSPACE/scripts/apply_perfil_adm_17_v2.py" --repo "$GITHUB_WORKSPACE/upstream"
 
-      - name: "1.7: Apply terrain underwater (ChatGPT)"
+      - name: "1.7.2: Adm skips the intro (spawn Route 101)"
         run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_underwater_18.py" --root "$GITHUB_WORKSPACE/upstream" --apply
-
-      - name: "1.7: Apply terrain pond (ChatGPT)"
-        run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_pond_18.py" --root "$GITHUB_WORKSPACE/upstream" --apply
-
-      - name: "1.7: Apply terrain mountain (ChatGPT)"
-        run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_mountain_18.py" --root "$GITHUB_WORKSPACE/upstream" --apply
-
-      - name: "1.7: Apply terrain plain (ChatGPT)"
-        run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_plain_18.py" --root "$GITHUB_WORKSPACE/upstream" --apply
-
-      - name: "1.7: Wire PLAIN entry animation (v3)"
-        run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_plain_entry_wiring_17_v3.py" --root "$GITHUB_WORKSPACE/upstream"
-
-      - name: "1.7: Apply Adm test profile"
-        run: |
-          python3 "$GITHUB_WORKSPACE/scripts/apply_perfil_adm_17.py" --repo "$GITHUB_WORKSPACE/upstream"
+          python3 "$GITHUB_WORKSPACE/scripts/apply_adm_skip_intro_172.py" --repo "$GITHUB_WORKSPACE/upstream"
 
       - name: Compile Generations gameplay baseline
         working-directory: upstream
@@ -617,8 +595,8 @@ jobs:
         run: |
           {
             echo "Project: Pokemon Emerald Generations"
-            echo "Build stage: gameplay prototype v1.7 with EDUFP title screen, main-menu visual, Journey-style starter selection, clean Birch intro, full pt-BR translation, Vanilla+ battle backgrounds, key-item wheel, cheap summary slice, SwSh message boxes, icon Start menu (fixed), SwSh Bag, full SwSh Party menu, Journey-style settings menu with wired effects, v1.2 test fixes (menu logo removed, Birch Charmander, starter window geometry, starter black-screen guard), Enhanced reusable TMs + repel prompt, SwSh PC, BW battle UI (visual only), 212 ChatGPT text-review corrections, SwSh trainer card, Pokedex filters, Enhanced encounters/Feebas/HM/tickets/Johto starters, offline evolutions + Surf/Fly without HM, 386 audit, boss balance, Battle Pike design, visible wild Pokemon density/region, 92 more text-review corrections, title/menu animation v0.6 and full Frontier/Match Call pt-BR translation, 1.6.5 items: visible wild Pokemon 3-6, Enhanced wiring gate, Party defects fix (a)+(b) keeping 3/77, BW battle enemy-team panel, Start-menu 32x32 icons, type-effectiveness display (orange/red/gray, seen-gated, no green), status-move boss balance (flags + movesets + AI_CV + early teacher), settings lock fix, DexNav with the starter, Pike door category hint, badge level cap (15/25/35/36/37/40/47/48/58, E4 60, champion 100), golden shiny star in battle/Party, revised texts (49 pt-BR + 26 Frontier rows)"
-            echo "- v1.7: Mega Evolution (41 forms Gen I-III, 40 Mega Stones at 10,000 each in every Pokemon Center 2F, Mega Rayquaza via Dragon Ascent tutor), Anil-style battle visuals (6 new terrains long_grass/sand/underwater/pond/mountain/plain with PLAIN entry-animation wiring, redesigned HP plates, R1 battle message box + speckles, dark panels with white letters), golden shiny star moved inside the HP plate, Treecko 4-frame breathing animation + front-animation loop for 382 species, 9 starters as natives (rival teams for all 9, Birch Lab trades, GameCorner dolls for all 9), BW battle + enemy-team panel, type-effectiveness colors in battle and Party, Adm test profile (name Adm: all items incl. 40 Mega Stones, 411 Pokemon in PC at Lv100 IV31, no badge level cap, infinite Rare Candy)"
+            echo "Build stage: gameplay prototype v1.7.2 with EDUFP title screen, main-menu visual, Journey-style starter selection, clean Birch intro, full pt-BR translation, Vanilla+ battle backgrounds, key-item wheel, cheap summary slice, SwSh message boxes, icon Start menu (fixed), SwSh Bag, full SwSh Party menu, Journey-style settings menu with wired effects, v1.2 test fixes (menu logo removed, Birch Charmander, starter window geometry, starter black-screen guard), Enhanced reusable TMs + repel prompt, SwSh PC, BW battle UI (visual only), 212 ChatGPT text-review corrections, SwSh trainer card, Pokedex filters, Enhanced encounters/Feebas/HM/tickets/Johto starters, offline evolutions + Surf/Fly without HM, 386 audit, boss balance, Battle Pike design, visible wild Pokemon density/region, 92 more text-review corrections, title/menu animation v0.6 and full Frontier/Match Call pt-BR translation, 1.6.5 items: visible wild Pokemon 3-6, Enhanced wiring gate, Party defects fix (a)+(b) keeping 3/77, BW battle enemy-team panel, Start-menu 32x32 icons, type-effectiveness display (orange/red/gray, seen-gated, no green), status-move boss balance (flags + movesets + AI_CV + early teacher), settings lock fix, DexNav with the starter, Pike door category hint, badge level cap (15/25/35/36/37/40/47/48/58, E4 60, champion 100), golden shiny star in battle/Party, revised texts (49 pt-BR + 26 Frontier rows)"
+            echo "- v1.7.2: Mega Evolution (41 forms Gen I-III, 40 Mega Stones at 10,000 each in every Pokemon Center 2F, Mega Rayquaza via Dragon Ascent tutor), battle backgrounds and boxes back to the 1.6.5 originals (Vanilla+ terrains, BW battle visuals, shiny star outside the HP plate), Treecko 4-frame breathing animation + front-animation loop for 382 species, 9 starters as natives (rival teams for all 9, Birch Lab trades, GameCorner dolls for all 9), BW battle + enemy-team panel, type-effectiveness colors in battle and Party, Adm test profile (name Adm, any case: all items incl. 40 Mega Stones, 411 Pokemon in PC at Lv100 IV31, no badge level cap, infinite Rare Candy; Adm skips the intro and spawns on Route 101), 1.7.2 fixes: Start-menu magenta fix + 9th STORY icon, starter-list VRAM fix, main-menu framing fix, Birch Lab Mudkip fall-through, 1 Mega per side in doubles, megaRequested clear, Mega switch-in abilities, Mega Stone descriptions + 265 item descriptions re-wrapped to 109 px, WATTSON spelling on the Story screen"
             echo "Reference repository: Mickosis/Modern_Emerald"
             echo "Reference commit: ff218fcf18679e87e61a2b2523c83aa9e3f0df69"
             echo "Generations changes applied:"
@@ -658,7 +636,7 @@ jobs:
             echo "- v1.5: Enhanced task 1 - offline trade evolutions (Kadabra/Machoke/Graveler/Haunter/etc. evolve without a link trade) and Surf/Fly on your own Pokemon without teaching the HM; NEW FILES: include/task1_offline_evolutions.h, src/task1_free_surf_fly.c - same global.h fix; helpers are static inline and nothing calls them yet, so the features are present but NOT wired into the engine"
             echo "- v1.5: Enhanced task 2 - 386 capture/evolution audit header (spec/manifest: obtain method per species); NOT a proven per-species audit - the helper returns TRUE for dex 1-386 only, the real obtainability check is still pending"
             echo "- v1.5: Enhanced task 3 - progressive boss balance header (Gyms, Elite Four, Champion tuned for the fixed harder difficulty, no level inflation)"
-            echo "- v1.5: Enhanced task 4 - Start-menu icon spec/manifest (8 icons 32x32, paths graphics/start_menu_swsh/icon_*_32x32.png); the 8 committed 16-colour PNGs are installed by install_start_menu_icons.py"
+            echo "- v1.5: Enhanced task 4 - Start-menu icon spec/manifest (9 icons 32x32, paths graphics/start_menu_swsh/icon_*_32x32.png); the 9 committed 16-colour PNGs are installed by install_start_menu_icons_v2.py"
             echo "- v1.5: Enhanced task 5 - Battle Pike design header (rules and pt-BR dialogues, ready to become full logic later)"
             echo "- v1.5: visible wild Pokemon - at most 3 visible at once (was 4 in upstream) and each area shows only the region of its dominant encounter pool (Kanto/Johto/Hoenn); random battles, fishing and Rock Smash unchanged; roamers/Feebas/outbreaks never filtered"
             echo "- v1.5: text-review corrections - 92 more CORRIGIDO rows applied to the translation TSV (Frontier/Match Call lote 02: 22, item descriptions complete 311: 70); 46 item revised texts arrived with real newlines and were normalized to literal \\n; {POKEBLOCK} restored 15x from the English original, {PKMN} removed 2x (invented by the v1.2 PT, absent from English); sBasementKeyDesc fixed from MAUVILLE CITY to CIDADE DE MAUVILLE; the 93 over-limit Pokedex categories from v1.4 stay EXCLUDED"
@@ -676,7 +654,7 @@ jobs:
             echo "- v1.6: Battle Pike slice 7 - Fat6ChooseDoor wired into the real door flow (maps the 9 vanilla room types to Generations categories 0-3 via VAR_RESULT); v6 design header preserved byte-for-byte, wiring added in a second block; category msgbox appears at every Pike door (decision point, not yet decided)"
             echo "- v1.6: Story screen - HISTORIA as 9th action in the Start menu (4x3 grid, 21x7 window, SAIR keeps its cell); screen shows badges (N / 8), next challenge and the 8 leaders with (X) obtained / ( ) pending; A/B/START closes with fade and reopens the Start menu; text only, no sprites, badge icons or background art yet"
             echo "- v1.6: caca-16 robustness fixes (Jim) - PC slice 3 hook anchor (2-line, unique), key-item wheel SaveBlock1 offset comments (+6/+8), menu-logo Recolor prototypes preserved, Enhanced slice 3 ticket flag + file-scope table, boss-balance and start-icons tables to file scope"
-            echo "Still pending (1.7): 7 falas dos aprendizes da Battle Tower + abas do PC (item 10 leftovers, pendentes do Eduardo), Battle Pike full logic, per-species obtainability audit (Task 2 header e spec, nao auditado), mGBA visual tests (1.7: Mega, terrenos, Rayquaza, Adm, estrela, animacao, rivais com os 9 iniciais, boneco, PLAIN), 5 Frontier/Match Call guard-failed rows pending human re-review"
+            echo "Still pending (1.7.2): 7 falas dos aprendizes da Battle Tower + abas do PC (item 10 leftovers, pendentes do Eduardo), Battle Pike full logic, per-species obtainability audit (Task 2 header e spec, nao auditado), mGBA visual tests (1.7.2: Mega, Rayquaza, Adm, estrela, animacao, rivais com os 9 iniciais, boneco, fundos/caixinhas de volta aos originais), 5 Frontier/Match Call guard-failed rows pending human re-review"
             echo "Vanilla retail build SHA-1:"
             sha1sum vanilla_emerald_verified.gba
             echo "Generations prototype output:"
@@ -691,19 +669,19 @@ jobs:
           python3 tools/make_bps.py \
             "$GITHUB_WORKSPACE/vanilla_emerald_verified.gba" \
             pokeemerald.gba \
-            "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.7_test.bps"
+            "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.7.2_test.bps"
           {
             echo "BPS patch SHA-256:"
-            sha256sum "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.7_test.bps"
+            sha256sum "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.7.2_test.bps"
             echo "BPS patch size:"
-            stat -c "%s bytes" "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.7_test.bps"
+            stat -c "%s bytes" "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.7.2_test.bps"
           } >> "$GITHUB_WORKSPACE/build-report.txt"
 
       - name: Upload Generations test patch and report (no ROM binary)
         uses: actions/upload-artifact@v4
         with:
-          name: pokemon-emerald-generations-v1.7-test-build
+          name: pokemon-emerald-generations-v1.7.2-test-build
           path: |
-            Pokemon_Emerald_Generations_1.7_test.bps
+            Pokemon_Emerald_Generations_1.7.2_test.bps
             build-report.txt
           if-no-files-found: error
