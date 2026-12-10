@@ -18,23 +18,19 @@
   "edu_v06_menu_bg": {
     "charblocks_spanned": 2,
     "files": {
-      "edu_v06_menu_bg.4bpp.lz": 18648,
-      "edu_v06_menu_bg.bin.lz": 1124,
+      "edu_v06_menu_bg.4bpp.lz": 20704,
+      "edu_v06_menu_bg.bin.lz": 1232,
       "edu_v06_menu_bg.gbapal": 512
     },
     "flattened_row_palette_indices": [
       56,
       27,
       88,
-      77,
-      88,
       131
     ],
     "flattened_tile_rows": [
       4,
       5,
-      6,
-      7,
       8,
       9
     ],
@@ -75,17 +71,17 @@
       255
     ],
     "sha256": {
-      "edu_v06_menu_bg.4bpp.lz": "1f8c260504d179738d4b40fce3c0d3fcb3207daa588534f4372793d79c483c43",
-      "edu_v06_menu_bg.bin.lz": "e9768f7567e6609c0e76c3beb081fbfbce3c0604d9b7157e66c6278519123e11",
+      "edu_v06_menu_bg.4bpp.lz": "150dcd346211ab40dc74ebcd3b77317436c38317d549acb853eccd1e0ed80b9c",
+      "edu_v06_menu_bg.bin.lz": "cb132d93102529fd33f84432dbf61aa1635bbd0cac8c5e8caad6760c5941f619",
       "edu_v06_menu_bg.gbapal": "825913bd60442f36386e160734e124ae4038546c8951f9d9d2acfc6b977c1201"
     },
     "source": "menu_principal_fundo_gba_240x160.png",
     "source_distinct_colours": 256,
-    "tile_bytes": 27584,
+    "tile_bytes": 30848,
     "tilemap_bytes": 2048,
-    "tiles": 431,
-    "tiles_exact": 431,
-    "vram_range": "0x0000-0x6BC0"
+    "tiles": 482,
+    "tiles_exact": 482,
+    "vram_range": "0x0000-0x7880"
   },
   "edu_v06_press_start": {
     "files": {

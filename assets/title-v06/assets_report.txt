@@ -25,18 +25,18 @@ edu_v06_menu_bg
   source_distinct_colours: 256
   palette_entries_used: 161
   palette_reserved_indices: [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255]
-  tiles_exact: 431
-  tiles: 431
-  flattened_tile_rows: [4, 5, 6, 7, 8, 9]
-  flattened_row_palette_indices: [56, 27, 88, 77, 88, 131]
-  tile_bytes: 27584
+  tiles_exact: 482
+  tiles: 482
+  flattened_tile_rows: [4, 5, 8, 9]
+  flattened_row_palette_indices: [56, 27, 88, 131]
+  tile_bytes: 30848
   tilemap_bytes: 2048
   flip_dedup: False
   charblocks_spanned: 2
-  vram_range: 0x0000-0x6BC0
-  sha256: {'edu_v06_menu_bg.4bpp.lz': '1f8c260504d179738d4b40fce3c0d3fcb3207daa588534f4372793d79c483c43', 'edu_v06_menu_bg.bin.lz': 'e9768f7567e6609c0e76c3beb081fbfbce3c0604d9b7157e66c6278519123e11', 'edu_v06_menu_bg.gbapal': '825913bd60442f36386e160734e124ae4038546c8951f9d9d2acfc6b977c1201'}
-  file edu_v06_menu_bg.4bpp.lz: 18648 bytes sha256=1f8c260504d17973...
-  file edu_v06_menu_bg.bin.lz: 1124 bytes sha256=e9768f7567e6609c...
+  vram_range: 0x0000-0x7880
+  sha256: {'edu_v06_menu_bg.4bpp.lz': '150dcd346211ab40dc74ebcd3b77317436c38317d549acb853eccd1e0ed80b9c', 'edu_v06_menu_bg.bin.lz': 'cb132d93102529fd33f84432dbf61aa1635bbd0cac8c5e8caad6760c5941f619', 'edu_v06_menu_bg.gbapal': '825913bd60442f36386e160734e124ae4038546c8951f9d9d2acfc6b977c1201'}
+  file edu_v06_menu_bg.4bpp.lz: 20704 bytes sha256=150dcd346211ab40...
+  file edu_v06_menu_bg.bin.lz: 1232 bytes sha256=cb132d93102529fd...
   file edu_v06_menu_bg.gbapal: 512 bytes sha256=825913bd60442f36...
 
 edu_v06_rayquaza_aberto
