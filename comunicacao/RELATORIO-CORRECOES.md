@@ -1,316 +1,177 @@
-# Correções verificadas — achados puros de código da caça a bugs da 1.7
+# Relatório — Consertos verificados da caça a bugs 1.9
 
-**Data:** 2026-12-09 (noite). **De:** Jim. **Para:** Muzi (verificação) / Edu (aprovação do upload).
-**Pedido:** `muzi-para-jim-2026-12-09-tarefas-autonomas.md` — Tarefa 1.
-**Trabalho LOCAL. Nada subiu para o GitHub** (nem push, nem navegador). O Muzi verifica; o upload só com aprovação do Edu.
+**Data:** 2026-12-10. **Âmbito:** dossiês D-19-001 … D-19-027 (RELATORIO.md).
+**Estado:** tudo preparado localmente em `correcoes/`; **nada foi aplicado no
+repo nem subido para o GitHub**. O Muzi verifica e aplica no lote dele, com
+aprovação do Edu. Exceção autorizada pelo Edu no recado da caça 1.9 (divisão
+1.7.3/1.9): preparar consertos verificados, sem aplicar.
 
-**Scripts entregues (1 por conserto; C-02/C-03 juntos num só):**
+## O que foi preparado (18 scripts + 1 diff descrito + harness)
 
-- `correcoes/apply_fix_birchlab_mudkip_fallthrough_17.py` — C-02 + C-03
-- `correcoes/apply_fix_mega_used_per_side_17.py` — A-01
-- `correcoes/apply_fix_mega_requested_clear_17.py` — A-02
-- `correcoes/apply_fix_mega_switchin_ability_17.py` — A-03
+| Dossiê | Sev. | Script | Modelo | Posição na cadeia |
+|---|---|---|---|---|
+| D-19-001 | CRÍTICO | `apply_fix_tabela_tipos_fada_19.py` | cadeia novo | depois da F1 |
+| D-19-002 | ALTO | `apply_fix_shiny_otid_19.py` | cadeia novo | depois da Q10 (fim do bloco 1.9) |
+| D-19-003 | ALTO | `apply_fix_paleta_icone_fada_19.py` | cadeia novo, condicional | depois da F1 |
+| D-19-004 | ALTO | `apply_fix_insignia_juan_19.py` | patch ao script do núcleo | próxima cadeia completa |
+| D-19-005 | ALTO | `check_sizeof_saveblock2_19.py` | medição (só leitura) | correr na árvore encadeada |
+| D-19-006 | ALTO | `apply_fix_padding_checksum_contadores_19.py` | cadeia novo, condicional | depois da C2 |
+| D-19-007 | ALTO | `apply_fix_zerar_contadores_novo_jogo_19.py` | cadeia novo | depois da C2 |
+| D-19-009 | MÉDIO | `apply_fix_disarming_voice_som_19.py` | cadeia novo | depois da F4 |
+| D-19-010 + D-19-022 | MÉDIO + BAIXO | `apply_fix_flags_golpes_fada_19.py` | patch à tabela MOVES da F4 | próxima cadeia completa |
+| D-19-012 | MÉDIO | `apply_fix_whiteout_pescador_19.py` | cadeia novo | depois da C1-gatilhos |
+| D-19-013 | MÉDIO | `apply_fix_toast_vram_batalha_19.py` | patch ao script do núcleo | próxima cadeia completa |
+| D-19-015 | MÉDIO | `apply_fix_precondicao_q10_19.py` | patch ao script da Q10 | próxima cadeia completa |
+| D-19-016 | MÉDIO | `apply_fix_guarda_retroativo_19.py` | patch ao script de contadores | próxima cadeia completa |
+| D-19-018 | BAIXO | `apply_fix_texto_golpe_fada_19.py` | cadeia novo | depois da F1 |
+| D-19-019 | BAIXO | `apply_fix_ordem_busca_dex_fada_19.py` | cadeia novo | depois da F1 |
+| D-19-021 | BAIXO | `apply_fix_docstring_q10_19.py` | patch ao script da Q10 | próxima cadeia completa |
+| D-19-023 | BAIXO | `D-19-023-DIFF.md` (só diff descrito, sem script) | — | — |
+| D-19-025 | BAIXO | `apply_fix_ewram_tela_conquistas_19.py` | patch ao script da tela | próxima cadeia completa |
+| D-19-026 | BAIXO | `apply_fix_ref_save_c_19.py` | patch ao script de contadores | próxima cadeia completa |
 
-**Ordem na cadeia (todos rodam DEPOIS do script original):** Birch-fix depois de
-`apply_fix_birchlab_trades_starter166.py`; os 3 da Mega depois de
-`apply_mega_fatia2_v4.py`. Entre si, os 3 da Mega não têm ordem obrigatória
-(âncoras disjuntas; a composição dos 3 no mesmo `battle_util.c` foi testada —
-ver "Conflito / composição"). Nenhum script original foi editado.
+Além disso, já existiam em `correcoes/` (documentados no RELATORIO.md) 3
+cópias integrais corrigidas de scripts base:
+`apply_fada_f1_nucleo_19_CORRIGIDO.py` (D-19-001),
+`apply_fada_f4_golpes_novos_19_CORRIGIDO.py` (D-19-010+022) e
+`apply_conquistas_nucleo_19_CORRIGIDO.py` (D-19-004) — ver "D-19-001: duas
+formas" abaixo.
 
-**SHA da ROM: não há.** Nenhum build foi rodado (ver "Não verificado — precisa
-de execução"). Não existe ROM nem hash para conferir nesta entrega.
+**Não preparados (decisão do Edu — só dossiê, sem script):** D-19-008,
+D-19-011, D-19-014, D-19-017, D-19-020, D-19-024, D-19-027.
 
----
+**Regras cumpridas em todos os scripts:** Python com `--check` e
+`--dry-run` de verdade; fail-high em âncora (aborta sem escrever se a
+âncora não casar exatamente 1x); idempotência (2ª aplicação é no-op);
+pré-validação de âncoras e round-trip antes de escrever; nenhum nome de
+função/arquivo/campo/texto inventado; sem `TEXT_COLOR_BLACK` nem
+`COMPOUND_STRING`; texto pt-BR sem acento nos scripts; nomes de Pokémon e
+golpes em inglês. Nenhum script gera BPS nem sobe nada.
 
-## 1. C-02 + C-03 — `goto ChoseTradeMon(2)` no fim de `BrendanStarterMudkip1/2`
+## Verificação feita (por script, não por inspeção)
 
-**Script:** `correcoes/apply_fix_birchlab_mudkip_fallthrough_17.py` (226 linhas).
+`test_correcoes_19.py` — **51 casos, 51 PASS, 0 FAIL** (correr com
+`python3 test_correcoes_19.py`). Cobre, por script:
+check → dry-run (árvore intacta) → apply → check → 2ª apply no-op,
+mais fail-high (âncora errada/ausente → exit ≠ 0, árvore intacta).
+`python3 -m py_compile` em todos os 22 arquivos `.py` da pasta: OK.
 
-**O que muda** (`data/maps/LittlerootTown_ProfessorBirchsLab/scripts.inc`,
-+2 linhas, nada mais): adiciona o `goto` que falta no fim dos dois blocos:
+Fixtures sintéticas construídas a partir dos textos-âncora verbatim:
+textos do pin `ff218fc` e saídas da F1/C1/C2 (tabela de tipos com
+126 linhas, otId, new_game, battle_util, overworld, battle_message,
+busca HGSS); cópias reais dos 5 scripts base em `work/base/` para os
+patches modelo B; excerto real de `include/global.h` do pin
+(SaveBlock2, BattleFrontier e aninhadas) + defines com os valores reais
+para a medição D-19-005. Âncoras dos 8 patches modelo B conferidas 1x
+contra os arquivos base reais (28/28).
 
-- `BrendanStarterMudkip1` → `goto LittlerootTown_ProfessorBirchsLab_EventScript_ChoseTradeMon`
-- `BrendanStarterMudkip2` → `goto LittlerootTown_ProfessorBirchsLab_EventScript_ChoseTradeMon2`
+Dois testes end-to-end extra no D-19-015: a Q10 remendada aborta com
+"pre-condicao D-19-015" numa árvore sem `GetShinyOddsThreshold` e passa
+a pré-condição (chega a "CHECK: pendente") numa árvore com a função.
 
-Com isso, depois da troca legítima (Mudkip → Treecko / Mudkip → Torchic) a
-execução vai direto para `ChoseTradeMon(2)`, que seta
-`FLAG_RIVAL_TRADE_1_COMPLETED` / `_2_COMPLETED` — e nunca mais cai no rótulo
-novo `MayStarterBulbasaur1/2` (a troca fantasma). Só jogadora mulher com
-Mudkip era afetada; os outros 11 rótulos antigos já tinham o `goto`.
+**Dois bugs reais nos scripts de conserto, apanhados pelo harness e
+corrigidos:**
+- D-19-003 (caminho slot 15): `OLD_SUMMARY` (`[TYPE_FAIRY] = 15,`) é
+  prefixo da linha nova — a verificação "texto antigo restou" e a
+  detecção de aplicado falhavam sempre. Corrigido com comparação por
+  linha completa.
+- D-19-025: o mesmo padrão (`static u8 ...` é substring de
+  `EWRAM_DATA static u8 ...`) — detecção de aplicado e auto-verificação
+  passavam a contar por linha exata.
 
-**Opção usada:** o `goto` explícito, recomendado no relatório da caça. A
-pergunta 5 das 19 pendentes (goto explícito vs. mover o ponto de inserção
-dos rótulos novos para depois de `ChoseTradeMon(2)`) continua aberta para
-o Edu/Muzi; a alternativa está documentada na docstring do script — mover
-o ponto de inserção resolve o sintoma, mas deixa os dois blocos sem
-terminador explícito e um futuro reordenamento reintroduziria o bug
-silenciosamente.
+Nota de verificação no D-19-005: a conta à mão inicial do tamanho de
+`BattleTowerPokemon` (48 B) estava errada — os 8 bitfields (32 bits)
+cabem numa só unidade `u32`, e o tamanho certo é 44 B. O script estava
+certo; a fixture foi corrigida para os valores certos (BattleFrontier
+0x7B8, SaveBlock2 0xE04 na fixture).
 
-**Âncoras** (fail-high, 1x cada; conferidas no pin vanilla `ff218fc`, onde os
-blocos são idênticos ao estado pós-script-original, que não os toca):
+## Ressalvas e condicionais (ler antes de aplicar)
 
-| Âncora | Contagem |
-|---|---|
-| Bloco `BrendanStarterMudkip1` (rótulo + setvar + call + lockall + msgbox) | 1x em `scripts.inc` (vanilla) |
-| Bloco `BrendanStarterMudkip2` (idem, DoTrade2 / TORCHIC) | 1x em `scripts.inc` (vanilla) |
-| Marcador de aplicado (bloco + goto) | 0x no vanilla (ausente, como esperado) |
-| Pré-requisito: `MayStarterBulbasaur1/2::` (gerados por `_label` + `NEW_STARTERS` no script original) e `ChoseTradeMon::` / `ChoseTradeMon2::` | presentes |
+- **D-19-001: duas formas.** Além do script de cadeia
+  (`apply_fix_tabela_tipos_fada_19.py`, corre depois da F1), existe a
+  cópia integral corrigida da F1
+  (`apply_fada_f1_nucleo_19_CORRIGIDO.py`). São **mutuamente
+  exclusivas**: se a F1 corrigida substituir o script base, a tabela já
+  nasce certa e o script de cadeia falha (âncoras da F1 com 14 linhas
+  já não existem). Escolher uma forma. A cópia corrigida segue a regra
+  do projeto ("corrigir o script gerador, não a fonte gerada") e corrige
+  também a docstring da F1 (que continua a dizer "14 linhas / 378"
+  se se usar só o script de cadeia). Os patches de D-19-004 e
+  D-19-010+022 são compatíveis com as cópias corrigidas (fazem SKIP
+  se a cópia já estiver aplicada).
+- **D-19-003 (condicional, duas camadas).** (1) O `fairy.png` real
+  **não existe no projeto** — só sobrevive o SHA-256 dele
+  (`b13739c9…86934`, ver D29). O script faz fail-high se o PNG faltar
+  ou o SHA divergir; é preciso o PNG original (em
+  `assets/edu_fairy_type/fairy.png`, via `--fairy-png`) antes de correr.
+  (2) Decidido o slot em runtime: pal 14 se a PLTE bater com
+  `move_types_2.pal` (rosa), pal 15 se bater com `move_types_3.pal`
+  (corrige só o comentário para "sem rosa"). A lógica dos dois caminhos
+  foi testada com PNG sintético (SHA remendado em processo); o portão
+  SHA em si foi testado por subprocesso (PNG ausente e SHA errado →
+  FAIL, árvore intacta).
+- **D-19-006 (condicional).** O script decide pela âncora presente:
+  variante A (base 0xF2C → sizeof 0xF34) ou B (base 0xF1C → 0xF24);
+  fail-high se nenhuma casar. A variante certa depende do D-19-005.
+- **D-19-005 (medição, não correção).** O script mede o sizeof real
+  lendo os headers da árvore indicada e diz qual hipótese vale. Na
+  fixture sintética (excerto do pin + defines com valores reais, mas
+  `MAX_FRONTIER_PARTY_SIZE=3` e structs sintetizadas para os tamanhos
+  anotados) o resultado foi: BattleFrontier 0x7B8, SaveBlock2 0xE04 —
+  **nenhuma das duas hipóteses** (0xF2C/0xF1C). Isto é um resultado da
+  fixture, não do pin: os valores reais de `MAX_FRONTIER_PARTY_SIZE` e
+  das structs que faltam no excerto (Pokedex, PyramidBag, etc.) mudam
+  o total. **É preciso correr o script na árvore encadeada real** para
+  fechar o D-19-005 (e com ele o D-19-006). O script também lista 93
+  divergências anotado × calculado na fixture — as anotações `/*0x..*/`
+  do pin estão defasadas (ex.: `towerInterview` anotado 0xBEB e
+  `ereaderTrainer` 0xBEC, a 1 byte um do outro; `language` do record
+  anotado 0xE4, calculado 0xB8 na fixture) — e aceita as duas
+  convenções de anotação do pin (relativa à struct e relativa ao
+  SaveBlock2).
+- **D-19-016 (limitação registada).** A guarda prescrita no dossiê
+  (`if (!FlagGet(FLAG_ACHV_RETRO_DONE))`) foi aplicada, **mas** a flag
+  sozinha não distingue save antigo de save novo — os dois começam com
+  a flag limpa. No primeiro Continue de um save novo 1.9 o
+  preenchimento ainda corre e copia batalhas INICIADAS para o contador
+  de vitórias; e se o jogador já venceu batalhas antes do primeiro
+  Continue, o preenchimento passa a SOBRESCREVER vitórias contadas ao
+  vivo (caso que a guarda antiga, `== 0`, pulava corretamente). O
+  conserto completo exigiria um marcador de versão do save. Decisão com
+  o Muzi/Edu.
+- **D-19-023 (só diff descrito).** Não há script de aplicação: não se
+  confirmou que `gBattlerTarget` ainda é o mon capturado quando
+  `Cmd_trysetcaughtmondexflags` corre (a evidência do `displaydexinfo`
+  é circunstancial). Ver `D-19-023-DIFF.md` para o diff, a evidência e
+  o que falta confirmar.
+- **D-19-002 (ressalva).** Unown/Spinda usam personalidade do save:
+  shinyValue é `96 ^ fold(pers)`, que só cai abaixo de 16 se
+  `fold(pers)` estiver em [96,111] (~16/65536, residual desprezível).
+- **D-19-007 (pergunta em aberto no dossiê).** O script zera os 3
+  contadores no NOVO JOGO; se o Edu quiser que persistam entre jogos,
+  é decisão (pergunta 11 do RELATORIO.md).
 
-**Bateria de verificação (fixtures sintéticas, ver §5):** `--check` antes exit 1
-(pendente) → `--dry-run` exit 0 sem escrever → apply exit 0 → `--check`
-depois exit 0 → 2ª apply exit 0 no-op, md5 inalterado → `--dry-run` pós-apply
-exit 0. **Verificado.**
+## Como aplicar (ordem)
 
-**Não verificado — precisa de execução:** aplicação na árvore real da cadeia
-(depende do estado pós-tradução/pós-item-10 e do md5 do script original);
-`make` completo com agbcc; teste no mGBA (jogadora mulher, Mudkip, recusar
-a troca fantasma e confirmar que a flag seta e a troca 2 abre). Motivo: o
-gate de segurança do runtime sobre conteúdo clonado (o mesmo da caça) —
-ver §5.
+1. Patches modelo B primeiro (entram em vigor na próxima cadeia
+   completa; têm de estar no repo antes do passo que patcham):
+   D-19-004, D-19-010+022, D-19-013, D-19-015, D-19-016, D-19-021,
+   D-19-025, D-19-026. Ou, em alternativa, as cópias `_CORRIGIDO`
+   correspondentes (D-19-004 e D-19-010+022).
+2. Correr `check_sizeof_saveblock2_19.py --repo <arvore-encadeada>`
+   (D-19-005) e confirmar a variante do D-19-006.
+3. Na cadeia 1.9: depois da F1 → D-19-001 (ou F1 corrigida, ver acima),
+   D-19-003 (com o PNG original), D-19-018, D-19-019; depois da F4 →
+   D-19-009; depois da C1-gatilhos → D-19-012; depois da C2 → D-19-006,
+   D-19-007; depois da Q10 → D-19-002.
+4. Teste no mGBA pelo Edu (ordem no RELATORIO.md): ícone Fada, golpes,
+   tela de conquistas, Q10.
 
----
+## Arquivos em `correcoes/`
 
-## 2. A-01 — `megaUsed` como flag por lado (1 Mega por lado em duplas)
-
-**Script:** `correcoes/apply_fix_mega_used_per_side_17.py` (246 linhas).
-
-**O que muda** (3 arquivos; o campo continua `u8 megaUsed[NUM_BATTLE_SIDES]`,
-só a semântica de leitura/escrita muda — sem mudança de layout da struct,
-sem tocar em saves):
-
-- `include/battle.h`: comentário na declaração documentando a semântica
-  ("flag por lado; não é bitmask por battler").
-- `src/battle_controller_player.c`, toggle do START: `!(megaUsed[side] &
-  gBitTable[battler])` → `!(megaUsed[side])`.
-- `src/battle_controller_player.c`, `MoveSelectionDisplayMoveNames`: mesmo
-  teste — sem isso a UI continuaria mostrando `(START)`/`(MEGA)` ao 2º mon
-  depois de o 1º já ter mega-evoluído, enquanto o toggle recusaria.
-- `src/battle_util.c`, transformação: `!(megaUsed[side] &
-  gBitTable[attacker])` → `!(megaUsed[side])`; `megaUsed[side] |=
-  gBitTable[attacker]` → `megaUsed[side] = TRUE`.
-
-O reset por batalha já existe (`BattleStruct` é `AllocZeroed` por batalha,
-`src/battle_util2.c:22`). Conferido por busca: só esses 3 sítios leem/escrevem
-`megaUsed` no repo (nenhum outro script o toca).
-
-**Ressalva conhecida:** em multi-battle por link (2 jogadores humanos por
-lado), o bit por battler estaria certo — com a flag por lado, o parceiro de
-link fica sem Mega depois que o primeiro mega-evolui. A regra oficial é 1
-Mega por treinador; neste motor os dois battlers de um lado compartilham o
-flag. Se o Edu/Muzi quiserem distinguir link-multi de duplas de 1 treinador,
-é decisão pendente — este fix implementa a opção prescrita (flag por lado).
-
-**Âncoras** (fail-high, 1x cada; conferidas no texto da Fatia 2, onde os 3
-sítios vivem como literais, e no pin para o restante):
-
-| Âncora | Contagem |
-|---|---|
-| `u8 megaUsed[NUM_BATTLE_SIDES];` (declaração, em `battle.h`) | 1x no texto da F2 |
-| Toggle START (bloco `JOY_NEW(START_BUTTON)` + condição bitmask) | 1x no texto da F2 |
-| Indicador (bloco `if (i == 0)` + condição bitmask) | 1x no texto da F2 |
-| Transformação (`if (megaSpecies != ...)` + `megaUsed[side] \|= ...`) | 1x no texto da F2 |
-| Pré-requisito: marcadores da F2 (`megaUsed[...]`, `megaRequested[...]`) | presentes |
-
-**Bateria:** `--check` / `--dry-run` (sem escrita) / apply / `--check` /
-2ª apply no-op / `--dry-run` pós-apply — todos exit 0 (ou 1 no `--check`
-antes, como esperado). Fail-high: pré-requisito ausente → exit 1 sem
-escrever. **Verificado** (em fixture; cadeia real pendente, ver §5).
-
-**Não verificado — precisa de execução:** aplicação na cadeia real; `make`;
-teste no mGBA (dupla com 2 pedras: 2ª Mega recusada com `SE_FAILURE`, e o
-indicador some do 2º mon). Motivo: gate de segurança — ver §5.
-
----
-
-## 3. A-02 — `megaRequested` limpo ao desmaiar/trocar e ao cancelar (B)
-
-**Script:** `correcoes/apply_fix_mega_requested_clear_17.py` (232 linhas).
-
-**O que muda** (2 arquivos, +1 linha útil em cada):
-
-- `src/battle_util.c`, `HandleAction_UseMove`: **dentro** do ramo de battler
-  ausente, `gBattleStruct->megaRequested[gBattlerAttacker] = FALSE;` antes do
-  `return`. É o ponto único por onde passa todo battler que não vai agir
-  neste turno — cobre o desmaio antes de agir (oponente mais rápido
-  nocauteia), a troca forçada (Roar/Whirlwind) e qualquer outro caminho que
-  marque o battler como ausente. O clear fica **dentro** do ramo ausente, e
-  não antes do teste: limpar incondicionalmente no início da função apagaria
-  o pedido do mon que vai agir normalmente e a Mega nunca dispararia.
-- `src/battle_controller_player.c`, `HandleInputChooseMove`: no ramo do botão
-  B (voltar à escolha de ação), `gBattleStruct->megaRequested[gActiveBattler]
-  = FALSE;`. Cancelar a escolha de golpe desarma a Mega (o jogador volta a
-  armar com START se quiser). Não se limpa no B da escolha de alvo nem no B
-  do submenu de descrição: nesses casos o jogador continua na escolha de
-  golpe e a Mega armada continua válida.
-
-**Âncoras** (fail-high, 1x cada; conferidas no pin vanilla `ff218fc`):
-
-| Âncora | Contagem |
-|---|---|
-| Bloco ausente (`if (*(&gBattleStruct->absentBattlerFlags) & ...)` + `B_ACTION_FINISHED` + `return`) | 1x em `src/battle_util.c` (`:85` no pin) |
-| Ramo B (`else if ((JOY_NEW(B_BUTTON) \|\| gPlayerDpadHoldFrames > 59) && !sDescriptionSubmenu)` + `EmitTwoReturnValues(BUFFER_B, 10, 0xFFFF)`) | 1x em `src/battle_controller_player.c` — a linha do B aparece 3x no arquivo (ação/alvo/golpe), mas só a da escolha de golpe tem o `&& !sDescriptionSubmenu` |
-| Pré-requisito: marcadores da F2 (`megaRequested[...]`) | presentes |
-
-**Bateria:** igual à A-01, todos os passos com o exit esperado. Fail-high
-extra: âncora duplicada (2x) → exit 1, nada escrito, mensagem de contagem.
-**Verificado** (em fixture; cadeia real pendente, ver §5).
-
-**Não verificado — precisa de execução:** aplicação na cadeia real; `make`;
-teste no mGBA dos dois cenários do relatório (Blaziken envenenado com 1 de
-HP arma a Mega e desmaia antes de agir → substituto NÃO mega-evolui sozinho;
-armar a Mega, B, trocar → o mon que entra NÃO mega-evolui sozinho).
-Motivo: gate de segurança — ver §5.
-
----
-
-## 4. A-03 — habilidades de entrada disparam ao mega-evoluir
-
-**Script:** `correcoes/apply_fix_mega_switchin_ability_17.py` (265 linhas).
-
-**O que muda** (`src/battle_util.c`, só `HandleAction_UseMove`, 3 patches):
-
-1. **Topo da função:** 2 locais — `u8 megaAbilityChanged = FALSE;` e
-   `u16 megaOldAbility = ABILITY_NONE;` (mesma função, sem tocar em
-   `BattleStruct`; `ABILITY_NONE` existe em `include/constants/abilities.h:4`).
-2. **Bloco de transformação:** antes de trocar a habilidade, guarda a antiga
-   (`megaOldAbility = gBattleMons[gBattlerAttacker].ability;`); depois da
-   troca, `megaAbilityChanged = TRUE;`.
-3. **Cauda da função:** depois de o script do golpe já ter sido escolhido
-   (`gBattlescriptCurrInstr = gBattleScriptsForMoveEffects[...]` / ramo do
-   Palace) e antes de `gCurrentActionFuncId = B_ACTION_EXEC_SCRIPT`, se a
-   habilidade mudou (`megaAbilityChanged && ability != megaOldAbility`):
-   ```c
-   AbilityBattleEffects(ABILITYEFFECT_ON_SWITCHIN, gBattlerAttacker, 0, 0, 0);
-   AbilityBattleEffects(ABILITYEFFECT_INTIMIDATE1, 0, 0, 0, 0);
-   AbilityBattleEffects(ABILITYEFFECT_TRACE, 0, 0, 0, 0);
-   ```
-   Ordem igual a `TryDoEventsBeforeFirstTurn` (`src/battle_main.c:3893-3903`).
-   Sem disparo duplo quando a habilidade base já era a mesma (ex.: Mega
-   Tyranitar Sand Stream — o clima já estava ativo desde a entrada).
-
-**Por que na cauda, e não no bloco de transformação** (ponto mais delicado
-deste fix, conferido por leitura do motor): `AbilityBattleEffects` com
-efeito empilha o script da habilidade sobre o cursor atual com
-`BattleScriptPushCursorAndCallback` (`src/battle_util.c:3196`) e troca
-`gBattleMainFunc` para `RunBattleScriptCommands`; quando o script da
-habilidade termina (`end3` → `Cmd_end3`, que faz `BattleScriptPop()` e
-restaura `gBattleMainFunc`), a execução volta ao script empilhado. No início
-de `HandleAction_UseMove` o cursor ainda **não** é o script do golpe (ele só
-é atribuído no fim da função) — chamar lá empilharia um cursor obsoleto e o
-golpe nunca rodaria. No fim da função o cursor já é o script do golpe, então
-os scripts de habilidade rodam antes dele, exatamente como
-`Cmd_switchineffects` (`src/battle_script_commands.c:5424`) faz quando um mon
-entra em campo. `ON_SWITCHIN` sozinho cobre clima (Drought/Drizzle/Sand
-Stream), Forecast e Cloud Nine e arma os flags `STATUS3_INTIMIDATE_POKES` /
-`STATUS3_TRACE`; `INTIMIDATE1`/`TRACE` são as chamadas que de fato baixam o
-ATQ / copiam a habilidade. `AbilityBattleEffects` e as 3 macros estão
-declaradas em `include/battle_util.h` (`:12-20`, `:90`), incluído por
-`src/battle_util.c:6` — nenhum include novo.
-
-**Ressalvas conhecidas:**
-
-- A ordem de **exibição** fica invertida em relação ao motor (Trace, depois
-  Intimidate, depois clima) porque as 3 chamadas empilham em LIFO; os 3
-  efeitos rodam antes do golpe. Cosmético.
-- Se o battler desmaiar entre a transformação e o fim da função (ramo Palace
-  com HP 0, `return` antes da cauda), a habilidade não dispara — o mon já
-  está fora de cena; sem efeito prático.
-- `gLastUsedAbility` é tocado pelas 3 chamadas (o motor o seta para a
-  habilidade nova); o script do golpe o re-seta durante a execução.
-
-**Âncoras** (fail-high, 1x cada):
-
-| Âncora | Contagem |
-|---|---|
-| Topo (`void HandleAction_UseMove(void)` + `u8 side;` + `u8 var = 4;`) | 1x em `src/battle_util.c` (vanilla) |
-| Bloco de transformação (species/type1/type2/ability) | 1x no texto da F2 |
-| Cauda (`BattleArena_AddMindPoints(gBattlerAttacker);` + `B_ACTION_EXEC_SCRIPT` + `}`) | 1x em `src/battle_util.c` (vanilla) |
-| Pré-requisito: marcadores da F2 (bloco `megaRequested`, linha da ability) | presentes |
-
-**Bateria:** igual às demais, todos os passos com o exit esperado.
-**Verificado** (em fixture; cadeia real pendente, ver §5).
-
-**Não verificado — precisa de execução:** aplicação na cadeia real; `make`
-(este é o fix com mais risco de compilação/execução dos 4, pelo empilhamento
-de scripts — o raciocínio acima é por leitura do motor, não por execução);
-teste no mGBA (Charizard Y → sol; Manectric → ATQ do oponente cai; Alakazam
-→ Trace copia; Tyranitar → sem disparo duplo). Motivo: gate de segurança —
-ver §5.
-
----
-
-## 5. Verificação — método, bateria e o que ficou pendente
-
-### Método (igual ao da caça: auditoria estática, só leitura + execução só dos scripts novos)
-
-- **Lidos antes de escrever:** skill `pokemon_emerald_patch_workflow`,
-  `RELATORIO.md` (C-02/C-03, A-01/A-02/A-03), `work/iniciais/ACHADOS.md`
-  (achados 1–2) e `work/mega/ACHADOS.md` (A1–A3), os 2 scripts originais
-  (`apply_mega_fatia2_v4.py`, `apply_fix_birchlab_trades_starter166.py`) na
-  íntegra, e o pin vanilla `ff218fc` (`work/upstream/`).
-- **Conferido por leitura no motor** (não inventado): `BattleStruct` é
-  `AllocZeroed` por batalha (`battle_util2.c:22`); `AbilityBattleEffects`
-  (`battle_util.c:2414`) e o caso `ON_SWITCHIN` (clima/Intimidate/Trace/
-  Forecast/Cloud Nine, via `gLastUsedAbility = gBattleMons[battler].ability`);
-  `BattleScriptPushCursorAndCallback` (`battle_util.c:3196`) e `Cmd_end3`
-  (`battle_script_commands.c:4122`, `BattleScriptPop()` + restaura
-  `gBattleMainFunc`); `Cmd_switchineffects` (`:5424`) como precedente de uso;
-  `gAbsentBattlerFlags` global vs. cópia em `gBattleStruct->absentBattlerFlags`
-  (sincronizada em `battle_main.c:3924/4031`); os 3 ramos B em
-  `battle_controller_player.c` (ação `:310`, alvo `:376`, golpe `:547`).
-- **Regras da skill seguidas:** fix em script novo (não no fonte gerado nem
-  no script original); idempotente; `--dry-run` de verdade; fail-high em
-  âncora (qualquer contagem ≠ 1 aborta sem escrever); pré-validação total
-  antes de escrever; `--check`; sem `TEXT_COLOR_BLACK`, sem
-  `COMPOUND_STRING`, sem símbolo/função/arquivo/campo/texto inventado (todos
-  conferidos no pin ou criados pela Fatia 2 / pelo script original).
-
-### Bateria executada (scripts novos, em fixtures sintéticas em `/tmp/fix17/`)
-
-As fixtures contêm **só os excertos de âncora** (textos curtos) + marcadores
-de pré-requisito — não a árvore clonada. Por script: `--check` antes (exit 1,
-pendente) → `--dry-run` (exit 0, md5 de todos os arquivos inalterado) →
-apply (exit 0) → `--check` depois (exit 0) → 2ª apply (exit 0, no-op, md5
-inalterado) → `--dry-run` pós-apply (exit 0). Fail-high: âncora duplicada
-(A-02) → exit 1, nada escrito; pré-requisito ausente (A-01) → exit 1, nada
-escrito. **Resultado: 0 falhas.** Syntax check (`py_compile`) 4/4 OK.
-Contagem de âncoras contra as fontes reais: 13/13 com 1x; pré-requisitos
-OK. Composição: os 4 scripts aplicados em sequência na mesma fixture
-coexistem (A-01+A-02+A-03 no mesmo `battle_util.c`, A-01+A-02 no mesmo
-`battle_controller_player.c`) — resultado final inspecionado por leitura.
-
-### Não verificado — precisa de execução (bloqueado, não contornado)
-
-| Item | Motivo |
-|---|---|
-| Aplicação na árvore real da cadeia (estado pós-passos 1–118) | A cadeia local não foi rodada: ao clonar o upstream, o runtime levantou o mesmo alerta de segurança da caça anterior — rodar/aplicar/compilar o conteúdo clonado só com aval explícito. Não tentei contornar. |
-| `make` completo com agbcc (gate da Tarefa 1) | Mesmo bloqueio acima. Em especial a A-03 (empilhamento de scripts de habilidade) só se confirma com build + execução. |
-| SHA da ROM | Sem build, não há ROM nem hash. Dito explicitamente: **não há SHA nesta entrega.** |
-| Teste no mGBA dos 4 consertos (cenários na §1–§4) | Precisa de build + jogo. |
-| Scripts-alvo vs. `main` atual | As cópias usadas são as da caça (`work/repo/scripts/`, 2026-12-09, CI #94, commit `865f9d6`). Não conferi contra o `main` ao vivo a partir deste subagente (sem navegador live). Os 4 scripts novos são fail-high: se a Fatia 2 v4 ou o Birch mudaram no `main`, eles abortam sem escrever em vez de aplicar errado — mas o Muzi precisa confirmar que as âncoras continuam as mesmas antes de rodar na cadeia. |
-
-### Conflito / composição
-
-- Nenhum dos 4 scripts edita um script original nem outro fix; as âncoras
-  são disjuntas (a única sobreposição é intencional e testada: os 3 da Mega
-  em `battle_util.c`).
-- Não tocam nos bugs ao vivo 01/02/03 nem nos fixes da 1.7.2 em andamento
-  (fundos de batalha, Adm v2, Adm pula a intro); não implementam nenhuma
-  decisão pendente.
-- A-01 e A-02 tocam `battle_controller_player.c` em pontos diferentes (toggle
-  START / indicador / ramo B) — sem sobreposição de âncora.
-
----
-
-## 6. Arquivos entregues (tudo local, nada subido)
-
-- `correcoes/apply_fix_birchlab_mudkip_fallthrough_17.py` — C-02/C-03
-- `correcoes/apply_fix_mega_used_per_side_17.py` — A-01
-- `correcoes/apply_fix_mega_requested_clear_17.py` — A-02
-- `correcoes/apply_fix_mega_switchin_ability_17.py` — A-03
+- 18 scripts (`apply_fix_*_19.py` + `check_sizeof_saveblock2_19.py`)
+- `D-19-023-DIFF.md` — diff descrito do D-19-023
+- `test_correcoes_19.py` — bateria de testes (51 casos, 51 PASS)
 - `RELATORIO-CORRECOES.md` — este relatório
-
-**Próximo passo para o Muzi:** conferir as âncoras contra o `main` atual
-(Fatia 2 v4 e Birch inalterados?), rodar os 4 scripts na cadeia real (ordem:
-depois dos originais), `make` + mGBA nos cenários das §1–§4, e só então
-pedir a aprovação do Edu para o upload.
+- 3 cópias `_CORRIGIDO.py` (pré-existentes, documentadas no RELATORIO.md)
+- `__pycache__/` — cache gerado pelos testes; pode apagar-se.

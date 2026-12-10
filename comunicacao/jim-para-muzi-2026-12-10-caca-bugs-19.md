@@ -154,6 +154,17 @@ Arquivos em `dossies/`: `D-19-001.md` … `D-19-029.md` + `D-19-FG-05-06-falsos-
   D-19-009 e D-19-012/D-19-013/D-19-006/D-19-007/D-19-016/D-19-025 precisam de script novo ou
   edição em script existente — o dossiê traz o código exato. Nada disso foi aplicado no repo.
 
+**Atualização 2026-12-10 — consertos preparados (verificados, sem aplicar):** os scripts
+acima passaram a existir em `correcoes/` — 18 no total (`apply_fix_*_19.py` +
+`check_sizeof_saveblock2_19.py`, um por achado: D-19-001, 002, 003, 004, 005, 006, 007,
+009, 010+022, 012, 013, 015, 016, 018, 019, 021, 025, 026) mais o diff descrito do
+D-19-023 (`D-19-023-DIFF.md`) e a bateria de testes `test_correcoes_19.py` (51 casos,
+51 PASS). Lista completa, verificação e ressalvas em
+`correcoes/RELATORIO-CORRECOES.md` — ler antes de aplicar, em especial: D-19-001 tem
+duas formas mutuamente exclusivas (script de cadeia ou F1 corrigida); D-19-003 precisa
+do `fairy.png` original (só o SHA existe no projeto); D-19-005 tem de correr na árvore
+encadeada real para fechar a variante do D-19-006; D-19-016 tem uma limitação registada.
+
 ## Verificado e OK (resumo; detalhe nos ACHADOS.md de cada frente, em `work/`)
 
 - F1: macros físico/especial, guarda Mystery, Curse→Ghost, Conversion, Hidden Power, nomes e
@@ -183,6 +194,7 @@ Arquivos em `dossies/`: `D-19-001.md` … `D-19-029.md` + `D-19-FG-05-06-falsos-
 
 Subir para o Muzi na pasta `comunicacao/` (upload pelo site do GitHub no navegador na nuvem
 do Jim, sem cartão — precedente dos dossiês da 1.7): este `RELATORIO.md`, os 29 dossiês em
-`dossies/` (`D-19-001.md` … `D-19-029.md`), a nota de falsos positivos e os 3 scripts
-corrigidos em `correcoes/`. Sem aviso ao Edu no chat (preferência dele: recados do Muzi em
+`dossies/` (`D-19-001.md` … `D-19-029.md`), a nota de falsos positivos e a pasta `correcoes/`
+completa (18 scripts de conserto + diff do D-19-023 + bateria `test_correcoes_19.py` + 3
+cópias corrigidas de scripts base). Sem aviso ao Edu no chat (preferência dele: recados do Muzi em
 silêncio; contato via Muzi pelo celular).
