@@ -554,6 +554,10 @@ jobs:
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_edu_treecko_expansao_b_17.py" --repo "$GITHUB_WORKSPACE/upstream"
 
+      - name: "1.7: Fix Bug 02 revert Treecko animation expansion B"
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/fix_bug02_revert_expansao_b_17.py" --repo "$GITHUB_WORKSPACE/upstream"
+
       - name: "1.7: Apply terrain long_grass (ChatGPT)"
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_long_grass_18.py" --root "$GITHUB_WORKSPACE/upstream" --apply
