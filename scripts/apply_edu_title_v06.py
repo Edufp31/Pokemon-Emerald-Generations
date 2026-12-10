@@ -38,15 +38,20 @@ src/title_screen.c
     docs/PREPARE_TITLE_ANIM.md (pending). The baked eye stays as-is.
 
 src/main_menu.c
-  * Menu background: graphics/interface/edu_v06_menu_bg.* (8bpp, 431
-    tiles, 27584 bytes, VRAM 0x0000-0x6BC0). Tile rows 4-9, cols 2-27
-    are flat bands of the row's margin-average colour: they sit behind
-    the opaque BG0 menu windows (save info / menu items), so their
-    art is never visible once the menu text is drawn; flattening them
-    is what brings the photographic art under the 512-tile ceiling
-    imposed by the BG0 windows at charbase 2 (0x8000). The menu
-    windows still need BG palette 2 (indices 32-47) and palette 15
-    (indices 240-255), which the art never uses.
+  * Menu background: graphics/interface/edu_v06_menu_bg.* (8bpp, 482
+    tiles, 30848 bytes, VRAM 0x0000-0x7880). Tile rows 4-5 and 8-9,
+    cols 2-27, are flat bands of the row's margin-average colour:
+    they sit behind the opaque BG0 menu windows (save info / menu
+    items) in both states (WIN0 rows 4-5 + WIN1 rows 8-9 without a
+    save; WIN2 rows 4-9 with one), so their art is never visible
+    once the menu text is drawn; flattening them is what brings
+    the photographic art under the 512-tile ceiling imposed by the
+    BG0 windows at charbase 2 (0x8000). Rows 6-7 keep their full
+    art -- [EDU_FIX_MENU_FAIXA_173] Bug 1 (1.7.3): they are exposed
+    below OPCOES in the menu without a save, and during the fly
+    intro no window is drawn yet. The menu windows still need BG
+    palette 2 (indices 32-47) and palette 15 (indices 240-255),
+    which the art never uses.
   * Fly-toward intro (first entry from the title only, never when
     returning from OPCOES): Treecko appears in battle pose
     (graphics/interface/edu_v06_treecko.*, 64x64, tag 0xE012) at the
@@ -98,7 +103,7 @@ TITLE_ASSETS = {
     "edu_v06_press_start.gbapal": ("graphics/title_screen/edu_v06_press_start.gbapal", 32),
 }
 MENU_ASSETS = {
-    "edu_v06_menu_bg.4bpp.lz": ("graphics/interface/edu_v06_menu_bg.4bpp.lz", 27584),
+    "edu_v06_menu_bg.4bpp.lz": ("graphics/interface/edu_v06_menu_bg.4bpp.lz", 30848),
     "edu_v06_menu_bg.bin.lz": ("graphics/interface/edu_v06_menu_bg.bin.lz", 2048),
     "edu_v06_menu_bg.gbapal": ("graphics/interface/edu_v06_menu_bg.gbapal", 512),
     "edu_v06_rayquaza_fly.4bpp.lz": ("graphics/interface/edu_v06_rayquaza_fly.4bpp.lz", 4096),
