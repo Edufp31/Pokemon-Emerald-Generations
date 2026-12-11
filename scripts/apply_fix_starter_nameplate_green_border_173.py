@@ -91,6 +91,18 @@ Preconditions (checked, fail loudly otherwise)
     (0x1C0 = 14 tiles) and the overworld textbox palette.
   * graphics/text_window/message_box.gbapal: entry 13 == 0x4fe0
     (Birch green) and entry 8 == 0x6546 (old blue, differs).
+    Chain-order correction (CI #118): the .gbapal is NOT a committed
+    file -- it is generated at build time from the committed
+    graphics/text_window/message_box.png (upstream Makefile rule
+    "%.gbapal: %.png ; $(GFX) $< $@", gbagfx), so it only exists after
+    a make. The nameplate step runs before Compile, so in the CI chain
+    the .gbapal is absent and the check above cannot use it. The
+    fallback reads the same 16 entries from the PNG's PLTE chunk
+    (stdlib only, no PIL): entry 13 decodes to 0x4FE0 and entry 8 to
+    0x6546, byte-identical to the .gbapal values. When the .gbapal
+    DOES exist (a tree where a make already ran, as in the original
+    19/19 gate), it is used exactly as before -- the original path is
+    untouched. When neither file exists, the script still FAILs.
   * src/starter_choose.c loads the message-box palette into
     palette 14 (LoadPalette(GetOverworldTextboxPalettePtr(),
     BG_PLTT_ID(14), PLTT_SIZE_4BPP)).
@@ -122,6 +134,7 @@ WINDOW_C = "gflib/window.c"
 TEXT_WINDOW_C = "src/text_window.c"
 TEXT_WINDOW_H = "include/text_window.h"
 MESSAGE_BOX_PAL = "graphics/text_window/message_box.gbapal"
+MESSAGE_BOX_PNG = "graphics/text_window/message_box.png"
 
 # --- A1: forward declaration: nameplate out, dialogue border in --------
 OLD_FWD = "static void ShowBirchNameplate(void);\n"
@@ -405,6 +418,52 @@ def count(content: str, needle: str) -> int:
     return content.count(needle)
 
 
+def read_png_palette_entries(path: Path) -> tuple[int, ...]:
+    """Decode the 16 GBA15 palette entries of an indexed-color PNG.
+
+    Reads only the PLTE chunk (stdlib only, no PIL, no IDAT decode):
+    each 3-byte RGB triple becomes ((B >> 3) << 10) | ((G >> 3) << 5)
+    | (R >> 3), the same conversion gbagfx applies when it generates
+    the .gbapal from this PNG at build time. Used only when the
+    generated .gbapal is absent (CI #118)."""
+    data = path.read_bytes()
+    if len(data) < 8 or data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise SystemExit(
+            f"Palette precondition failed: {MESSAGE_BOX_PNG} is not "
+            "a PNG file")
+    pos = 8
+    plte: bytes | None = None
+    while pos + 8 <= len(data):
+        (length,) = struct.unpack(">I", data[pos:pos + 4])
+        chunk_type = data[pos + 4:pos + 8]
+        start = pos + 8
+        end = start + length
+        if end + 4 > len(data):
+            raise SystemExit(
+                f"Palette precondition failed: {MESSAGE_BOX_PNG} has "
+                "a truncated "
+                f"{chunk_type.decode('ascii', 'replace')} chunk")
+        if chunk_type == b"PLTE":
+            plte = data[start:end]
+            break
+        if chunk_type == b"IEND":
+            break
+        pos = end + 4
+    if plte is None:
+        raise SystemExit(
+            f"Palette precondition failed: {MESSAGE_BOX_PNG} has no "
+            "PLTE chunk (not an indexed-color PNG)")
+    if len(plte) != 48:
+        raise SystemExit(
+            f"Palette precondition failed: {MESSAGE_BOX_PNG} PLTE "
+            f"chunk is {len(plte)} bytes, expected 48 (16 entries)")
+    entries: list[int] = []
+    for i in range(16):
+        r, g, b = plte[i * 3], plte[i * 3 + 1], plte[i * 3 + 2]
+        entries.append(((b >> 3) << 10) | ((g >> 3) << 5) | (r >> 3))
+    return tuple(entries)
+
+
 def patch(root: Path, dry_run: bool) -> str:
     content = read_text(root, TARGET)
     window_c = read_text(root, WINDOW_C)
@@ -427,22 +486,43 @@ def patch(root: Path, dry_run: bool) -> str:
             "Engine precondition failed: LoadMessageBoxGfx in "
             "src/text_window.c does not load gMessageBox_Gfx "
             "(0x1C0 = 14 tiles)")
+    # --- palette: generated .gbapal if present, else the PNG source ---
+    # CI #118: the .gbapal is a build-time product (Makefile
+    # "%.gbapal: %.png", gbagfx) and does not exist in a fresh checkout
+    # -- the nameplate step runs before Compile, so in the CI chain it
+    # is always absent. The committed source, message_box.png, carries
+    # the same 16 entries in its PLTE chunk (entry 13 = 0x4FE0 Birch
+    # green, entry 8 = 0x6546 old blue, verified against the pin).
+    # When the .gbapal DOES exist (a tree where a make already ran),
+    # it is read exactly as before.
     pal_path = root / MESSAGE_BOX_PAL
-    if not pal_path.is_file():
-        raise SystemExit(f"Required palette file not found: {pal_path}")
-    pal_bytes = pal_path.read_bytes()
-    if len(pal_bytes) != 32:
-        raise SystemExit(
-            f"Palette precondition failed: {MESSAGE_BOX_PAL} is "
-            f"{len(pal_bytes)} bytes, expected 32 (16 entries)")
-    entries = struct.unpack("<16H", pal_bytes)
+    pal_source = MESSAGE_BOX_PAL
+    if pal_path.is_file():
+        pal_bytes = pal_path.read_bytes()
+        if len(pal_bytes) != 32:
+            raise SystemExit(
+                f"Palette precondition failed: {MESSAGE_BOX_PAL} is "
+                f"{len(pal_bytes)} bytes, expected 32 (16 entries)")
+        entries = struct.unpack("<16H", pal_bytes)
+    else:
+        png_path = root / MESSAGE_BOX_PNG
+        if not png_path.is_file():
+            raise SystemExit(
+                f"Required palette file not found: {pal_path} "
+                f"(nor the committed source {png_path})")
+        entries = read_png_palette_entries(png_path)
+        pal_source = MESSAGE_BOX_PNG
+        print(f"[OK] Palette source: {MESSAGE_BOX_PNG} (PLTE chunk; "
+              "the .gbapal is build-generated and not present yet)")
     if entries[13] != 0x4FE0:
         raise SystemExit(
-            "Palette precondition failed: message_box.gbapal entry 13 "
+            "Palette precondition failed: "
+            f"{pal_source} entry 13 "
             f"is 0x{entries[13]:04X}, expected 0x4FE0 (Birch green)")
     if entries[8] != 0x6546:
         raise SystemExit(
-            "Palette precondition failed: message_box.gbapal entry 8 "
+            "Palette precondition failed: "
+            f"{pal_source} entry 8 "
             f"is 0x{entries[8]:04X}, expected 0x6546 (old blue)")
     if "LoadPalette(GetOverworldTextboxPalettePtr(), BG_PLTT_ID(14), PLTT_SIZE_4BPP);" not in content:
         raise SystemExit(
@@ -451,7 +531,8 @@ def patch(root: Path, dry_run: bool) -> str:
             "would not render green")
     print("[OK] Engine preconditions hold (CallWindowFunction passes "
           "paletteNum, LoadMessageBoxGfx loads 14 tiles, pal 14 = "
-          "message-box palette, entry 13 = Birch green 0x4FE0)")
+          "message-box palette, entry 13 = Birch green 0x4FE0; "
+          f"palette read from {pal_source})")
 
     # --- already applied / partial state ---------------------------------
     if MARKER in content:
