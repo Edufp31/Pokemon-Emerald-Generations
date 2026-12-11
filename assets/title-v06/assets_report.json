@@ -24,9 +24,9 @@
     },
     "flattened_row_palette_indices": [
       56,
+      22,
       27,
-      88,
-      131
+      61
     ],
     "flattened_tile_rows": [
       4,
@@ -71,7 +71,7 @@
       255
     ],
     "sha256": {
-      "edu_v06_menu_bg.4bpp.lz": "150dcd346211ab40dc74ebcd3b77317436c38317d549acb853eccd1e0ed80b9c",
+      "edu_v06_menu_bg.4bpp.lz": "bc26de7df0e2ff37cbffb41c27fa118ede61e0ec12893657e88228f72c68868d",
       "edu_v06_menu_bg.bin.lz": "cb132d93102529fd33f84432dbf61aa1635bbd0cac8c5e8caad6760c5941f619",
       "edu_v06_menu_bg.gbapal": "825913bd60442f36386e160734e124ae4038546c8951f9d9d2acfc6b977c1201"
     },
@@ -150,22 +150,22 @@
   "edu_v06_title_bg": {
     "charblocks_spanned": 3,
     "files": {
-      "edu_v06_title_bg.4bpp.lz": 29704,
+      "edu_v06_title_bg.4bpp.lz": 30024,
       "edu_v06_title_bg.bin.lz": 1468,
       "edu_v06_title_bg.gbapal": 512
     },
     "flattened_row_palette_indices": [],
     "flattened_tile_rows": [],
     "flip_dedup": false,
-    "palette_entries_used": 256,
+    "palette_entries_used": 232,
     "palette_reserved_indices": [],
     "sha256": {
-      "edu_v06_title_bg.4bpp.lz": "7e5178a74e3b8165f1228800370fef834ffef9f5055760f2901c075212b87538",
+      "edu_v06_title_bg.4bpp.lz": "a46850ff33faa6c41bd8dd7f62267976f47e4ffa51461b78639b2217b607d5df",
       "edu_v06_title_bg.bin.lz": "f30dbe16f3de1de6fac68bf800a38b548d8ecb7d8ca7f0187ca25a928f07b9eb",
-      "edu_v06_title_bg.gbapal": "6963533c87639fe837bb9894a9cdc2bc445b4bdba6453d8c06dcc0af3d99898e"
+      "edu_v06_title_bg.gbapal": "126e6e21c6cbcbe0c51708c0b29d7a96c1689cb1d7c9c52b3418169d1226f505"
     },
     "source": "_title_painted_tmp.png",
-    "source_distinct_colours": 338,
+    "source_distinct_colours": 256,
     "tile_bytes": 38272,
     "tilemap_bytes": 2048,
     "tiles": 598,
