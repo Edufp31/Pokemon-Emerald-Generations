@@ -80,7 +80,16 @@ Preconditions (checked, fail loudly otherwise)
     (HandleAction_UseMove), megaRequested em include/battle.h e
     GetMegaEvolutionTargetSpecies em src/pokemon.c.
   * O formato-base (Task_ShinyStars) presente e intacto.
-  * Cada ancora ocorre exatamente uma vez.
+  * Cada ancora ocorre exatamente uma vez. A ancora de
+    include/battle.h e state-aware desde a correcao da CI #121:
+    na cadeia real este passo (YAML 137) roda ANTES do A-01 v2
+    (YAML 142), entao a linha do megaUsed ainda nao tem o
+    comentario "// A-01: ..." -- as duas formas (com e sem o
+    comentario) sao aceitas, preservando a forma encontrada; o
+    A-01 v2 depois ancora na linha sem comentario e acrescenta o
+    comentario normalmente. (O gate local original tinha o A-01
+    ja aplicado, por isso a ancora so-com-comentario passava la
+    e falhava na CI: "expected 1 occurrence(s), found 0".)
   * Todas as substituicoes sao calculadas em memoria primeiro;
     nada e escrito ate todas conferirem.
 
@@ -291,19 +300,47 @@ OLD_SHINY_WAIT = """static void Task_ShinyStars_Wait(u8 taskId)
 }
 """
 
-# (file, old, new, expected_count, label)
+# include/battle.h anchor, state-aware (CI #121): in the real chain
+# this step (YAML 137) runs BEFORE the A-01 v2 (YAML 142) that adds
+# the "// A-01: ..." comment to the megaUsed line, so both forms are
+# accepted and the found form is preserved. The A-01 v2 later anchors
+# on the bare line and adds its comment as usual.
+BATTLE_H_ANCHOR_BARE = (
+    "    u8 megaUsed[NUM_BATTLE_SIDES];\n"
+    "    u8 megaRequested[MAX_BATTLERS_COUNT];\n"
+)
+BATTLE_H_ANCHOR_A01 = (
+    "    u8 megaUsed[NUM_BATTLE_SIDES]; // A-01: flag por lado "
+    "(nonzero = Mega ja usada na batalha); nao e bitmask por battler\n"
+    "    u8 megaRequested[MAX_BATTLERS_COUNT];\n"
+)
+BATTLE_H_TIMER_LINE = (
+    "    u8 megaTransformTimer; // EDU_MEGA_TRANSFORM_ANIM_173: "
+    "contador da pausa da transformacao (0 = sem pausa); zerado "
+    "por batalha (BattleStruct e AllocZeroed)\n"
+)
+
+
+def patch_battle_h(content: str) -> str:
+    bare = content.count(BATTLE_H_ANCHOR_BARE)
+    a01 = content.count(BATTLE_H_ANCHOR_A01)
+    if bare + a01 != 1:
+        raise SystemExit(
+            "Patch safety check failed for BattleStruct: "
+            "megaTransformTimer field: expected 1 occurrence(s) of "
+            "the megaUsed/megaRequested pair (with or without the "
+            f"A-01 comment), found {bare} bare + {a01} with comment")
+    anchor = BATTLE_H_ANCHOR_BARE if bare else BATTLE_H_ANCHOR_A01
+    form = "sem comentario A-01 (cadeia real, pre-142)" if bare \
+        else "com comentario A-01 (pos-142)"
+    print(f"[OK] BattleStruct: megaTransformTimer field "
+          f"({FILE_BATTLE_H}, forma {form})")
+    return content.replace(anchor, anchor + BATTLE_H_TIMER_LINE, 1)
+
+
+# (file, old, new, expected_count, label) -- the battle.h edit is
+# state-aware and handled by patch_battle_h() above.
 PATCHES: list[tuple[str, str, str, int, str]] = [
-    # --- include/battle.h: the stall counter field ------------------
-    (
-        FILE_BATTLE_H,
-        "    u8 megaUsed[NUM_BATTLE_SIDES]; // A-01: flag por lado (nonzero = Mega ja usada na batalha); nao e bitmask por battler\n"
-        "    u8 megaRequested[MAX_BATTLERS_COUNT];\n",
-        "    u8 megaUsed[NUM_BATTLE_SIDES]; // A-01: flag por lado (nonzero = Mega ja usada na batalha); nao e bitmask por battler\n"
-        "    u8 megaRequested[MAX_BATTLERS_COUNT];\n"
-        "    u8 megaTransformTimer; // EDU_MEGA_TRANSFORM_ANIM_173: contador da pausa da transformacao (0 = sem pausa); zerado por batalha (BattleStruct e AllocZeroed)\n",
-        1,
-        "BattleStruct: megaTransformTimer field",
-    ),
     # --- src/battle_anim_throw.c: forward declarations --------------
     (
         FILE_THROW,
@@ -480,6 +517,7 @@ def patch(root: Path, dry_run: bool) -> str:
         FILE_THROW: throw,
         FILE_UTIL: util,
     }
+    contents[FILE_BATTLE_H] = patch_battle_h(contents[FILE_BATTLE_H])
     for path, old, new, expected, label in PATCHES:
         contents[path] = replace_exact(contents[path], old, new,
                                        expected, label)

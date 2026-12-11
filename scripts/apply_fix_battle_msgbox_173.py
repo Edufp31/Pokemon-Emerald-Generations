@@ -53,6 +53,18 @@ ITEM 2 -- the battle message box background is ugly.
 Stdlib-only, fail-high, idempotent: a second run prints SKIP and
 exits 0. --dry-run verifies anchors and measurements and writes
 nothing. Nothing is written unless every precondition passes.
+
+Chain-order correction (latent failure found after CI #121, same
+class as CI #118): textbox.4bpp is a BUILD PRODUCT (gbagfx generates
+it from textbox.png at make time, step 159) and does not exist in
+the pin, so at step 150 the "untouched files" check cannot require
+it on disk. The check is state-aware: if textbox.4bpp exists, hash
+it exactly as before; if it does not, derive the 4bpp bytes from
+textbox.png in memory (stdlib PNG decode + 8x8 tile packing, the
+same deterministic conversion gbagfx performs -- measured: the
+derived bytes hash to the expected 4d33e7b1...) and hash those.
+Either way the tiles must match the expected SHA, so a textbox.png
+altered by an earlier step still fails high.
 """
 
 from __future__ import annotations
@@ -60,7 +72,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import re
+import struct
 import sys
+import zlib
 from pathlib import Path
 
 MARKER = "EDU_FIX_BATTLE_MSGBOX_173"
@@ -72,6 +86,7 @@ PAL0_REL = "graphics/battle_interface/textbox_0.pal"
 PAL1_REL = "graphics/battle_interface/textbox_1.pal"
 TILEMAP_REL = "graphics/battle_interface/textbox_map.bin"
 TILES_REL = "graphics/battle_interface/textbox.4bpp"
+TILES_PNG_REL = "graphics/battle_interface/textbox.png"
 CHARMAP_REL = "charmap.txt"
 FONTS_REL = "src/fonts.c"
 
@@ -349,15 +364,111 @@ def parse_pal(pal_text: str) -> list[tuple[int, int, int]]:
     return colors
 
 
+def png_to_4bpp(data: bytes) -> bytes:
+    """Derive the gbagfx 4bpp bytes of an indexed 4-bit PNG in memory
+    (stdlib only): unfilter the scanlines, then pack 8x8 tiles
+    row-major, low nibble = left pixel -- the deterministic
+    conversion `make` performs when generating the .4bpp."""
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        fail(f"{TILES_PNG_REL} is not a PNG")
+    pos = 8
+    ihdr = None
+    idat = b""
+    while pos + 8 <= len(data):
+        length = struct.unpack(">I", data[pos:pos + 4])[0]
+        kind = data[pos + 4:pos + 8]
+        chunk = data[pos + 8:pos + 8 + length]
+        if len(chunk) != length:
+            fail(f"{TILES_PNG_REL}: truncated {kind!r} chunk")
+        if kind == b"IHDR":
+            ihdr = struct.unpack(">IIBBBBB", chunk)
+        elif kind == b"IDAT":
+            idat += chunk
+        pos += 12 + length
+    if ihdr is None or not idat:
+        fail(f"{TILES_PNG_REL}: missing IHDR or IDAT chunk")
+    width, height, bit_depth, color_type, _comp, _filt, interlace = ihdr
+    if bit_depth != 4 or color_type != 3 or interlace != 0:
+        fail(f"{TILES_PNG_REL}: expected indexed 4-bit non-interlaced "
+             f"PNG, got bit depth {bit_depth}, color type {color_type}, "
+             f"interlace {interlace}")
+    if width % 8 or height % 8:
+        fail(f"{TILES_PNG_REL}: {width}x{height} is not a multiple of 8")
+    try:
+        raw = zlib.decompress(idat)
+    except zlib.error as exc:
+        fail(f"{TILES_PNG_REL}: IDAT does not decompress ({exc})")
+    stride = (width * bit_depth + 7) // 8
+    if len(raw) != height * (stride + 1):
+        fail(f"{TILES_PNG_REL}: decompressed {len(raw)} bytes, expected "
+             f"{height * (stride + 1)}")
+    rows = []
+    prev = bytearray(stride)
+    i = 0
+    for _y in range(height):
+        filt = raw[i]
+        i += 1
+        cur = bytearray(raw[i:i + stride])
+        i += stride
+        for x in range(stride):
+            a = cur[x - 1] if x >= 1 else 0
+            b = prev[x]
+            c = prev[x - 1] if x >= 1 else 0
+            if filt == 1:
+                cur[x] = (cur[x] + a) & 0xFF
+            elif filt == 2:
+                cur[x] = (cur[x] + b) & 0xFF
+            elif filt == 3:
+                cur[x] = (cur[x] + (a + b) // 2) & 0xFF
+            elif filt == 4:
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                pred = a if (pa <= pb and pa <= pc) else (b if pb <= pc
+                                                           else c)
+                cur[x] = (cur[x] + pred) & 0xFF
+            elif filt != 0:
+                fail(f"{TILES_PNG_REL}: unknown PNG filter {filt}")
+        rows.append(bytes(cur))
+        prev = cur
+
+    def px(x: int, y: int) -> int:
+        byte = rows[y][x // 2]
+        return (byte >> 4) if x % 2 == 0 else (byte & 0xF)
+
+    out = bytearray()
+    for ty in range(height // 8):
+        for tx in range(width // 8):
+            for y in range(8):
+                for xb in range(4):
+                    lo = px(tx * 8 + xb * 2, ty * 8 + y)
+                    hi = px(tx * 8 + xb * 2 + 1, ty * 8 + y)
+                    out.append(lo | (hi << 4))
+    return bytes(out)
+
+
 def check_untouched(root: Path) -> None:
+    tiles_source = TILES_REL
     for rel, expected in UNTOUCHED.items():
-        actual = sha256_bytes(read_bytes(root, rel))
+        if rel == TILES_REL and not (root / rel).is_file():
+            # textbox.4bpp is build-generated (make, step 159) and does
+            # not exist yet at step 150: derive the same bytes from
+            # the committed textbox.png instead of requiring the file.
+            png_path = root / TILES_PNG_REL
+            if not png_path.is_file():
+                fail(f"Required file not found: {root / rel} "
+                     f"(nor its source {png_path})")
+            tiles_source = f"{TILES_PNG_REL} (derived 4bpp in memory; " \
+                           "the .4bpp is build-generated and not " \
+                           "present yet)"
+            actual = sha256_bytes(png_to_4bpp(png_path.read_bytes()))
+        else:
+            actual = sha256_bytes(read_bytes(root, rel))
         if actual != expected:
             fail(f"Untouched file changed: {rel} (sha256 {actual[:16]}..., "
                  f"expected {expected[:16]}...) -- the tree is not in the "
                  "expected state")
     print("[OK] Untouched files byte-identical: textbox_1.pal, "
-          "textbox_map.bin, textbox.4bpp")
+          f"textbox_map.bin, textbox tiles (read from {tiles_source})")
 
 
 def patch(root: Path, dry_run: bool) -> str:
