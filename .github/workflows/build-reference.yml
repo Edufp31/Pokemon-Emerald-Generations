@@ -519,13 +519,17 @@ jobs:
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/fix_item_descriptions_109px_172.py" --repo "$GITHUB_WORKSPACE/upstream"
 
-      - name: "1.7.4: Fix 40 Mega Stone descriptions (2 linhas, 90 px)"
-        run: |
-          python3 "$GITHUB_WORKSPACE/scripts/fix_mega_stone_descriptions_173.py" --repo "$GITHUB_WORKSPACE/upstream"
-
+      # CI #120 (2026-12-11): ordem corrigida — a Fatia 4 v6 expande a
+      # gMegaEvolutionTable para 40 entradas; o passo das descricoes
+      # exige 40 entradas, entao ele roda DEPOIS da Fatia 4 (antes era
+      # o contrario e falhava com "gMegaEvolutionTable com 1 entradas").
       - name: "1.7: Apply Mega Fatia 4 v6"
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_mega_fatia4_v6.py" --root "$GITHUB_WORKSPACE/upstream"
+
+      - name: "1.7.4: Fix 40 Mega Stone descriptions (2 linhas, 90 px)"
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/fix_mega_stone_descriptions_173.py" --repo "$GITHUB_WORKSPACE/upstream"
 
       - name: "1.7: Apply Mega Fatia 5 assets"
         run: |
