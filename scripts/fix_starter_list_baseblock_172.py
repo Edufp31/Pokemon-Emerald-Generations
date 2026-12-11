@@ -37,6 +37,19 @@ posicao na tela e tilemapLeft/tilemapTop, que nao mudam).
 Posicao sugerida no workflow da 1.7.2: depois do passo do fix do
 Bug 01 (Start menu v2), junto com os demais fixes da 1.7.2.
 
+Chain-order correction (CI #119): na cadeia da 1.7.4 o passo do
+nameplate (YAML 72, apply_fix_starter_nameplate_green_border_173.py)
+roda ANTES deste (YAML 92) e reescreve o comentario do packing em
+src/starter_choose.c -- "nameplate 0x0274 (20)" vira "msg-box frame
+0x0274 (14)" e "Total 506 tiles" vira "Total 500 tiles". A v1 deste
+script ancorava o comentario de packing so na variante pre-nameplate
+(Total 506) e falhava com fail-high na cadeia real (CI #119, run
+48721044520), embora a edicao do baseBlock continuasse aplicavel.
+A v2 aceita as DUAS variantes reais da arvore (Total 506 e Total 500,
+lista ainda em 0x02EB) e preserva o total encontrado na saida -- so
+o "highest tile" muda para 0x02EA, como na v1. O caminho original
+(arvore sem o nameplate aplicado, Total 506) continua intacto.
+
 Uso:
     python3 fix_starter_list_baseblock_172.py --repo <raiz> [--dry-run] [--check]
 """
@@ -50,12 +63,14 @@ MARKER_PACKING = "EDU_STARTER_LIST_PACKING_172"
 
 
 class Edit:
-    def __init__(self, label, path, marker, olds, new):
+    def __init__(self, label, path, marker, variants):
         self.label = label
         self.path = path
         self.marker = marker
-        self.olds = olds
-        self.new = new
+        # variants: list of (old, new) -- one per accepted tree state.
+        # v2 (CI #119): the packing comment has two real variants
+        # (pre/post nameplate); each keeps its own total in the output.
+        self.variants = variants
 
 
 EDITS = [
@@ -63,7 +78,7 @@ EDITS = [
         "starter-list-baseblock",
         "src/starter_choose.c",
         MARKER,
-        [
+        [(
             "    .width = 13,\n"
             "    .height = 10,\n"
             "    .paletteNum = 14,\n"
@@ -71,30 +86,47 @@ EDITS = [
             "};\n"
             "\n"
             "static const struct WindowTemplate sWindowTemplate_Preview =",
-        ],
-        "    .width = 13,\n"
-        "    .height = 10,\n"
-        "    .paletteNum = 14,\n"
-        "    .baseBlock = 0x008E // " + MARKER + "\n"
-        "};\n"
-        "\n"
-        "static const struct WindowTemplate sWindowTemplate_Preview =",
+            "    .width = 13,\n"
+            "    .height = 10,\n"
+            "    .paletteNum = 14,\n"
+            "    .baseBlock = 0x008E // " + MARKER + "\n"
+            "};\n"
+            "\n"
+            "static const struct WindowTemplate sWindowTemplate_Preview =",
+        )],
     ),
     Edit(
         "starter-packing-comment",
         "src/starter_choose.c",
         MARKER_PACKING,
         [
-            "// 0x0288 (99), starter list 0x02EB (130), preview 0x0001 (132),\n"
-            "// frame tiles 0x0085 (9). Total 506 tiles; highest tile 0x036C.",
+            # Variant A: pre-nameplate tree (CI #112, 1.7.3) -- Total 506.
+            (
+                "// 0x0288 (99), starter list 0x02EB (130), preview 0x0001 (132),\n"
+                "// frame tiles 0x0085 (9). Total 506 tiles; highest tile 0x036C.",
+                "// 0x0288 (99), starter list 0x008E (130), preview 0x0001 (132),\n"
+                "// frame tiles 0x0085 (9). Total 506 tiles; highest tile 0x02EA.\n"
+                "// " + MARKER_PACKING + " (Bug 01 estendido, 1.7.2): a lista estava em 0x02EB\n"
+                "// (VRAM 0xDD60-0xEDA0), que invadia o tilemap do BG2 do campo\n"
+                "// (0xE000) e parte do BG1 (0xE800). A tela volta por savedCallback\n"
+                "// (CB2_Overworld), sem redesenhar o mapa. Em 0x008E a lista vai\n"
+                "// para 0x91C0-0xA200, abaixo dos tilemaps do campo.",
+            ),
+            # Variant B: post-nameplate tree (CI #119, 1.7.4) -- Total 500.
+            # The nameplate (YAML 72) rewrote the packing comment before
+            # this step (YAML 92) runs; only the total differs from A.
+            (
+                "// 0x0288 (99), starter list 0x02EB (130), preview 0x0001 (132),\n"
+                "// frame tiles 0x0085 (9). Total 500 tiles; highest tile 0x036C.",
+                "// 0x0288 (99), starter list 0x008E (130), preview 0x0001 (132),\n"
+                "// frame tiles 0x0085 (9). Total 500 tiles; highest tile 0x02EA.\n"
+                "// " + MARKER_PACKING + " (Bug 01 estendido, 1.7.2): a lista estava em 0x02EB\n"
+                "// (VRAM 0xDD60-0xEDA0), que invadia o tilemap do BG2 do campo\n"
+                "// (0xE000) e parte do BG1 (0xE800). A tela volta por savedCallback\n"
+                "// (CB2_Overworld), sem redesenhar o mapa. Em 0x008E a lista vai\n"
+                "// para 0x91C0-0xA200, abaixo dos tilemaps do campo.",
+            ),
         ],
-        "// 0x0288 (99), starter list 0x008E (130), preview 0x0001 (132),\n"
-        "// frame tiles 0x0085 (9). Total 506 tiles; highest tile 0x02EA.\n"
-        "// " + MARKER_PACKING + " (Bug 01 estendido, 1.7.2): a lista estava em 0x02EB\n"
-        "// (VRAM 0xDD60-0xEDA0), que invadia o tilemap do BG2 do campo\n"
-        "// (0xE000) e parte do BG1 (0xE800). A tela volta por savedCallback\n"
-        "// (CB2_Overworld), sem redesenhar o mapa. Em 0x008E a lista vai\n"
-        "// para 0x91C0-0xA200, abaixo dos tilemaps do campo.",
     ),
 ]
 
@@ -103,9 +135,9 @@ def apply_edit(content, edit):
     """Aplica uma edicao. Retorna (novo, status): applied/skip/fail."""
     if edit.marker in content:
         return content, "skip"
-    for old in edit.olds:
+    for old, new in edit.variants:
         if content.count(old) == 1:
-            return content.replace(old, edit.new, 1), "applied"
+            return content.replace(old, new, 1), "applied"
     return content, "fail"
 
 
@@ -151,7 +183,7 @@ def check_all(contents):
             results.append((edit.label, "applied"))
             continue
         ok = False
-        appliable = any(content.count(old) == 1 for old in edit.olds)
+        appliable = any(content.count(old) == 1 for old, _ in edit.variants)
         results.append((edit.label, "appliable" if appliable else "fail"))
     return ok, results
 
