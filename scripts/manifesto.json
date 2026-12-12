@@ -1,0 +1,751 @@
+{
+  "fonte": "Soul Gold v1.2.1 (eemeliri/soulgold, tag 1.2.1)",
+  "procedencia": "Redesenhos dos proprios autores da Soul Gold no estilo DS (mesmo traco do Definitivo). NAO sao sprites oficiais da Nintendo (correcao do Eduardo, 2026-12-11 01:34 BRT). Uso coberto pela autorizacao do autor.",
+  "reserva": "Definitivo NAO tem Megas (0/41); reserva para as Megas = pacotes de redesenho do Gemini, lotes 01-10 em grafica-18/scratch-mega-sprites-redesenho/ (decisao do Eduardo, 2026-12-11 01:34 BRT).",
+  "formas": [
+    {
+      "slug_soul_gold": "blaziken",
+      "indice_soul_gold": 928,
+      "id_nosso": 416,
+      "constante": "SPECIES_BLAZIKEN_MEGA",
+      "especie_base": "Blaziken",
+      "pasta": "graphics/pokemon/blaziken_mega/",
+      "geracao_base": 3,
+      "quadros_frente": 1,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "pernas erradas, chamas ausentes",
+      "arquivos": {
+        "anim_front.png": "8e52a15dcd158258780fb8dc6a6ea62e",
+        "back.png": "8368cbaae6fe28be3e97d52c4bceac3a",
+        "normal.pal": "a99add2651b1da62ebc065f76131984a",
+        "shiny.pal": "af5120ae2dca2b010416c206ce5bda1a"
+      }
+    },
+    {
+      "slug_soul_gold": "sceptile",
+      "indice_soul_gold": 927,
+      "id_nosso": 417,
+      "constante": "SPECIES_SCEPTILE_MEGA",
+      "especie_base": "Sceptile",
+      "pasta": "graphics/pokemon/sceptile_mega/",
+      "geracao_base": 3,
+      "quadros_frente": 1,
+      "veredito_auditoria": "confirmada",
+      "defeito_ou_confirmacao": "certa na auditoria",
+      "arquivos": {
+        "anim_front.png": "5c1dea14d0ea9351a40acf32d31fa1df",
+        "back.png": "e77efefc99a113dde838c7cf02b9b8bd",
+        "normal.pal": "2053cf43a7b9ccaae4708e01825a226c",
+        "shiny.pal": "bbbdee4cad1a9c6328cefee629466208"
+      }
+    },
+    {
+      "slug_soul_gold": "swampert",
+      "indice_soul_gold": 929,
+      "id_nosso": 418,
+      "constante": "SPECIES_SWAMPERT_MEGA",
+      "especie_base": "Swampert",
+      "pasta": "graphics/pokemon/swampert_mega/",
+      "geracao_base": 3,
+      "quadros_frente": 1,
+      "veredito_auditoria": "confirmada",
+      "defeito_ou_confirmacao": "certa na auditoria",
+      "arquivos": {
+        "anim_front.png": "8a7cad7503758a28e3bbea37b0c0d22a",
+        "back.png": "b999175cd02c74ad13a4292e7dc95314",
+        "normal.pal": "96c907fae7e9c102ccf01cf9ce3ac139",
+        "shiny.pal": "d3a9e8ee5d95ca6d826bf8cec601015a"
+      }
+    },
+    {
+      "slug_soul_gold": "gardevoir",
+      "indice_soul_gold": 930,
+      "id_nosso": 419,
+      "constante": "SPECIES_GARDEVOIR_MEGA",
+      "especie_base": "Gardevoir",
+      "pasta": "graphics/pokemon/gardevoir_mega/",
+      "geracao_base": 3,
+      "quadros_frente": 1,
+      "veredito_auditoria": "confirmada",
+      "defeito_ou_confirmacao": "certa na auditoria",
+      "arquivos": {
+        "anim_front.png": "3343708eb1dddb7db31da2ab24478849",
+        "back.png": "623a0b73a2f9db9e32344ae3172963ba",
+        "normal.pal": "299157256db9dd29cc4ac33c977abd34",
+        "shiny.pal": "08b8373110c42d08ed216df6a631b0bc"
+      }
+    },
+    {
+      "slug_soul_gold": "sableye",
+      "indice_soul_gold": 931,
+      "id_nosso": 420,
+      "constante": "SPECIES_SABLEYE_MEGA",
+      "especie_base": "Sableye",
+      "pasta": "graphics/pokemon/sableye_mega/",
+      "geracao_base": 3,
+      "quadros_frente": 1,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "rubi gigante ausente",
+      "arquivos": {
+        "anim_front.png": "c2c7913da8730b22054b1f2e818407da",
+        "back.png": "539f847038220fd435bfd542f82e9c1d",
+        "normal.pal": "d5e14e7f832dd9f0cf05f773370a38d2",
+        "shiny.pal": "537fdb107878b7a984a02cf9e3ee7258"
+      }
+    },
+    {
+      "slug_soul_gold": "mawile",
+      "indice_soul_gold": 932,
+      "id_nosso": 421,
+      "constante": "SPECIES_MAWILE_MEGA",
+      "especie_base": "Mawile",
+      "pasta": "graphics/pokemon/mawile_mega/",
+      "geracao_base": 3,
+      "quadros_frente": 1,
+      "veredito_auditoria": "confirmada",
+      "defeito_ou_confirmacao": "certa na auditoria",
+      "arquivos": {
+        "anim_front.png": "27aecbd0b022e6ddc9e4a3c31c4ea8b2",
+        "back.png": "73143613e2516376e10270d43838a897",
+        "normal.pal": "518ab325ee0bfc6437ca32c7c690eeff",
+        "shiny.pal": "73ec282e7062680b60e4a97f2ca2dbee"
+      }
+    },
+    {
+      "slug_soul_gold": "aggron",
+      "indice_soul_gold": 933,
+      "id_nosso": 422,
+      "constante": "SPECIES_AGGRON_MEGA",
+      "especie_base": "Aggron",
+      "pasta": "graphics/pokemon/aggron_mega/",
+      "geracao_base": 3,
+      "quadros_frente": 1,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "cinza do normal; certo prateado",
+      "arquivos": {
+        "anim_front.png": "d10bcab07bb7d7618b692d5d8aa56e38",
+        "back.png": "dfa53f4fcfe77dd000a0b03f498c0ced",
+        "normal.pal": "7f58b646ef22c15b469f04eb2043ad3b",
+        "shiny.pal": "97a554dc7c245eb48a5ea463cc187e0a"
+      }
+    },
+    {
+      "slug_soul_gold": "medicham",
+      "indice_soul_gold": 934,
+      "id_nosso": 423,
+      "constante": "SPECIES_MEDICHAM_MEGA",
+      "especie_base": "Medicham",
+      "pasta": "graphics/pokemon/medicham_mega/",
+      "geracao_base": 3,
+      "quadros_frente": 1,
+      "veredito_auditoria": "confirmada",
+      "defeito_ou_confirmacao": "certa na auditoria",
+      "arquivos": {
+        "anim_front.png": "36e5f9f759357ab7d751655d274c6291",
+        "back.png": "e2755232f96a864f5edb543b8b1cfab7",
+        "normal.pal": "0512025f5faf5e37974cd040f4ed8b69",
+        "shiny.pal": "0854881eabab827fa464bf7b9aa44e42"
+      }
+    },
+    {
+      "slug_soul_gold": "manectric",
+      "indice_soul_gold": 935,
+      "id_nosso": 424,
+      "constante": "SPECIES_MANECTRIC_MEGA",
+      "especie_base": "Manectric",
+      "pasta": "graphics/pokemon/manectric_mega/",
+      "geracao_base": 3,
+      "quadros_frente": 1,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "juba lima pequena; certa amarela grande",
+      "arquivos": {
+        "anim_front.png": "468cf245dc73ac759b6cedf1b02104f6",
+        "back.png": "d26ca7bc07c46779ea6fad74c937be5e",
+        "normal.pal": "6dad29f95a16b2135e79f22ab28d4a90",
+        "shiny.pal": "2a8d76db62700b72b29fa10e7b9c264c"
+      }
+    },
+    {
+      "slug_soul_gold": "sharpedo",
+      "indice_soul_gold": 936,
+      "id_nosso": 425,
+      "constante": "SPECIES_SHARPEDO_MEGA",
+      "especie_base": "Sharpedo",
+      "pasta": "graphics/pokemon/sharpedo_mega/",
+      "geracao_base": 3,
+      "quadros_frente": 1,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "teal; certo azul escuro",
+      "arquivos": {
+        "anim_front.png": "46644fb3010b3cd7a23a90ae3e2dd36c",
+        "back.png": "d8c420767b51a1537231664173fb4b14",
+        "normal.pal": "21bb194117151d9f8e4bc41aa020e08f",
+        "shiny.pal": "6b241caf07029a903fdd94c2aac33b0f"
+      }
+    },
+    {
+      "slug_soul_gold": "camerupt",
+      "indice_soul_gold": 937,
+      "id_nosso": 426,
+      "constante": "SPECIES_CAMERUPT_MEGA",
+      "especie_base": "Camerupt",
+      "pasta": "graphics/pokemon/camerupt_mega/",
+      "geracao_base": 3,
+      "quadros_frente": 1,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "marcas \"000\" inexistentes no oficial",
+      "arquivos": {
+        "anim_front.png": "bc9dd69daaf49194ccf0b8ac70f0f697",
+        "back.png": "59e4b7069be9281bd79c60e34e9b24c1",
+        "normal.pal": "6d6dabf51175d6ac387f8a7071ba0d38",
+        "shiny.pal": "e7d27db0091db535651bf9a19aa1eb81"
+      }
+    },
+    {
+      "slug_soul_gold": "altaria",
+      "indice_soul_gold": 938,
+      "id_nosso": 427,
+      "constante": "SPECIES_ALTARIA_MEGA",
+      "especie_base": "Altaria",
+      "pasta": "graphics/pokemon/altaria_mega/",
+      "geracao_base": 3,
+      "quadros_frente": 1,
+      "veredito_auditoria": "confirmada",
+      "defeito_ou_confirmacao": "certa na auditoria",
+      "arquivos": {
+        "anim_front.png": "f447383cc29d24a82c9322f372be841a",
+        "back.png": "b63775d76bafc4b7f92b3467cf3d5676",
+        "normal.pal": "1e749fb41a4663c888278915e69568c8",
+        "shiny.pal": "7a6d0d17c97c079466bc7f5c2cc2f648"
+      }
+    },
+    {
+      "slug_soul_gold": "banette",
+      "indice_soul_gold": 939,
+      "id_nosso": 428,
+      "constante": "SPECIES_BANETTE_MEGA",
+      "especie_base": "Banette",
+      "pasta": "graphics/pokemon/banette_mega/",
+      "geracao_base": 3,
+      "quadros_frente": 1,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "sem ziper, olhos errados",
+      "arquivos": {
+        "anim_front.png": "35ce7267ea8e572d5481e247e9308b62",
+        "back.png": "6e23bc33cbfe0576f0b84ec8fd7788dd",
+        "normal.pal": "2abb3ab6eb20e86bceb850adcae5bbf4",
+        "shiny.pal": "f639a44789c3dfbabb73f6cbd567709a"
+      }
+    },
+    {
+      "slug_soul_gold": "absol",
+      "indice_soul_gold": 940,
+      "id_nosso": 429,
+      "constante": "SPECIES_ABSOL_MEGA",
+      "especie_base": "Absol",
+      "pasta": "graphics/pokemon/absol_mega/",
+      "geracao_base": 3,
+      "quadros_frente": 1,
+      "veredito_auditoria": "confirmada",
+      "defeito_ou_confirmacao": "certa na auditoria",
+      "arquivos": {
+        "anim_front.png": "fd9d5a975c4d303bf35b61c50b004089",
+        "back.png": "db6a8fa15a94a58a59630baf2e0374a1",
+        "normal.pal": "d3fd55dbf5bd083011ee44b01a77cba7",
+        "shiny.pal": "d6df29c8e2903b3662f4e54d6dec0d97"
+      }
+    },
+    {
+      "slug_soul_gold": "glalie",
+      "indice_soul_gold": 941,
+      "id_nosso": 430,
+      "constante": "SPECIES_GLALIE_MEGA",
+      "especie_base": "Glalie",
+      "pasta": "graphics/pokemon/glalie_mega/",
+      "geracao_base": 3,
+      "quadros_frente": 1,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "boca pequena; certa enorme",
+      "arquivos": {
+        "anim_front.png": "d7f2d2bc49ae1f24dac49f61c24685fe",
+        "back.png": "58f8789bbb833bae4490c356057a8632",
+        "normal.pal": "543b9018893fc7ef17e36c9e587434d1",
+        "shiny.pal": "7d369c58e5efed13be12a36055cdba3d"
+      }
+    },
+    {
+      "slug_soul_gold": "salamence",
+      "indice_soul_gold": 942,
+      "id_nosso": 431,
+      "constante": "SPECIES_SALAMENCE_MEGA",
+      "especie_base": "Salamence",
+      "pasta": "graphics/pokemon/salamence_mega/",
+      "geracao_base": 3,
+      "quadros_frente": 1,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "roxo/laranja; certo teal/vermelho",
+      "arquivos": {
+        "anim_front.png": "42f99a2df90b361c1fb71bc95ce63b94",
+        "back.png": "824e338656781a44f9425c38b16d9872",
+        "normal.pal": "5f92751179456093e3b70664e72deaed",
+        "shiny.pal": "8cd0fb7b665cd0f9e387623fb7a3713e"
+      }
+    },
+    {
+      "slug_soul_gold": "metagross",
+      "indice_soul_gold": 943,
+      "id_nosso": 432,
+      "constante": "SPECIES_METAGROSS_MEGA",
+      "especie_base": "Metagross",
+      "pasta": "graphics/pokemon/metagross_mega/",
+      "geracao_base": 3,
+      "quadros_frente": 1,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "X prateado; certo dourado (e X vermelho nas costas)",
+      "arquivos": {
+        "anim_front.png": "f34bb67b05f4c5923573bf81b279f030",
+        "back.png": "75bf118ac1c994418ac015e0bc52307d",
+        "normal.pal": "a3f45ae6f1fd95a643abcfb35d29d4f0",
+        "shiny.pal": "1516fd02577279c74e0251154d951a61"
+      }
+    },
+    {
+      "slug_soul_gold": "latias",
+      "indice_soul_gold": 944,
+      "id_nosso": 433,
+      "constante": "SPECIES_LATIAS_MEGA",
+      "especie_base": "Latias",
+      "pasta": "graphics/pokemon/latias_mega/",
+      "geracao_base": 3,
+      "quadros_frente": 1,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "vermelha; certa roxa",
+      "arquivos": {
+        "anim_front.png": "93cf78fe3e74c0944e113676718ba600",
+        "back.png": "942b97dbdba9786b0686fdb275dfa06f",
+        "normal.pal": "89a65de93065a35092b7a4d1cfd8189d",
+        "shiny.pal": "3efc148859da1dfa80b3a493512d13e5"
+      }
+    },
+    {
+      "slug_soul_gold": "latios",
+      "indice_soul_gold": 945,
+      "id_nosso": 434,
+      "constante": "SPECIES_LATIOS_MEGA",
+      "especie_base": "Latios",
+      "pasta": "graphics/pokemon/latios_mega/",
+      "geracao_base": 3,
+      "quadros_frente": 1,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "azul; certo roxo",
+      "arquivos": {
+        "anim_front.png": "9ecc726a18f1e6b23ec95a17d6c27825",
+        "back.png": "54ca4f7530b4773d72c150c628d523b8",
+        "normal.pal": "a9936aff140b0b031430db1b26d8fa1a",
+        "shiny.pal": "20db5b2762a3b371261dae627fb91e96"
+      }
+    },
+    {
+      "slug_soul_gold": "venusaur",
+      "indice_soul_gold": 906,
+      "id_nosso": 435,
+      "constante": "SPECIES_VENUSAUR_MEGA",
+      "especie_base": "Venusaur",
+      "pasta": "graphics/pokemon/venusaur_mega/",
+      "geracao_base": 1,
+      "quadros_frente": 2,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "flor vermelha; certa rosa",
+      "arquivos": {
+        "anim_front.png": "10c6a46c9cfccf89200d4f5bd97e6c08",
+        "back.png": "e07fd9e0407335394be09db5cee4ca69",
+        "normal.pal": "c9c40b1e204433ce513f91b13d24cb59",
+        "shiny.pal": "a560870764b79bd0d70865bae62e5fef"
+      }
+    },
+    {
+      "slug_soul_gold": "charizard_x",
+      "indice_soul_gold": 907,
+      "id_nosso": 436,
+      "constante": "SPECIES_CHARIZARD_MEGA_X",
+      "especie_base": "Charizard",
+      "pasta": "graphics/pokemon/charizard_mega_x/",
+      "geracao_base": 1,
+      "quadros_frente": 2,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "todo azul; certo preto com azul",
+      "arquivos": {
+        "anim_front.png": "67d74cab5424ea276ed6a604bc7ac55d",
+        "back.png": "8df3194c1f81a2ce80785e81327a8b49",
+        "normal.pal": "10dc0a5ec614854c8851f5277b2499a9",
+        "shiny.pal": "af5d605f190c4618d46e8666abe850c2"
+      }
+    },
+    {
+      "slug_soul_gold": "charizard_y",
+      "indice_soul_gold": 908,
+      "id_nosso": 437,
+      "constante": "SPECIES_CHARIZARD_MEGA_Y",
+      "especie_base": "Charizard",
+      "pasta": "graphics/pokemon/charizard_mega_y/",
+      "geracao_base": 1,
+      "quadros_frente": 2,
+      "veredito_auditoria": "confirmada",
+      "defeito_ou_confirmacao": "certa na auditoria",
+      "arquivos": {
+        "anim_front.png": "37a88679460a30de9a6aa52c2e6838a6",
+        "back.png": "1bf23ae6920d98aa1d4f856f52741b43",
+        "normal.pal": "031c16d1fbbbe731295c329232e0083c",
+        "shiny.pal": "85804c1727d7c2520482c565eecddaf7"
+      }
+    },
+    {
+      "slug_soul_gold": "blastoise",
+      "indice_soul_gold": 909,
+      "id_nosso": 438,
+      "constante": "SPECIES_BLASTOISE_MEGA",
+      "especie_base": "Blastoise",
+      "pasta": "graphics/pokemon/blastoise_mega/",
+      "geracao_base": 1,
+      "quadros_frente": 2,
+      "veredito_auditoria": "confirmada",
+      "defeito_ou_confirmacao": "certa na auditoria",
+      "arquivos": {
+        "anim_front.png": "f00a0c1da17c151481110e67885e4703",
+        "back.png": "adece64d3df1ef7d5f234ab63e635153",
+        "normal.pal": "a7a92e82f9701b546d057a12449aef5f",
+        "shiny.pal": "4a215f1bafbc98df2f6cc644f06725ee"
+      }
+    },
+    {
+      "slug_soul_gold": "beedrill",
+      "indice_soul_gold": 910,
+      "id_nosso": 439,
+      "constante": "SPECIES_BEEDRILL_MEGA",
+      "especie_base": "Beedrill",
+      "pasta": "graphics/pokemon/beedrill_mega/",
+      "geracao_base": 1,
+      "quadros_frente": 2,
+      "veredito_auditoria": "confirmada",
+      "defeito_ou_confirmacao": "certa na auditoria",
+      "arquivos": {
+        "anim_front.png": "d464baecf17e234c51a9d8c61ffd6b66",
+        "back.png": "0126c7c89f4ab92f78e6f51603fed49b",
+        "normal.pal": "c6324ef46962186bfde3726b3aecac48",
+        "shiny.pal": "f2bfd94c68091e8252b3ebb07bd1a4f3"
+      }
+    },
+    {
+      "slug_soul_gold": "pidgeot",
+      "indice_soul_gold": 911,
+      "id_nosso": 440,
+      "constante": "SPECIES_PIDGEOT_MEGA",
+      "especie_base": "Pidgeot",
+      "pasta": "graphics/pokemon/pidgeot_mega/",
+      "geracao_base": 1,
+      "quadros_frente": 2,
+      "veredito_auditoria": "confirmada",
+      "defeito_ou_confirmacao": "certa na auditoria",
+      "arquivos": {
+        "anim_front.png": "64d3a45479c36272498f4586b7e7dc5b",
+        "back.png": "43bad0c6a2b8e78a2a33235c766b4b84",
+        "normal.pal": "9f37b484688bddd8d849bed1cdcc49aa",
+        "shiny.pal": "811964ef090816ed5fb1031235660d99"
+      }
+    },
+    {
+      "slug_soul_gold": "alakazam",
+      "indice_soul_gold": 912,
+      "id_nosso": 441,
+      "constante": "SPECIES_ALAKAZAM_MEGA",
+      "especie_base": "Alakazam",
+      "pasta": "graphics/pokemon/alakazam_mega/",
+      "geracao_base": 1,
+      "quadros_frente": 2,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "barba ausente",
+      "arquivos": {
+        "anim_front.png": "70aadbdf0e34f02a5ed9248a844391c8",
+        "back.png": "70a89348560e3caee6a70ce016a54b5f",
+        "normal.pal": "48da4fcd20252d93bffc1c6080282af7",
+        "shiny.pal": "6bc79eaa2af5eb38d3190d1542808a55"
+      }
+    },
+    {
+      "slug_soul_gold": "slowbro",
+      "indice_soul_gold": 913,
+      "id_nosso": 442,
+      "constante": "SPECIES_SLOWBRO_MEGA",
+      "especie_base": "Slowbro",
+      "pasta": "graphics/pokemon/slowbro_mega/",
+      "geracao_base": 1,
+      "quadros_frente": 2,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "nem era a Mega - era o sprite normal",
+      "arquivos": {
+        "anim_front.png": "a21ec8ed4968d6d10b0feb7031fea969",
+        "back.png": "3adb0933622360f1feb3e70ed5b3e0c6",
+        "normal.pal": "b7732570dcb6885b576f00142fc3688e",
+        "shiny.pal": "6a80a3aef735c12b8263837c38fdbbfd"
+      }
+    },
+    {
+      "slug_soul_gold": "gengar",
+      "indice_soul_gold": 914,
+      "id_nosso": 443,
+      "constante": "SPECIES_GENGAR_MEGA",
+      "especie_base": "Gengar",
+      "pasta": "graphics/pokemon/gengar_mega/",
+      "geracao_base": 1,
+      "quadros_frente": 2,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "terceiro olho virou espinho",
+      "arquivos": {
+        "anim_front.png": "3b099dd0c9fea10c7f8cea5d9dd77b3f",
+        "back.png": "10d10c7092607ae8bffa3ab0ccd19997",
+        "normal.pal": "fc9b458400f1019e93d101d17fe975e8",
+        "shiny.pal": "a12b639515cbc5d9e22ccd761058ddc9"
+      }
+    },
+    {
+      "slug_soul_gold": "kangaskhan",
+      "indice_soul_gold": 915,
+      "id_nosso": 444,
+      "constante": "SPECIES_KANGASKHAN_MEGA",
+      "especie_base": "Kangaskhan",
+      "pasta": "graphics/pokemon/kangaskhan_mega/",
+      "geracao_base": 1,
+      "quadros_frente": 2,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "bebe roxo escondido; certo lilas visivel",
+      "arquivos": {
+        "anim_front.png": "6d69cdd434ab289942e9b31ce00e2366",
+        "back.png": "a1ab87f1e1978a2c0ee95c7bd81e1984",
+        "normal.pal": "8ab8db672c84ca97986c7166793725cf",
+        "shiny.pal": "80476322b58dfd300ed9ca192dfa9133"
+      }
+    },
+    {
+      "slug_soul_gold": "pinsir",
+      "indice_soul_gold": 916,
+      "id_nosso": 445,
+      "constante": "SPECIES_PINSIR_MEGA",
+      "especie_base": "Pinsir",
+      "pasta": "graphics/pokemon/pinsir_mega/",
+      "geracao_base": 1,
+      "quadros_frente": 2,
+      "veredito_auditoria": "confirmada",
+      "defeito_ou_confirmacao": "certa na auditoria (so tom das asas)",
+      "arquivos": {
+        "anim_front.png": "ab7bf6c883c50870343aba9bd97abc5d",
+        "back.png": "a0cc4498714c093c559f3495f7c39659",
+        "normal.pal": "d247b26a3b0330e456db3fc60fd03cae",
+        "shiny.pal": "87ee473d4cec0729e0b4c72a5d242e98"
+      }
+    },
+    {
+      "slug_soul_gold": "gyarados",
+      "indice_soul_gold": 917,
+      "id_nosso": 446,
+      "constante": "SPECIES_GYARADOS_MEGA",
+      "especie_base": "Gyarados",
+      "pasta": "graphics/pokemon/gyarados_mega/",
+      "geracao_base": 1,
+      "quadros_frente": 2,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "roxo; certo azul",
+      "arquivos": {
+        "anim_front.png": "5715084984aaef5e80f1b32c1f1e9c50",
+        "back.png": "779a5f6c9e76cc619d619b06bcd1ab9f",
+        "normal.pal": "5f15716137616997ccc616672ab1b0d4",
+        "shiny.pal": "dede3ce051ef4b6f68153e8a3579fc3b"
+      }
+    },
+    {
+      "slug_soul_gold": "aerodactyl",
+      "indice_soul_gold": 918,
+      "id_nosso": 447,
+      "constante": "SPECIES_AERODACTYL_MEGA",
+      "especie_base": "Aerodactyl",
+      "pasta": "graphics/pokemon/aerodactyl_mega/",
+      "geracao_base": 1,
+      "quadros_frente": 2,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "quase branco; certo cinza/roxo",
+      "arquivos": {
+        "anim_front.png": "c1834fade5154e61500339deaeb29d89",
+        "back.png": "0feedd3acfb0a2595a3dad3a3c368618",
+        "normal.pal": "9f544c790099374846e76782d2b4b17b",
+        "shiny.pal": "0293dcaeb7fdc42c24c326a3f51889ba"
+      }
+    },
+    {
+      "slug_soul_gold": "mewtwo_x",
+      "indice_soul_gold": 919,
+      "id_nosso": 448,
+      "constante": "SPECIES_MEWTWO_MEGA_X",
+      "especie_base": "Mewtwo",
+      "pasta": "graphics/pokemon/mewtwo_mega_x/",
+      "geracao_base": 1,
+      "quadros_frente": 2,
+      "veredito_auditoria": "confirmada",
+      "defeito_ou_confirmacao": "certa na auditoria",
+      "arquivos": {
+        "anim_front.png": "51db8b4aaddb9d494053242f6b5fed66",
+        "back.png": "32daca17c16e01d40222873947ee2ff3",
+        "normal.pal": "498ba2d9c8c2007c5d1902242871c06e",
+        "shiny.pal": "c4b0b3e0f68b791b35e978443f9f3314"
+      }
+    },
+    {
+      "slug_soul_gold": "mewtwo_y",
+      "indice_soul_gold": 920,
+      "id_nosso": 449,
+      "constante": "SPECIES_MEWTWO_MEGA_Y",
+      "especie_base": "Mewtwo",
+      "pasta": "graphics/pokemon/mewtwo_mega_y/",
+      "geracao_base": 1,
+      "quadros_frente": 2,
+      "veredito_auditoria": "confirmada",
+      "defeito_ou_confirmacao": "certa na auditoria",
+      "arquivos": {
+        "anim_front.png": "b6c2c23d4faf2cba1879f166ca61e9b9",
+        "back.png": "ef0043a100fdc4b0b270c277fc32d3f0",
+        "normal.pal": "55829d28380579f6d6cd240e313a9552",
+        "shiny.pal": "1474ab0f354a46bb1f327172d66391cf"
+      }
+    },
+    {
+      "slug_soul_gold": "ampharos",
+      "indice_soul_gold": 921,
+      "id_nosso": 450,
+      "constante": "SPECIES_AMPHAROS_MEGA",
+      "especie_base": "Ampharos",
+      "pasta": "graphics/pokemon/ampharos_mega/",
+      "geracao_base": 2,
+      "quadros_frente": 1,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "moldura/fundo embutido no PNG",
+      "arquivos": {
+        "anim_front.png": "c6f815a4bd3280da5084b0c829209c3f",
+        "back.png": "3cc7e767b8488353a63fdc900fb95023",
+        "normal.pal": "666dc0f0194681709aaeefa1d89ab753",
+        "shiny.pal": "79868ab428a4f2a6215916d28322284a"
+      }
+    },
+    {
+      "slug_soul_gold": "steelix",
+      "indice_soul_gold": 922,
+      "id_nosso": 451,
+      "constante": "SPECIES_STEELIX_MEGA",
+      "especie_base": "Steelix",
+      "pasta": "graphics/pokemon/steelix_mega/",
+      "geracao_base": 2,
+      "quadros_frente": 1,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "moldura/fundo embutido no PNG",
+      "arquivos": {
+        "anim_front.png": "7ab9d237a6daecf45932cbc7d2bba0d8",
+        "back.png": "de491fa4b7e97126aee50adaf2b40685",
+        "normal.pal": "28d4cc7a78e519e8d727a407d9fcde60",
+        "shiny.pal": "8dc6154beb6961d675fdd45062548871"
+      }
+    },
+    {
+      "slug_soul_gold": "scizor",
+      "indice_soul_gold": 923,
+      "id_nosso": 452,
+      "constante": "SPECIES_SCIZOR_MEGA",
+      "especie_base": "Scizor",
+      "pasta": "graphics/pokemon/scizor_mega/",
+      "geracao_base": 2,
+      "quadros_frente": 1,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "moldura/fundo embutido no PNG",
+      "arquivos": {
+        "anim_front.png": "7f575ef577cfb9e6fde2bf4cd2c0fdd4",
+        "back.png": "401af7fbab2a984bdb03787b95a9361d",
+        "normal.pal": "babb96e594940c397449ecfa62a78b3a",
+        "shiny.pal": "a3b70276df81614792bcf1538ee8b8eb"
+      }
+    },
+    {
+      "slug_soul_gold": "heracross",
+      "indice_soul_gold": 924,
+      "id_nosso": 453,
+      "constante": "SPECIES_HERACROSS_MEGA",
+      "especie_base": "Heracross",
+      "pasta": "graphics/pokemon/heracross_mega/",
+      "geracao_base": 2,
+      "quadros_frente": 1,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "moldura/fundo embutido no PNG",
+      "arquivos": {
+        "anim_front.png": "b97eb0ab59a04abe357397bf95c5f2f9",
+        "back.png": "d70200865fe15415905d749d728a2a8f",
+        "normal.pal": "70c61bd47c3b58130d6fe17d8f5c0589",
+        "shiny.pal": "5bea52a03cae7208f1dea7b370318232"
+      }
+    },
+    {
+      "slug_soul_gold": "houndoom",
+      "indice_soul_gold": 925,
+      "id_nosso": 454,
+      "constante": "SPECIES_HOUNDOOM_MEGA",
+      "especie_base": "Houndoom",
+      "pasta": "graphics/pokemon/houndoom_mega/",
+      "geracao_base": 2,
+      "quadros_frente": 1,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "moldura/fundo embutido no PNG",
+      "arquivos": {
+        "anim_front.png": "7a4f790a2bcb2855e008d37eae60e45d",
+        "back.png": "55e34c59c971a20004cf58789693da65",
+        "normal.pal": "3f90ca4e0fc9ee7ce4dac515c4f2e2b1",
+        "shiny.pal": "abcecc93f7e6e4ede7484fd4aff79858"
+      }
+    },
+    {
+      "slug_soul_gold": "tyranitar",
+      "indice_soul_gold": 926,
+      "id_nosso": 455,
+      "constante": "SPECIES_TYRANITAR_MEGA",
+      "especie_base": "Tyranitar",
+      "pasta": "graphics/pokemon/tyranitar_mega/",
+      "geracao_base": 2,
+      "quadros_frente": 1,
+      "veredito_auditoria": "corrigida",
+      "defeito_ou_confirmacao": "moldura/fundo embutido; fundo escuro em ~44% do canvas",
+      "arquivos": {
+        "anim_front.png": "c2791e85e7b54df0109d38dade9813ad",
+        "back.png": "f4a80f06c50c7733bf51b1038f56b800",
+        "normal.pal": "95d60d907dd40431963f8874a5b6ebe5",
+        "shiny.pal": "b8c30c72316aedd8fe7c397e6260f509"
+      }
+    },
+    {
+      "slug_soul_gold": "rayquaza",
+      "indice_soul_gold": 953,
+      "id_nosso": 456,
+      "constante": "SPECIES_RAYQUAZA_MEGA",
+      "especie_base": "Rayquaza",
+      "pasta": "graphics/pokemon/rayquaza_mega/",
+      "geracao_base": 3,
+      "quadros_frente": 1,
+      "veredito_auditoria": "confirmada",
+      "defeito_ou_confirmacao": "certa na auditoria",
+      "arquivos": {
+        "anim_front.png": "a1e4e1e015fa6307191c0bd520fb82cf",
+        "back.png": "03a4a264ddccef84a8cb72943e8d9a11",
+        "normal.pal": "3ac4d12cdd59c77797db4f165f23c7b5",
+        "shiny.pal": "5500fb39ab238056cae703e642cf77b0"
+      }
+    }
+  ],
+  "totais": {
+    "formas": 41,
+    "arquivos": 164,
+    "corrigidas": 26,
+    "confirmadas": 15
+  }
+}
