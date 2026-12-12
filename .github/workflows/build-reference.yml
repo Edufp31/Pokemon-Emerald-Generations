@@ -1,4 +1,4 @@
-# 1.9 (mega atualizacao) -- montado a partir do workflow da main/1.8
+# 1.9.1 (correcao dos bugs do teste do Eduardo) -- a partir do workflow da 1.9 (229 passos): +10 passos 1.9.1 apos a Hoenn (224), antes do Compile; BPS/artefato v1.9.1
 # (grafica-18/upload-18/workflow-main.yml, 185 passos): +44 passos
 # antes do Compile (base nova 6: caixa mista/acentos intro/sem seta/
 # minimapa/caixa batalha Soul Gold/Party Soul Gold; conteudo 29:
@@ -1004,6 +1004,46 @@ jobs:
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/apply_hoenn_tilesets_19.py"
 
+      - name: "1.9.1: Caixa mista em src/ (intro Birch)"
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_caixa_mista_src_191.py" --repo "$GITHUB_WORKSPACE/upstream"
+
+      - name: "1.9.1: Maleta bolas vermelhas + navegacao"
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_maleta_bolas_navegacao_191.py" --repo "$GITHUB_WORKSPACE/upstream"
+
+      - name: "1.9.1: Fundos grama long_grass/plain Definitivo"
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_fundos_grama_plain_191.py" --repo "$GITHUB_WORKSPACE/upstream"
+
+      - name: "1.9.1: Fundos tilemap screenblock (faixas azuis)"
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_fundos_tilemap_191.py" --repo "$GITHUB_WORKSPACE/upstream"
+
+      - name: "1.9.1: Cursor batalha caixa preta"
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_cursor_batalha_191.py" --repo "$GITHUB_WORKSPACE/upstream"
+
+      - name: "1.9.1: Tilesets predios (interiores vanilla, exteriores)"
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_tilesets_predios_191.py" --repo "$GITHUB_WORKSPACE/upstream"
+
+      - name: "1.9.1: Treecko da May sumindo"
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_treecko_may_191.py" --repo "$GITHUB_WORKSPACE/upstream"
+
+      - name: "1.9.1: Conquistas visual (trofeu visivel)"
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_conquistas_visual_191.py" --repo "$GITHUB_WORKSPACE/upstream"
+
+      - name: "1.9.1: Mega Stones arte Soul Gold"
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_mega_stones_soulgold_191.py" --repo "$GITHUB_WORKSPACE/upstream"
+
+      - name: "1.9.1: ADM DEX + PokeNav liberados"
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/apply_adm_dex_pokenav_191.py" --repo "$GITHUB_WORKSPACE/upstream"
+
       - name: Compile Generations gameplay baseline
         working-directory: upstream
         run: |
@@ -1031,9 +1071,10 @@ jobs:
         run: |
           {
             echo "Project: Pokemon Emerald Generations"
-            echo "Build stage: gameplay prototype v1.9 with EDUFP title screen, main-menu visual, Journey-style starter selection, clean Birch intro, full pt-BR translation, Vanilla+ battle backgrounds, key-item wheel, cheap summary slice, SwSh message boxes, icon Start menu (fixed), SwSh Bag, full SwSh Party menu, Journey-style settings menu with wired effects, v1.2 test fixes (menu logo removed, Birch Charmander, starter window geometry, starter black-screen guard), Enhanced reusable TMs + repel prompt, SwSh PC, BW battle UI (visual only), 212 ChatGPT text-review corrections, SwSh trainer card, Pokedex filters, Enhanced encounters/Feebas/HM/tickets/Johto starters, offline evolutions + Surf/Fly without HM, 386 audit, boss balance, Battle Pike design, visible wild Pokemon density/region, 92 more text-review corrections, title/menu animation v0.6 and full Frontier/Match Call pt-BR translation, 1.6.5 items: visible wild Pokemon 3-6, Enhanced wiring gate, Party defects fix (a)+(b) keeping 3/77, BW battle enemy-team panel, Start-menu 32x32 icons, type-effectiveness display (orange/red/gray, seen-gated, no green), status-move boss balance (flags + movesets + AI_CV + early teacher), settings lock fix, DexNav with the starter, Pike door category hint, badge level cap (15/25/35/36/37/40/47/48/58, E4 60, champion 100), golden shiny star in battle/Party, revised texts (49 pt-BR + 26 Frontier rows)"
+            echo "Build stage: gameplay prototype v1.9.1 with EDUFP title screen, main-menu visual, Journey-style starter selection, clean Birch intro, full pt-BR translation, Vanilla+ battle backgrounds, key-item wheel, cheap summary slice, SwSh message boxes, icon Start menu (fixed), SwSh Bag, full SwSh Party menu, Journey-style settings menu with wired effects, v1.2 test fixes (menu logo removed, Birch Charmander, starter window geometry, starter black-screen guard), Enhanced reusable TMs + repel prompt, SwSh PC, BW battle UI (visual only), 212 ChatGPT text-review corrections, SwSh trainer card, Pokedex filters, Enhanced encounters/Feebas/HM/tickets/Johto starters, offline evolutions + Surf/Fly without HM, 386 audit, boss balance, Battle Pike design, visible wild Pokemon density/region, 92 more text-review corrections, title/menu animation v0.6 and full Frontier/Match Call pt-BR translation, 1.6.5 items: visible wild Pokemon 3-6, Enhanced wiring gate, Party defects fix (a)+(b) keeping 3/77, BW battle enemy-team panel, Start-menu 32x32 icons, type-effectiveness display (orange/red/gray, seen-gated, no green), status-move boss balance (flags + movesets + AI_CV + early teacher), settings lock fix, DexNav with the starter, Pike door category hint, badge level cap (15/25/35/36/37/40/47/48/58, E4 60, champion 100), golden shiny star in battle/Party, revised texts (49 pt-BR + 26 Frontier rows)"
             echo "- v1.7.2: Mega Evolution (41 forms Gen I-III, 40 Mega Stones at 10,000 each in every Pokemon Center 2F, Mega Rayquaza via Dragon Ascent tutor), battle backgrounds and boxes back to the 1.6.5 originals (Vanilla+ terrains, BW battle visuals, shiny star outside the HP plate), Treecko 4-frame breathing animation + front-animation loop for 382 species, 9 starters as natives (rival teams for all 9, Birch Lab trades, GameCorner dolls for all 9), BW battle + enemy-team panel, type-effectiveness colors in battle and Party, Adm test profile (name Adm, any case: all items incl. 40 Mega Stones, 411 Pokemon in PC at Lv100 IV31, no badge level cap, infinite Rare Candy; Adm skips the intro and spawns on Route 101), 1.7.2 fixes: Start-menu magenta fix + 9th STORY icon, starter-list VRAM fix, main-menu framing fix, Birch Lab Mudkip fall-through, 1 Mega per side in doubles, megaRequested clear, Mega switch-in abilities, Mega Stone descriptions + 265 item descriptions re-wrapped to 109 px, WATTSON spelling on the Story screen"
             echo "- v1.7.3: intro fixes (menu background stripes down to 2 thin bands, 482 tiles; Birch speech white bars gone; Charmander loops during the Birch intro; gender window black square gone; Birch platform stays white at the end of the intro), SwSh Bag fixed (6 rows readable in all 5 pockets, item icon back in its square), PC box grid back to vanilla geometry, Mega question 'Mega Evoluir?' back on move select (START still works as a shortcut), golden shiny star back inside the HP plate, Adm infinite money (P999999, covers the existing save)"
+            echo "- v1.9.1 (correcao): caixa mista em src/ (intro Birch), maleta bolas vermelhas + navegacao, fundos long_grass/plain + tilemap screenblock, cursor batalha, tilesets predios (interiores vanilla, exteriores iniciais consertados, Centro/loja intactos), Treecko da May, tela de Conquistas visual, Mega Stones arte Soul Gold (rahtak), DEX/PokeNav liberados na conta ADM; sobre a base v1.9:"
             echo "- v1.9 (mega): tipo Fada completo (F1-F6, 7 golpes novos), conquistas C1/C2 com trofeu, Definitivo D1-D5 (especies/golpes/evolucoes/selvagens/QoL), rebalanceamento R1/R1b/R1c/R2, XP dificil x0,75, obtibilidade 386 (iniciais Safari 1%), encontros classicos, caixinha de item, fundos de batalha Definitivo (6), Hoenn redesenhada do Jim (69 tilesets), caixa mista nos dialogos, minimapa padrao sem seta, caixa de batalha e Party Soul Gold, icone Fada rosa; creditos: CraftMC (fundos/tilesets Definitivo), rahtak (Soul Gold), Jim (Hoenn); sobre a base v1.8:"
             echo "- v1.8 (mega): tutorial fase 1+2 (seta), painel de info do golpe, retraducao acentuada (fonte + strings seguras), sprites Soul Gold 386 + Megas 41, retratos de dialogo fase 1, maleta de inicial, nome auto-minuscula, mescla Mega (animacao oficial, mensagens, IA lideres/E4/Campeao, indicador icone), titulo vanilla + GENERATIONS/EDUFP, animacao de introducao; sobre a base v1.7.4:"
             echo "- v1.7.4: 10 erros do teste da 1.7.3 corrigidos (listras 1B no menu/titulo, Charmander em loop nas 2 telas da intro incl. Littleroot, nome do inicial sem sobreposicao, Mochila com indicadores 1 tile a esquerda + menu, Fly e 3 strings da CARTA em 2 linhas, animacao da Mega (flash + 16 estrelas, ~1,17 s), barra de HP da Party alinhada, estrela shiny dourada no Sumario, caixa de batalha legivel, descricoes das 40 Mega Stones), tutor de golpes no Centro Pokemon 2F DE GRACA e uso ILIMITADO, 15 correcoes do Jim aplicadas (docstrings/checks da faixa, pergunta Mega, estrela SKIP, teto do Adm)"
@@ -1109,19 +1150,19 @@ jobs:
           python3 tools/make_bps.py \
             "$GITHUB_WORKSPACE/vanilla_emerald_verified.gba" \
             pokeemerald.gba \
-            "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.9_test.bps"
+            "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.9.1_test.bps"
           {
             echo "BPS patch SHA-256:"
-            sha256sum "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.9_test.bps"
+            sha256sum "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.9.1_test.bps"
             echo "BPS patch size:"
-            stat -c "%s bytes" "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.9_test.bps"
+            stat -c "%s bytes" "$GITHUB_WORKSPACE/Pokemon_Emerald_Generations_1.9.1_test.bps"
           } >> "$GITHUB_WORKSPACE/build-report.txt"
 
       - name: Upload Generations test patch and report (no ROM binary)
         uses: actions/upload-artifact@v4
         with:
-          name: pokemon-emerald-generations-v1.9-test-build
+          name: pokemon-emerald-generations-v1.9.1-test-build
           path: |
-            Pokemon_Emerald_Generations_1.9_test.bps
+            Pokemon_Emerald_Generations_1.9.1_test.bps
             build-report.txt
           if-no-files-found: error
