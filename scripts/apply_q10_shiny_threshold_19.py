@@ -9,7 +9,8 @@ O jogo tem limiar de shiny dinamico: ``GetShinyOddsThreshold()``
 ``IsShinyOtIdPersonality(otId, personality)`` (src/pokemon.c,
 declarado em include/pokemon.h), ja usado na criacao de mons, na
 estrela dourada do grupo, no Resumo, em ``gBattleResults`` e na C2
-das conquistas. Dois sitios ainda usavam o literal ``SHINY_ODDS``
+das conquistas. O shiny e derivado, nao guardado: muda se a opcao/combo mudar (D-19-008, Q2).
+Dois sitios ainda usavam o literal ``SHINY_ODDS``
 (8) e divergiam do limiar dinamico: um shiny forcado/ajustado pela
 opcao podia nao brilhar na batalha, e o gatilho "Primeiro Shiny"
 da C1 podia nao disparar para um shiny que a C2 conta.
@@ -35,16 +36,16 @@ O que faz (2 sitios, 2 edicoes)
 Visibilidade de ``IsShinyOtIdPersonality`` (verificado, nao
 inventado): nenhum dos dois arquivos inclui "pokemon.h" direto,
 mas os dois incluem "global.h" (primeiro include nos dois), e
-``include/global.h:588`` inclui "pokemon.h", que declara o
+``include/global.h:587`` inclui "pokemon.h", que declara o
 predicado (``include/pokemon.h:534``). Nao e preciso nenhum include
 novo -- nao ha 3a edicao. Prova extra: os dois arquivos ja usam
 ``GetMonData`` (declarado em pokemon.h) e wild_encounter_ow.c ja
-usa ``IsMonShiny`` (pokemon.h:6920, chama o predicado).
+usa ``IsMonShiny`` (definido em src/pokemon.c:6803; usado em src/wild_encounter_ow.c:2279/2340).
 
-Fora do escopo (nao tocado): ``src/main_menu.c:1987`` e
+Fora do escopo (nao tocado): ``src/main_menu.c:1759`` e
 ``src/pokedex.c:5051`` (passam SHINY_ODDS como argumento de
-criacao de sprite, cosmetico), ``src/starter_choose.c`` (shiny
-forcado, valor 0) e ``src/pokemon.c`` (ja dinamico).
+criacao de sprite, cosmetico), ``src/starter_choose.c:1026`` (preview, otId 8, personality 0,
+forcado nao-shiny sob o limiar fixo) e ``src/pokemon.c`` (ja dinamico).
 
 Uso:
   python3 apply_q10_shiny_threshold_19.py [--repo DIR] [--check] [--dry-run]
@@ -177,6 +178,16 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     repo = args.repo
+
+    # D-19-015 (pre-condicao): a Q10 depende de GetShinyOddsThreshold
+    # (static em src/pokemon.c, do wiring de settings da 1.5). No pin
+    # o predicado e literal (SHINY_ODDS 8) e a funcao nao existe; sem
+    # ela a Q10 e a C2 falham em silencio. Abortar se ausente.
+    _pokemon_c = read_bytes(os.path.join(repo, "src/pokemon.c")).decode("utf-8")
+    if "GetShinyOddsThreshold" not in _pokemon_c:
+        fail("pre-condicao D-19-015: GetShinyOddsThreshold nao existe em "
+             "src/pokemon.c (wiring de settings 1.5 ausente) -- a Q10 "
+             "depende do limiar dinamico; abortar")
 
     aplicado, pendente, detail = state(repo)
 
