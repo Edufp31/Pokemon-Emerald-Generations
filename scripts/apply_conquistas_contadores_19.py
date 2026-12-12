@@ -14,7 +14,7 @@ O que faz
    ``struct SaveBlock2``, nesta ordem e com estes nomes (contrato
    C1, secao 6 de VERIFICACAO-C1.md):
    ``achvTrainerBattlesWon``, ``achvMegaEvolutionsUsed``,
-   ``achvShiniesCaught`` (6 bytes: 0xF2C -> 0xF32, dentro da folga
+   ``achvShiniesCaught`` (6 bytes: 0xF4C -> 0xF54, dentro da folga
    do setor 0xF80; nenhum campo existente muda de offset, o
    STATIC_ASSERT de src/save.c:78 continua passando).
 2. ``include/achievements.h``: declara ``Achievements_OnTrainerBattleWon``
@@ -113,10 +113,10 @@ EDITS = [
      "    /*0x64C*/ struct BattleFrontier frontier;\n"
      "}; // sizeof=0xF2C\n",
      "    /*0x64C*/ struct BattleFrontier frontier;\n"
-     "    /*0xF2C*/ u16 achvTrainerBattlesWon;    // batalhas contra treinadores vencidas (C2)\n"
-     "    /*0xF2E*/ u16 achvMegaEvolutionsUsed;   // Mega Evolucoes do jogador (C2)\n"
-     "    /*0xF30*/ u16 achvShiniesCaught;        // shinies capturados (C2)\n"
-     "}; // sizeof=0xF32\n",
+     "    /*0xF4C*/ u16 achvTrainerBattlesWon;    // batalhas contra treinadores vencidas (C2)\n"
+     "    /*0xF4E*/ u16 achvMegaEvolutionsUsed;   // Mega Evolucoes do jogador (C2)\n"
+     "    /*0xF50*/ u16 achvShiniesCaught;        // shinies capturados (C2)\n"
+     "}; // sizeof=0xF54\n",
      1),
     ("include/achievements.h",
      "void Achievements_OnFirstMega(void);\n",
@@ -150,7 +150,7 @@ EDITS = [
      "//   u16 achvTrainerBattlesWon;   // batalhas contra treinadores vencidas\n"
      "//   u16 achvMegaEvolutionsUsed;  // Mega Evolucoes do jogador\n"
      "//   u16 achvShiniesCaught;       // shinies capturados\n"
-     "// (6 bytes: SaveBlock2 0xF2C -> 0xF32, dentro do setor 0xF80; o\n"
+     "// (6 bytes: SaveBlock2 0xF4C -> 0xF54, dentro do setor 0xF80; o\n"
      "// STATIC_ASSERT de src/save.c:78 continua passando.) Sitios de\n"
      "// incremento: vitoria contra treinador -> CB2_EndTrainerBattle e\n"
      "// CB2_EndRematchBattle (src/battle_setup.c); Mega usada -> o mesmo\n"
@@ -277,13 +277,14 @@ EDITS = [
      "    // GAME_STAT_TRAINER_BATTLES e o unico registro persistente de\n"
      "    // batalhas contra treinadores no save. Ele conta batalhas\n"
      "    // INICIADAS (DoTrainerBattle, no inicio da luta), nao vitorias\n"
-     "    // -- nao existe estatistica de vitorias no jogo. A guarda\n"
-     "    // (so preenche se o contador esta em 0) distingue um save\n"
-     "    // antigo (contador zerado, nunca contou) de um save novo (que\n"
-     "    // ja conta vitorias desde a C2 e nao deve ser sobrescrito).\n"
-     "    // Mega e shiny NAO tem registro persistente: comecam em 0 e so\n"
-     "    // contam daqui para frente (ver VERIFICACAO-C2.md).\n"
-     "    if (gSaveBlock2Ptr->achvTrainerBattlesWon == 0)\n"
+     "    // -- nao existe estatistica de vitorias no jogo. A guarda e a\n"
+     "    // flag FLAG_ACHV_RETRO_DONE (D-19-016): o scan e 1x por save e\n"
+     "    // a flag, posta no fim do scan, basta como guarda -- a guarda\n"
+     "    // antiga (contador == 0) confundia save antigo (nunca contou)\n"
+     "    // com save novo 1.9 com 0 vitorias. Mega e shiny NAO tem registro\n"
+     "    // persistente: comecam em 0 e so contam daqui para frente\n"
+     "    // (ver VERIFICACAO-C2.md).\n"
+     "    if (!FlagGet(FLAG_ACHV_RETRO_DONE))\n"
      "    {\n"
      "        u32 trainerBattles = GetGameStat(GAME_STAT_TRAINER_BATTLES);\n"
      "\n"
@@ -413,7 +414,7 @@ APPLIED_SIGNS = [
     ("include/global.h", "u16 achvTrainerBattlesWon;", 1),
     ("include/global.h", "u16 achvMegaEvolutionsUsed;", 1),
     ("include/global.h", "u16 achvShiniesCaught;", 1),
-    ("include/global.h", "}; // sizeof=0xF32", 1),
+    ("include/global.h", "}; // sizeof=0xF54", 1),
     ("include/achievements.h", "void Achievements_OnTrainerBattleWon(void);", 1),
     ("include/achievements.h", "void Achievements_OnMegaUsed(void);", 1),
     ("src/achievements.c", MARKER, 1),
@@ -423,7 +424,7 @@ APPLIED_SIGNS = [
     ("src/achievements.c", "{\n    return gSaveBlock2Ptr->achvTrainerBattlesWon;\n}", 1),
     ("src/achievements.c", "{\n    return gSaveBlock2Ptr->achvMegaEvolutionsUsed;\n}", 1),
     ("src/achievements.c", "{\n    return gSaveBlock2Ptr->achvShiniesCaught;\n}", 1),
-    ("src/achievements.c", "if (gSaveBlock2Ptr->achvTrainerBattlesWon == 0)", 1),
+    ("src/achievements.c", "if (!FlagGet(FLAG_ACHV_RETRO_DONE))", 1),
     ("src/battle_setup.c", "Achievements_OnTrainerBattleWon();", 3),
     ("src/battle_util.c", "Achievements_OnMegaUsed();", 1),
 ]
@@ -535,7 +536,7 @@ def main():
         return 1
 
     before = {rel: sha256(os.path.join(repo, rel)) for rel in FILES}
-    print("mudanca: 3 u16 no fim de SaveBlock2 (0xF2C -> 0xF32) + 2 funcoes de "
+    print("mudanca: 3 u16 no fim de SaveBlock2 (0xF4C -> 0xF54) + 2 funcoes de "
           "contador + incremento shiny em OnCatch + preenchimento retroativo "
           "do treinador + 3 chamadas em battle_setup.c + 1 em battle_util.c")
     for rel in FILES:

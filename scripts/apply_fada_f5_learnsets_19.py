@@ -441,6 +441,17 @@ def main():
 
     if marker_count == 1:
         bad = [sp for sp in SPECIES if current[sp] != EXPECTED_NEW[sp]]
+        # Frente1: a D2 (passo posterior da 1.9) so ADICIONA entradas
+        # aos learnsets; se a lista F5 e sub-sequencia da atual e o
+        # marcador da D2 esta presente, e o estado sucessor legitimo.
+        def _subseq(needle, hay):
+            it = iter(hay)
+            return all(any(x == y for y in it) for x in needle)
+        if bad and "EDU_DEFINITIVO_D2_LEARNSETS_19" in text and all(
+                _subseq(EXPECTED_NEW[sp], current[sp]) for sp in SPECIES):
+            print("SKIP: F5 ja aplicada (marcador presente; %d lista(s) "
+                  "com adicoes posteriores da D2)" % len(bad))
+            return 0
         if bad:
             fail("estado parcial: marcador presente mas %d lista(s) "
                  "diferem da nova (%s) — nao escrevo nada"

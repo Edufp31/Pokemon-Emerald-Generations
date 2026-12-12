@@ -33,6 +33,11 @@ Start menu (10a acao, linha 3, coluna 1):
   HISTORIA, na coluna anterior da mesma linha); alinha a esquerda da
   celula (x = 3 + col*38 + 2) -- a coluna seguinte da linha esta vazia;
   callback StartMenuAchievementsCallback no padrao do StoryCallback.
+  Ancora do rotulo HISTORIA (edicao #5): aceita _("HISTÓRIA") (base
+  1.8, strings acentuadas) e _("HISTORIA") (pre-1.8), preservando a
+  forma encontrada; nenhuma ou as duas = FAIL. Os textos novos que
+  este script insere ("CONQUISTAS", "A: VOLTAR", prefixos) nao tem
+  acento a corrigir.
   Ancora da tabela de icones (edicao #8): aceita a linha STORY
   pre-Bug 01 v2 ("0xFF") e a pos-v2 ("8", HISTORIA com icone) -- a
   v2 aplica antes na CI (passos 71/102) e a C1-tela roda no passo 132.
@@ -242,10 +247,10 @@ static const struct ListMenuTemplate sAchievementsListMenuTemplate =
 // entao nao dependem de zeramento na inicializacao.
 EWRAM_DATA static u8 sAchievementsListNames[ACHV_COUNT][40] = {0};
 EWRAM_DATA static struct ListMenuItem sAchievementsListItems[ACHV_COUNT] = {0};
-static u8 sAchievementsTitleBuffer[24];
-static u8 sAchievementsListTaskId;
-static u16 sAchievementsListScroll;
-static u16 sAchievementsListRow;
+EWRAM_DATA static u8 sAchievementsTitleBuffer[24];
+EWRAM_DATA static u8 sAchievementsListTaskId;
+EWRAM_DATA static u16 sAchievementsListScroll;
+EWRAM_DATA static u16 sAchievementsListRow;
 
 
 static void VBlankCB_AchievementsScreen(void)
@@ -389,6 +394,9 @@ void CB2_InitAchievementsScreen(void)
 '''
 
 # (ancora exata, substituicao exata, n. esperado) em src/start_menu.c.
+# A edicao #5 (indice 4) aceita DUAS variantes do rotulo: _("HISTÓRIA")
+# (base 1.8) e _("HISTORIA") (pre-1.8); a substituicao preserva a
+# variante encontrada. Mesmo mecanismo da edicao #8 abaixo.
 # A edicao #8 (indice 7) aceita DUAS variantes de ancora para a linha
 # STORY da tabela sStartMenuGridIconByAction: pre-Bug 01 v2
 # ("    0xFF, // MENU_ACTION_STORY") e pos-v2 ("    8,    //
@@ -419,8 +427,10 @@ MENU_EDITS = [
     ("static bool8 StartMenuStoryCallback(void);\n",
      "static bool8 StartMenuStoryCallback(void);\nstatic bool8 StartMenuAchievementsCallback(void);\n",
      1),
-    ('static const u8 sStartMenuGridLabel_Historia[] = _("HISTORIA");\n',
-     'static const u8 sStartMenuGridLabel_Historia[] = _("HISTORIA");\nstatic const u8 sStartMenuGridLabel_Conquistas[] = _("CONQUISTAS");\n',
+    (('static const u8 sStartMenuGridLabel_Historia[] = _("HISTÓRIA");\n',
+      'static const u8 sStartMenuGridLabel_Historia[] = _("HISTORIA");\n'),
+     ('static const u8 sStartMenuGridLabel_Historia[] = _("HISTÓRIA");\nstatic const u8 sStartMenuGridLabel_Conquistas[] = _("CONQUISTAS");\n',
+      'static const u8 sStartMenuGridLabel_Historia[] = _("HISTORIA");\nstatic const u8 sStartMenuGridLabel_Conquistas[] = _("CONQUISTAS");\n'),
      1),
     ("    [MENU_ACTION_STORY]         = {sStartMenuGridLabel_Historia, {.u8_void = StartMenuStoryCallback}},\n",
      "    [MENU_ACTION_STORY]         = {sStartMenuGridLabel_Historia, {.u8_void = StartMenuStoryCallback}},\n    [MENU_ACTION_ACHIEVEMENTS]  = {sStartMenuGridLabel_Conquistas, {.u8_void = StartMenuAchievementsCallback}},\n",
@@ -633,8 +643,19 @@ def state(repo):
         menu_new_zero = all(text.count(line) == 0 for line, _n in MENU_NEW_LINES)
         anchors_ok = all(anchor_count(text, anchor) == n
                          for anchor, _new, n in MENU_EDITS)
+    # Montagem 1.9: passos posteriores editam achievements_screen.c --
+    # 197 (vazamento: Free do tilemap) e 221 (trofeu). Aceitar esse
+    # estado sucessor assinado, exigindo header/menu exatos.
+    source_successor = False
+    if source_exists:
+        _st = read_bytes(source_path).decode("utf-8")
+        source_successor = (
+            MARKER in _st
+            and "Free(GetBgTilemapBuffer(0));" in _st
+            and "Task_AchievementsScreenFadeOut" in _st
+            and "CB2_InitAchievementsScreen" in _st)
     applied = (marker_n == 1 and header_exists and source_exists
-               and header_ok and source_ok
+               and header_ok and (source_ok or source_successor)
                and menu_new_ok and "sCurrentStartMenuActions[9]" not in
                (read_bytes(menu_path).decode("utf-8") if menu_exists else ""))
     pending = (marker_n == 0 and not header_exists and not source_exists
@@ -648,7 +669,7 @@ def state(repo):
 
 def anchor_count(text, anchor):
     """Ocorrencias de uma ancora: str conta direto; tuple (variantes
-    alternativas, edicao #8) soma as variantes -- com n esperado 1,
+    alternativas, edicoes #5/#8) soma as variantes -- com n esperado 1,
     as duas variantes juntas (2) ou nenhuma (0) dao FAIL."""
     if isinstance(anchor, tuple):
         return sum(text.count(a) for a in anchor)
@@ -658,7 +679,7 @@ def anchor_count(text, anchor):
 def apply_menu(text):
     for anchor, new, n in MENU_EDITS:
         if isinstance(anchor, tuple):
-            # Edicao #8: exatamente UMA variante presente, com n
+            # Edicoes #5/#8: exatamente UMA variante presente, com n
             # ocorrencias; a substituicao e a da mesma variante.
             present = [a for a in anchor if text.count(a) == n]
             if len(present) != 1:

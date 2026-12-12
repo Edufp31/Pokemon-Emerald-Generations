@@ -179,10 +179,16 @@ def main():
             fail("estado parcial: marcador presente mas %d golpe(s) "
                  "ainda com TYPE_NORMAL (%s)"
                  % (len(bad_old), ", ".join(bad_old)))
-        if text.count("TYPE_FAIRY") != 3:
+        # Frente1 (cadeia combinada): a F4, passo seguinte da 1.9,
+        # adiciona 7 golpes TYPE_FAIRY a este arquivo (3 -> 10) e deixa
+        # o marcador EDU_FADA_F4_19. Sem aceitar esse estado sucessor,
+        # a 2a execucao apos a cadeia completa falhava como "parcial".
+        n_fairy = text.count("TYPE_FAIRY")
+        if n_fairy != 3 and not (n_fairy == 10
+                                 and "EDU_FADA_F4_19" in text):
             fail("estado parcial: marcador presente mas TYPE_FAIRY "
-                 "ocorre %d vezes (esperava 3)"
-                 % text.count("TYPE_FAIRY"))
+                 "ocorre %d vezes (esperava 3, ou 10 pos-F4)"
+                 % n_fairy)
         print("SKIP: F3 ja aplicada (marcador presente, 3 golpes "
               "com tipo Fada)")
         return 0

@@ -61,15 +61,15 @@ FONTS_REL = "src/fonts.c"
 # (nome da flag, valor, nome da conquista) — ordem = ids 0..29.
 FLAGS = [
     ("FLAG_ACHV_FIRST_STEPS",    0x290, "Primeiros Passos"),
-    ("FLAG_ACHV_BADGE_1",        0x291, "Primeira Insignia"),
-    ("FLAG_ACHV_BADGE_2",        0x292, "Segunda Insignia"),
-    ("FLAG_ACHV_BADGE_3",        0x293, "Terceira Insignia"),
-    ("FLAG_ACHV_BADGE_4",        0x294, "Quarta Insignia"),
-    ("FLAG_ACHV_BADGE_5",        0x295, "Quinta Insignia"),
-    ("FLAG_ACHV_BADGE_6",        0x296, "Sexta Insignia"),
-    ("FLAG_ACHV_BADGE_7",        0x297, "Setima Insignia"),
-    ("FLAG_ACHV_BADGE_8",        0x298, "Oitava Insignia"),
-    ("FLAG_ACHV_FIRST_EVO",      0x299, "Primeira Evolucao"),
+    ("FLAG_ACHV_BADGE_1",        0x291, "Primeira Insígnia"),
+    ("FLAG_ACHV_BADGE_2",        0x292, "Segunda Insígnia"),
+    ("FLAG_ACHV_BADGE_3",        0x293, "Terceira Insígnia"),
+    ("FLAG_ACHV_BADGE_4",        0x294, "Quarta Insígnia"),
+    ("FLAG_ACHV_BADGE_5",        0x295, "Quinta Insígnia"),
+    ("FLAG_ACHV_BADGE_6",        0x296, "Sexta Insígnia"),
+    ("FLAG_ACHV_BADGE_7",        0x297, "Sétima Insígnia"),
+    ("FLAG_ACHV_BADGE_8",        0x298, "Oitava Insígnia"),
+    ("FLAG_ACHV_FIRST_EVO",      0x299, "Primeira Evolução"),
     ("FLAG_ACHV_DEX_25",         0x29A, "Colecionador Iniciante"),
     ("FLAG_ACHV_TRAINER_25",     0x29B, "Treinador Iniciante"),
     ("FLAG_ACHV_FIRST_MEGA",     0x29C, "Primeira Mega"),
@@ -80,53 +80,53 @@ FLAGS = [
     ("FLAG_ACHV_TRAINER_100",    0x2A1, "Treinador Experiente"),
     ("FLAG_ACHV_MEGA_10",        0x2A2, "Mestre das Megas"),
     ("FLAG_ACHV_FRONTIER_7",     0x2A3, "Rei da Fronteira"),
-    ("FLAG_ACHV_LEGEND_HOENN",   0x2A4, "Lendario de Hoenn"),
-    ("FLAG_ACHV_SKY_GUARDIAN",   0x2A5, "Guardiao do Ceu"),
-    ("FLAG_ACHV_LEVEL_100",      0x2A6, "Nivel Maximo"),
+    ("FLAG_ACHV_LEGEND_HOENN",   0x2A4, "Lendário de Hoenn"),
+    ("FLAG_ACHV_SKY_GUARDIAN",   0x2A5, "Guardião do Céu"),
+    ("FLAG_ACHV_LEVEL_100",      0x2A6, "Nível Máximo"),
     ("FLAG_ACHV_CONTEST_MASTER", 0x2A7, "Mestre dos Concursos"),
     ("FLAG_ACHV_DEX_250",        0x2A8, "Colecionador Mestre"),
     ("FLAG_ACHV_E4",             0x2A9, "Lenda Viva"),
-    ("FLAG_ACHV_CHAMPION",       0x2AA, "Campeao de Hoenn"),
-    ("FLAG_ACHV_GOLD_SYMBOL",    0x2AB, "Simbolo Dourado"),
-    ("FLAG_ACHV_SHINY_5",        0x2AC, "Cacador de Brilhos"),
-    ("FLAG_ACHV_PLATINUM",       0x2AD, "Mestre Pokemon"),
+    ("FLAG_ACHV_CHAMPION",       0x2AA, "Campeão de Hoenn"),
+    ("FLAG_ACHV_GOLD_SYMBOL",    0x2AB, "Símbolo Dourado"),
+    ("FLAG_ACHV_SHINY_5",        0x2AC, "Caçador de Brilhos"),
+    ("FLAG_ACHV_PLATINUM",       0x2AD, "Mestre POKÉMON"),
 ]
 
 # (nome, descricao linha 1, descricao linha 2, nivel)
-# Nomes e descricoes em pt-BR SEM acento (convencao do projeto:
-# os textos do jogo nao usam acento — ex.: "Venca", "CAMPEAO").
+# Nomes e descricoes em pt-BR COM acento (padrao da 1.8+;
+# corrigido pela Frente 2 — ex.: "Vença", "Insígnia", "POKÉMON").
 # Niveis: 0 Bronze, 1 Prata, 2 Ouro, 3 Platina.
 ACHIEVEMENTS = [
-    ("Primeiros Passos",        "Pegue seu primeiro",      "Pokemon inicial.",      0),
-    ("Primeira Insignia",       "Venca Roxanne, lider",    "de Rustboro.",          0),
-    ("Segunda Insignia",        "Venca Brawly, lider",     "de Dewford.",           0),
-    ("Terceira Insignia",       "Venca Wattson, lider",    "de Mauville.",          0),
-    ("Quarta Insignia",         "Venca Flannery, lider",   "de Lavaridge.",         0),
-    ("Quinta Insignia",         "Venca Norman, lider",     "de Petalburg.",         0),
-    ("Sexta Insignia",          "Venca Winona, lider",     "de Fortree.",           0),
-    ("Setima Insignia",         "Venca Tate e Liza,",      "lideres de Mossdeep.",  0),
-    ("Oitava Insignia",         "Venca Wallace, lider",    "de Sootopolis.",        0),
-    ("Primeira Evolucao",       "Evolua um Pokemon",       "pela primeira vez.",    0),
-    ("Colecionador Iniciante",  "Capture 25 especies",     "diferentes.",           0),
-    ("Treinador Iniciante",     "Venca 25 batalhas",       "contra treinadores.",   0),
-    ("Primeira Mega",           "Mega evolua um Pokemon",  "pela primeira vez.",    0),
-    ("Primeiro Shiny",          "Encontre um Pokemon",     "shiny selvagem.",       0),
-    ("Pescador",                "Pesque um Pokemon",       "com a vara de pescar.", 0),
+    ("Primeiros Passos",        "Pegue seu primeiro",      "POKÉMON inicial.",      0),
+    ("Primeira Insígnia",       "Vença Roxanne, líder",    "de Rustboro.",          0),
+    ("Segunda Insígnia",        "Vença Brawly, líder",     "de Dewford.",           0),
+    ("Terceira Insígnia",       "Vença Wattson, líder",    "de Mauville.",          0),
+    ("Quarta Insígnia",         "Vença Flannery, líder",   "de Lavaridge.",         0),
+    ("Quinta Insígnia",         "Vença Norman, líder",     "de Petalburg.",         0),
+    ("Sexta Insígnia",          "Vença Winona, líder",     "de Fortree.",           0),
+    ("Sétima Insígnia",         "Vença Tate e Liza,",      "líderes de Mossdeep.",  0),
+    ("Oitava Insígnia",         "Vença Juan, líder",    "de Sootopolis.",        0),
+    ("Primeira Evolução",       "Evolua um POKÉMON",       "pela primeira vez.",    0),
+    ("Colecionador Iniciante",  "Capture 25 espécies",     "diferentes.",           0),
+    ("Treinador Iniciante",     "Vença 25 batalhas",       "contra treinadores.",   0),
+    ("Primeira Mega",           "Mega evolua um POKÉMON",  "pela primeira vez.",    0),
+    ("Primeiro Shiny",          "Encontre um POKÉMON",     "shiny selvagem.",       0),
+    ("Pescador",                "Pesque um POKÉMON",       "com a vara de pescar.", 0),
     ("Chocador",                "Choque um ovo.",          "",                      0),
-    ("Colecionador Experiente", "Capture 100 especies",    "diferentes.",           1),
-    ("Treinador Experiente",    "Venca 100 batalhas",      "contra treinadores.",   1),
+    ("Colecionador Experiente", "Capture 100 espécies",    "diferentes.",           1),
+    ("Treinador Experiente",    "Vença 100 batalhas",      "contra treinadores.",   1),
     ("Mestre das Megas",        "Mega evolua",             "10 vezes.",             1),
-    ("Rei da Fronteira",        "Venca 7 batalhas seguidas", "numa instalacao da Frontier.", 1),
-    ("Lendario de Hoenn",       "Capture Kyogre",          "ou Groudon.",           1),
-    ("Guardiao do Ceu",         "Capture Rayquaza.",       "",                      1),
-    ("Nivel Maximo",            "Leve um Pokemon",         "ao nivel 100.",         1),
-    ("Mestre dos Concursos",    "Venca um concurso",       "de Rank Master.",       1),
-    ("Colecionador Mestre",     "Capture 250 especies",    "diferentes.",           2),
-    ("Lenda Viva",              "Venca a Elite Four.",     "",                      2),
-    ("Campeao de Hoenn",        "Derrote o Campeao.",      "",                      2),
-    ("Simbolo Dourado",         "Conquiste um simbolo",    "de ouro na Frontier.",  2),
-    ("Cacador de Brilhos",      "Capture 5 Pokemon",       "shiny.",                2),
-    ("Mestre Pokemon",          "Desbloqueie todas",       "as outras conquistas.", 3),
+    ("Rei da Fronteira",        "Vença 7 batalhas seguidas", "numa instalação da Frontier.", 1),
+    ("Lendário de Hoenn",       "Capture Kyogre",          "ou Groudon.",           1),
+    ("Guardião do Céu",         "Capture Rayquaza.",       "",                      1),
+    ("Nível Máximo",            "Leve um POKÉMON",         "ao nível 100.",         1),
+    ("Mestre dos Concursos",    "Vença um concurso",       "de Rank Master.",       1),
+    ("Colecionador Mestre",     "Capture 250 espécies",    "diferentes.",           2),
+    ("Lenda Viva",              "Vença a Elite Four.",     "",                      2),
+    ("Campeão de Hoenn",        "Derrote o Campeão.",      "",                      2),
+    ("Símbolo Dourado",         "Conquiste um símbolo",    "de ouro na Frontier.",  2),
+    ("Caçador de Brilhos",      "Capture 5 POKÉMON",       "shiny.",                2),
+    ("Mestre POKÉMON",          "Desbloqueie todas",       "as outras conquistas.", 3),
 ]
 
 NAME_BUDGET_PX = 130   # nome cru, FONT_NORMAL (a tela soma prefixo/sufixo)
@@ -352,36 +352,36 @@ struct AchievementDef
 
 static const struct AchievementDef sAchievements[ACHV_COUNT] =
 {
-    [ACHV_FIRST_STEPS]    = { _("Primeiros Passos"),        _("Pegue seu primeiro"),       _("Pokemon inicial."),       ACHV_TIER_BRONZE },
-    [ACHV_BADGE_1]         = { _("Primeira Insignia"),       _("Venca Roxanne, lider"),    _("de Rustboro."),           ACHV_TIER_BRONZE },
-    [ACHV_BADGE_2]         = { _("Segunda Insignia"),        _("Venca Brawly, lider"),     _("de Dewford."),            ACHV_TIER_BRONZE },
-    [ACHV_BADGE_3]         = { _("Terceira Insignia"),       _("Venca Wattson, lider"),    _("de Mauville."),           ACHV_TIER_BRONZE },
-    [ACHV_BADGE_4]         = { _("Quarta Insignia"),         _("Venca Flannery, lider"),   _("de Lavaridge."),          ACHV_TIER_BRONZE },
-    [ACHV_BADGE_5]         = { _("Quinta Insignia"),         _("Venca Norman, lider"),     _("de Petalburg."),          ACHV_TIER_BRONZE },
-    [ACHV_BADGE_6]         = { _("Sexta Insignia"),          _("Venca Winona, lider"),     _("de Fortree."),            ACHV_TIER_BRONZE },
-    [ACHV_BADGE_7]         = { _("Setima Insignia"),         _("Venca Tate e Liza,"),      _("lideres de Mossdeep."),   ACHV_TIER_BRONZE },
-    [ACHV_BADGE_8]         = { _("Oitava Insignia"),         _("Venca Wallace, lider"),    _("de Sootopolis."),         ACHV_TIER_BRONZE },
-    [ACHV_FIRST_EVO]       = { _("Primeira Evolucao"),       _("Evolua um Pokemon"),       _("pela primeira vez."),     ACHV_TIER_BRONZE },
-    [ACHV_DEX_25]          = { _("Colecionador Iniciante"),  _("Capture 25 especies"),    _("diferentes."),            ACHV_TIER_BRONZE },
-    [ACHV_TRAINER_25]      = { _("Treinador Iniciante"),     _("Venca 25 batalhas"),      _("contra treinadores."),    ACHV_TIER_BRONZE },
-    [ACHV_FIRST_MEGA]      = { _("Primeira Mega"),           _("Mega evolua um Pokemon"), _("pela primeira vez."),     ACHV_TIER_BRONZE },
-    [ACHV_FIRST_SHINY]     = { _("Primeiro Shiny"),          _("Encontre um Pokemon"),    _("shiny selvagem."),        ACHV_TIER_BRONZE },
-    [ACHV_FISHER]          = { _("Pescador"),                _("Pesque um Pokemon"),      _("com a vara de pescar."),  ACHV_TIER_BRONZE },
+    [ACHV_FIRST_STEPS]    = { _("Primeiros Passos"),        _("Pegue seu primeiro"),       _("POKÉMON inicial."),       ACHV_TIER_BRONZE },
+    [ACHV_BADGE_1]         = { _("Primeira Insígnia"),       _("Vença Roxanne, líder"),    _("de Rustboro."),           ACHV_TIER_BRONZE },
+    [ACHV_BADGE_2]         = { _("Segunda Insígnia"),        _("Vença Brawly, líder"),     _("de Dewford."),            ACHV_TIER_BRONZE },
+    [ACHV_BADGE_3]         = { _("Terceira Insígnia"),       _("Vença Wattson, líder"),    _("de Mauville."),           ACHV_TIER_BRONZE },
+    [ACHV_BADGE_4]         = { _("Quarta Insígnia"),         _("Vença Flannery, líder"),   _("de Lavaridge."),          ACHV_TIER_BRONZE },
+    [ACHV_BADGE_5]         = { _("Quinta Insígnia"),         _("Vença Norman, líder"),     _("de Petalburg."),          ACHV_TIER_BRONZE },
+    [ACHV_BADGE_6]         = { _("Sexta Insígnia"),          _("Vença Winona, líder"),     _("de Fortree."),            ACHV_TIER_BRONZE },
+    [ACHV_BADGE_7]         = { _("Sétima Insígnia"),         _("Vença Tate e Liza,"),      _("líderes de Mossdeep."),   ACHV_TIER_BRONZE },
+    [ACHV_BADGE_8]         = { _("Oitava Insígnia"),         _("Vença Juan, líder"),    _("de Sootopolis."),         ACHV_TIER_BRONZE },
+    [ACHV_FIRST_EVO]       = { _("Primeira Evolução"),       _("Evolua um POKÉMON"),       _("pela primeira vez."),     ACHV_TIER_BRONZE },
+    [ACHV_DEX_25]          = { _("Colecionador Iniciante"),  _("Capture 25 espécies"),    _("diferentes."),            ACHV_TIER_BRONZE },
+    [ACHV_TRAINER_25]      = { _("Treinador Iniciante"),     _("Vença 25 batalhas"),      _("contra treinadores."),    ACHV_TIER_BRONZE },
+    [ACHV_FIRST_MEGA]      = { _("Primeira Mega"),           _("Mega evolua um POKÉMON"), _("pela primeira vez."),     ACHV_TIER_BRONZE },
+    [ACHV_FIRST_SHINY]     = { _("Primeiro Shiny"),          _("Encontre um POKÉMON"),    _("shiny selvagem."),        ACHV_TIER_BRONZE },
+    [ACHV_FISHER]          = { _("Pescador"),                _("Pesque um POKÉMON"),      _("com a vara de pescar."),  ACHV_TIER_BRONZE },
     [ACHV_HATCHER]         = { _("Chocador"),                _("Choque um ovo."),         _(""),                        ACHV_TIER_BRONZE },
-    [ACHV_DEX_100]         = { _("Colecionador Experiente"), _("Capture 100 especies"),   _("diferentes."),            ACHV_TIER_SILVER },
-    [ACHV_TRAINER_100]     = { _("Treinador Experiente"),    _("Venca 100 batalhas"),     _("contra treinadores."),    ACHV_TIER_SILVER },
+    [ACHV_DEX_100]         = { _("Colecionador Experiente"), _("Capture 100 espécies"),   _("diferentes."),            ACHV_TIER_SILVER },
+    [ACHV_TRAINER_100]     = { _("Treinador Experiente"),    _("Vença 100 batalhas"),     _("contra treinadores."),    ACHV_TIER_SILVER },
     [ACHV_MEGA_10]         = { _("Mestre das Megas"),        _("Mega evolua"),            _("10 vezes."),              ACHV_TIER_SILVER },
-    [ACHV_FRONTIER_7]      = { _("Rei da Fronteira"),        _("Venca 7 batalhas seguidas"), _("numa instalacao da Frontier."), ACHV_TIER_SILVER },
-    [ACHV_LEGEND_HOENN]    = { _("Lendario de Hoenn"),       _("Capture Kyogre"),         _("ou Groudon."),            ACHV_TIER_SILVER },
-    [ACHV_SKY_GUARDIAN]    = { _("Guardiao do Ceu"),         _("Capture Rayquaza."),      _(""),                        ACHV_TIER_SILVER },
-    [ACHV_LEVEL_100]       = { _("Nivel Maximo"),            _("Leve um Pokemon"),        _("ao nivel 100."),          ACHV_TIER_SILVER },
-    [ACHV_CONTEST_MASTER]  = { _("Mestre dos Concursos"),    _("Venca um concurso"),      _("de Rank Master."),        ACHV_TIER_SILVER },
-    [ACHV_DEX_250]         = { _("Colecionador Mestre"),     _("Capture 250 especies"),   _("diferentes."),            ACHV_TIER_GOLD },
-    [ACHV_E4]              = { _("Lenda Viva"),              _("Venca a Elite Four."),    _(""),                        ACHV_TIER_GOLD },
-    [ACHV_CHAMPION]        = { _("Campeao de Hoenn"),        _("Derrote o Campeao."),     _(""),                        ACHV_TIER_GOLD },
-    [ACHV_GOLD_SYMBOL]     = { _("Simbolo Dourado"),         _("Conquiste um simbolo"),   _("de ouro na Frontier."),   ACHV_TIER_GOLD },
-    [ACHV_SHINY_5]         = { _("Cacador de Brilhos"),      _("Capture 5 Pokemon"),      _("shiny."),                 ACHV_TIER_GOLD },
-    [ACHV_PLATINUM]        = { _("Mestre Pokemon"),          _("Desbloqueie todas"),      _("as outras conquistas."),  ACHV_TIER_PLATINUM },
+    [ACHV_FRONTIER_7]      = { _("Rei da Fronteira"),        _("Vença 7 batalhas seguidas"), _("numa instalação da Frontier."), ACHV_TIER_SILVER },
+    [ACHV_LEGEND_HOENN]    = { _("Lendário de Hoenn"),       _("Capture Kyogre"),         _("ou Groudon."),            ACHV_TIER_SILVER },
+    [ACHV_SKY_GUARDIAN]    = { _("Guardião do Céu"),         _("Capture Rayquaza."),      _(""),                        ACHV_TIER_SILVER },
+    [ACHV_LEVEL_100]       = { _("Nível Máximo"),            _("Leve um POKÉMON"),        _("ao nível 100."),          ACHV_TIER_SILVER },
+    [ACHV_CONTEST_MASTER]  = { _("Mestre dos Concursos"),    _("Vença um concurso"),      _("de Rank Master."),        ACHV_TIER_SILVER },
+    [ACHV_DEX_250]         = { _("Colecionador Mestre"),     _("Capture 250 espécies"),   _("diferentes."),            ACHV_TIER_GOLD },
+    [ACHV_E4]              = { _("Lenda Viva"),              _("Vença a Elite Four."),    _(""),                        ACHV_TIER_GOLD },
+    [ACHV_CHAMPION]        = { _("Campeão de Hoenn"),        _("Derrote o Campeão."),     _(""),                        ACHV_TIER_GOLD },
+    [ACHV_GOLD_SYMBOL]     = { _("Símbolo Dourado"),         _("Conquiste um símbolo"),   _("de ouro na Frontier."),   ACHV_TIER_GOLD },
+    [ACHV_SHINY_5]         = { _("Caçador de Brilhos"),      _("Capture 5 POKÉMON"),      _("shiny."),                 ACHV_TIER_GOLD },
+    [ACHV_PLATINUM]        = { _("Mestre POKÉMON"),          _("Desbloqueie todas"),      _("as outras conquistas."),  ACHV_TIER_PLATINUM },
 };
 
 static const u16 sAchvFlags[ACHV_COUNT] =
@@ -819,7 +819,7 @@ static void Task_AchievementsToast(u8 taskId)
     }
     case 1:
         // Se um dialogo, o Start menu ou uma batalha comecar no meio
-        // do aviso, some. A limpeza no case 2 e incondicional: o
+        // do aviso, some. A limpeza no case 2 pula a VRAM se ha batalha: o
         // RemoveWindow nao apaga as entradas do tilemap e a janela
         // nova so reescreve o proprio retangulo -- sem limpar, sobram
         // restos do quadro do toast (menu: linha 18 + laterais das
@@ -848,8 +848,14 @@ static void Task_AchievementsToast(u8 taskId)
 
         if (windowId != WINDOW_NONE)
         {
-            ClearStdWindowAndFrameToTransparent(windowId, FALSE);
-            CopyWindowToVram(windowId, COPYWIN_GFX);
+            // D-19-013: com batalha a comecar nao tocar na VRAM --
+            // a batalha e dona dos tiles (0x36D-0x3DC) e recarrega
+            // o tilemap; basta remover a janela.
+            if (!gMain.inBattle)
+            {
+                ClearStdWindowAndFrameToTransparent(windowId, FALSE);
+                CopyWindowToVram(windowId, COPYWIN_GFX);
+            }
             RemoveWindow(windowId);
         }
         DestroyTask(taskId);
@@ -1008,9 +1014,18 @@ def main():
             fail("estado parcial: marcador presente mas %s ausente ou sem marcador" % HEADER_REL)
         if not source_exists or MARKER not in source_raw.decode("utf-8", "replace"):
             fail("estado parcial: marcador presente mas %s ausente ou sem marcador" % SOURCE_REL)
-        if header_raw.decode("utf-8") != HEADER_CONTENT:
+        # Frente1: a C2 (passo posterior) edita achievements.h/.c
+        # (declara OnTrainerBattleWon/OnMegaUsed, implementa os
+        # contadores). Aceitar o estado sucessor assinado pela C2 em
+        # vez de exigir o conteudo exato do nucleo.
+        _hdr = header_raw.decode("utf-8")
+        _src = source_raw.decode("utf-8")
+        _c2 = ("EDU_CONQUISTAS_C2_CONTADORES_19" in _src
+               and "void Achievements_OnTrainerBattleWon(void);" in _hdr
+               and "void Achievements_OnMegaUsed(void);" in _hdr)
+        if _hdr != HEADER_CONTENT and not _c2:
             fail("estado parcial: %s difere do conteudo esperado" % HEADER_REL)
-        if source_raw.decode("utf-8") != SOURCE_CONTENT:
+        if _src != SOURCE_CONTENT and not _c2:
             fail("estado parcial: %s difere do conteudo esperado" % SOURCE_REL)
         print("SKIP: nucleo C1 ja aplicado (marcador presente, 30 flags + retro + 2 arquivos)")
         return 0
@@ -1047,7 +1062,7 @@ def main():
                 fail("descricao %r tem %d px (orcamento: %d px)" % (d, wd, DESC_BUDGET_PX))
     print("  nome mais largo: %d px (orcamento: %d px)" % (worst_name, NAME_BUDGET_PX))
     print("  descricao mais larga: %d px (orcamento: %d px)" % (worst_desc, DESC_BUDGET_PX))
-    print("  nomes com acento: 0 (pt-BR sem acento, convencao do projeto)")
+    print("  nomes/descricoes acentuados (pt-BR da 1.8+, Frente 2)")
 
     print("mudanca: %s: 31 linhas FLAG_UNUSED_* -> FLAG_ACHV_* + marcador" % FLAGS_REL)
     print("mudanca: cria %s (%d linhas)" % (HEADER_REL, HEADER_CONTENT.count("\n")))

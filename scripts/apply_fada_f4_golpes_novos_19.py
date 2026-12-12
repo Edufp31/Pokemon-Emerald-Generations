@@ -35,6 +35,7 @@ Mapeamento efeito -> EFFECT_* existente (medido na arvore 1.7.2):
   10% baixa Atk); ``FLAG_MAKES_CONTACT`` porque o oficial faz
   contato (o Aurora Beam nao tem a flag; desvio documentado).
 - Draining Kiss -> EFFECT_ABSORB (o mesmo do Giga Drain).
+  LIMITACAO (D-19-011, Q6): EFFECT_ABSORB cura 50% do dano; o oficial Gen VI cura 75% -- efeito novo fora do escopo desta fatia.
 - Fairy Wind -> EFFECT_HIT, sem efeito secundario; flags como as
   do Gust (analogo), incluindo FLAG_KINGS_ROCK_AFFECTED
   (correcao 2026-12-10: a versao anterior nao tinha a flag).
@@ -71,8 +72,10 @@ Nomes (``MOVE_NAME_LENGTH`` = 13 nesta arvore): "DAZZLING GLEAM"
 "DAZZLE GLEAM" (12) e "DISARM VOICE" (12). Subir ``MOVE_NAME_LENGTH``
 para 15 e decisao pendente (ver VERIFICACAO-F4.md).
 
-Descricoes: textos NOVOS em pt-BR sem acentos, redigidos aqui no
-padrao das existentes (max. 4 linhas, ~20 caracteres por linha).
+Descricoes: textos NOVOS em pt-BR acentuados (padrao da base 1.8),
+redigidos aqui no padrao das existentes (max. 4 linhas, ~20
+caracteres por linha; linha mais larga = 112 px em FONT_NORMAL,
+medida com charmap/fonts da base -- acento nao muda a largura).
 
 Contest: categoria e efeito atribuidos por este script (o estudo
 nao traz os dados oficiais de contest): Moonblast/Dazzling Gleam/
@@ -102,6 +105,8 @@ Precondicoes (tudo verificado antes de escrever qualquer byte):
 - ``MOVES_COUNT`` e 356 e ``MOVE_DRAGON_ASCENT`` e 355.
 - Nenhum ``MOVE_MOONBLAST`` (etc.) existe em lugar nenhum.
 - As ancoras (bloco do Dragon Ascent em ``battle_moves.h``, linhas
+  (a de ``sDragonAscentDescription`` aceita ``usuário.`` da 1.8 e
+  ``usuario.`` pre-1.8, preservando a forma encontrada), linhas
   do Dragon Ascent nos demais arquivos, bloco do Psycho Boost em
   ``contest_moves.h``, linhas do Psycho Boost/Move_COUNT na tabela
   de anims) estao exatamente no estado da cadeia 1.7.2.
@@ -136,33 +141,33 @@ FILES = [MOVES_H_REL, BATTLE_MOVES_REL, MOVE_NAMES_REL,
 MOVES = [
     ("MOVE_MOONBLAST", 356, "MOONBLAST", 95, 100, 15, 30,
      "EFFECT_SPECIAL_ATTACK_DOWN_HIT", "MOVE_TARGET_SELECTED",
-     "FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED",
+     "FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED | FLAG_KINGS_ROCK_AFFECTED",
      "Move_MIST_BALL", "CONTEST_CATEGORY_BEAUTY",
-     ("Uma explosao de luz", "lunar que pode baixar",
+     ("Uma explosão de luz", "lunar que pode baixar",
       "o ATQ. ESP. do alvo.")),
     ("MOVE_DAZZLING_GLEAM", 357, "DAZZLE GLEAM", 80, 100, 10, 0,
      "EFFECT_HIT", "MOVE_TARGET_BOTH",
      "FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED | FLAG_KINGS_ROCK_AFFECTED",
      "Move_FLASH", "CONTEST_CATEGORY_BEAUTY",
      ("Um brilho forte que", "atinge os dois",
-      "oponentes de uma", "so vez.")),
+      "oponentes de uma", "só vez.")),
     ("MOVE_PLAY_ROUGH", 358, "PLAY ROUGH", 90, 90, 10, 10,
      "EFFECT_ATTACK_DOWN_HIT", "MOVE_TARGET_SELECTED",
-     "FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED",
+     "FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED | FLAG_KINGS_ROCK_AFFECTED",
      "Move_TACKLE", "CONTEST_CATEGORY_CUTE",
      ("Brinca de forma bruta", "com o alvo. Pode",
       "baixar o Ataque", "do alvo.")),
     ("MOVE_DRAINING_KISS", 359, "DRAINING KISS", 50, 100, 10, 0,
      "EFFECT_ABSORB", "MOVE_TARGET_SELECTED",
-     "FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED",
+     "FLAG_MAKES_CONTACT | FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED | FLAG_KINGS_ROCK_AFFECTED",
      "Move_SWEET_KISS", "CONTEST_CATEGORY_CUTE",
      ("Um beijo que rouba", "PS do alvo e cura",
-      "o usuario.")),
+      "o usuário.")),
     ("MOVE_FAIRY_WIND", 360, "FAIRY WIND", 40, 100, 30, 0,
      "EFFECT_HIT", "MOVE_TARGET_SELECTED",
      "FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED | FLAG_KINGS_ROCK_AFFECTED",
      "Move_GUST", "CONTEST_CATEGORY_BEAUTY",
-     ("Uma brisa magica", "que atinge o alvo.")),
+     ("Uma brisa mágica", "que atinge o alvo.")),
     ("MOVE_DISARMING_VOICE", 361, "DISARM VOICE", 40, 0, 15, 0,
      "EFFECT_ALWAYS_HIT", "MOVE_TARGET_BOTH",
      "FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED | FLAG_KINGS_ROCK_AFFECTED",
@@ -172,7 +177,7 @@ MOVES = [
      "EFFECT_MIST", "MOVE_TARGET_USER",
      "FLAG_SNATCH_AFFECTED",
      "Move_MIST", "CONTEST_CATEGORY_BEAUTY",
-     ("Cobre o time com", "nevoa e protege",
+     ("Cobre o time com", "névoa e protege",
       "contra quedas de", "atributo.")),
 ]
 
@@ -198,12 +203,21 @@ BATTLE_MOVES_ANCHOR = (
 
 MOVE_NAMES_ANCHOR = '    [MOVE_DRAGON_ASCENT] = _("DRAGON ASCENT"),\n};\n'
 
-DESCS_DEF_ANCHOR = (
+# State-aware (base 1.8 acentuou as strings): a ancora aceita
+# "usuário." (1.8) e "usuario." (pre-1.8), exatamente UMA das duas;
+# a substituicao preserva a forma encontrada. Nenhuma ou as duas
+# juntas = FAIL (estado inesperado).
+DESCS_DEF_ANCHORS = (
     'static const u8 sDragonAscentDescription[] = _(\n'
     '    "Mergulha com tudo\\n"\n'
     '    "contra o alvo. Cai\\n"\n'
     '    "a Defesa e a Defesa\\n"\n'
-    '    "Especial do usuario.");\n'
+    '    "Especial do usuário.");\n',
+    'static const u8 sDragonAscentDescription[] = _(\n'
+    '    "Mergulha com tudo\\n"\n'
+    '    "contra o alvo. Cai\\n"\n'
+    '    "a Defesa e a Defesa\\n"\n'
+    '    "Especial do usuario.");\n',
 )
 
 DESCS_TABLE_ANCHOR = (
@@ -286,9 +300,12 @@ def contest_block(m):
 def desc_def(m):
     (const, _id, _name, _power, _acc, _pp, _sec, _effect, _target,
      _flags, _anim, _cat, desc) = m
+    # A ultima linha ja traz o ponto final nos dados; nao duplicar
+    # (a versao anterior gerava "do alvo.." nas 7 descricoes).
+    last = desc[-1] if desc[-1].endswith(".") else desc[-1] + "."
     lines = "".join(
         '    "%s\\n"\n' % line if i < len(desc) - 1
-        else '    "%s.");\n' % line
+        else '    "%s");\n' % last
         for i, line in enumerate(desc)
     )
     return "static const u8 %s[] = _(\n%s\n" % (desc_var_name(const), lines)
@@ -358,7 +375,8 @@ def main():
                 fail("estado parcial: marcador em %d/6 arquivos" % marker_total)
         if moves_h.count("#define MOVES_COUNT 363") != 1:
             fail("estado parcial: marcador presente mas MOVES_COUNT != 363")
-        for (const, mid, name, _p, _a, _pp, _s, _e, _t, _f, _an, _c, _d) in MOVES:
+        for _m in MOVES:
+            (const, mid, name, _p, _a, _pp, _s, _e, _t, _f, _an, _c, _d) = _m
             if texts[MOVE_NAMES_REL].count(
                     '    [%s] = _("%s"),' % (const, name)) != 1:
                 fail("estado parcial: nome de %s ausente/divergente" % const)
@@ -373,6 +391,10 @@ def main():
             if texts[CONTEST_MOVES_REL].count(
                     "    [%s] =\n" % const) != 1:
                 fail("estado parcial: entrada de %s ausente em gContestMoves"
+                     % const)
+            if texts[MOVE_DESCS_REL].count(desc_def(_m)) != 1:
+                fail("estado parcial: descricao acentuada de %s ausente/"
+                     "divergente (F4 antiga sem acentos aplicada?)"
                      % const)
         print("SKIP: F4 ja aplicada (marcador %s em 6/6 arquivos, "
               "MOVES_COUNT 363)" % MARKER)
@@ -392,9 +414,15 @@ def main():
     if texts[MOVE_NAMES_REL].count(MOVE_NAMES_ANCHOR) != 1:
         fail("ancora de %s difere do esperado (linha MOVE_DRAGON_ASCENT)"
              % MOVE_NAMES_REL)
-    if texts[MOVE_DESCS_REL].count(DESCS_DEF_ANCHOR) != 1:
-        fail("ancora de %s difere do esperado (sDragonAscentDescription)"
-             % MOVE_DESCS_REL)
+    _descs_present = [a for a in DESCS_DEF_ANCHORS
+                      if texts[MOVE_DESCS_REL].count(a) == 1]
+    if len(_descs_present) != 1 or sum(
+            texts[MOVE_DESCS_REL].count(a) for a in DESCS_DEF_ANCHORS) != 1:
+        fail("ancora de %s difere do esperado (sDragonAscentDescription; "
+             "esperava exatamente 1 entre 'usuário.'/'usuario.', achou %s)"
+             % (MOVE_DESCS_REL,
+                [texts[MOVE_DESCS_REL].count(a) for a in DESCS_DEF_ANCHORS]))
+    descs_def_anchor = _descs_present[0]
     if texts[MOVE_DESCS_REL].count(DESCS_TABLE_ANCHOR) != 1:
         fail("ancora de %s difere do esperado (tabela de descricoes)"
              % MOVE_DESCS_REL)
@@ -475,9 +503,9 @@ def main():
     # 4a. move_descriptions.h: 7 definicoes apos sDragonAscentDescription.
     defs = "".join(desc_def(m) for m in MOVES)
     new_texts[MOVE_DESCS_REL] = texts[MOVE_DESCS_REL].replace(
-        DESCS_DEF_ANCHOR,
-        DESCS_DEF_ANCHOR + "\n/* %s: descricoes novas da F4, pt-BR sem "
-        "acentos, redigidas neste script. */\n" % MARKER + defs, 1)
+        descs_def_anchor,
+        descs_def_anchor + "\n/* %s: descricoes novas da F4, pt-BR "
+        "acentuadas, redigidas neste script. */\n" % MARKER + defs, 1)
     # 4b. tabela de descricoes: 7 entradas antes do "};".
     table = "".join(
         "    [%s - 1] = %s,\n" % (c, desc_var_name(c))
@@ -540,7 +568,7 @@ def main():
         "\"DAZZLE GLEAM\" e \"DISARM VOICE\" sao truncados: "
         "MOVE_NAME_LENGTH = 13. */\n" % MARKER + names, "", 1)
     roundtrip[MOVE_DESCS_REL] = roundtrip[MOVE_DESCS_REL].replace(
-        "\n/* %s: descricoes novas da F4, pt-BR sem acentos, redigidas "
+        "\n/* %s: descricoes novas da F4, pt-BR acentuadas, redigidas "
         "neste script. */\n" % MARKER + defs, "", 1)
     roundtrip[MOVE_DESCS_REL] = roundtrip[MOVE_DESCS_REL].replace(
         table, "", 1)

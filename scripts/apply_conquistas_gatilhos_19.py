@@ -246,7 +246,26 @@ def state(repo):
     for rel in FILES:
         texts[rel] = read_bytes(os.path.join(repo, rel)).decode("utf-8")
     marker_n = texts["src/overworld.c"].count(MARKER)
-    hooks_ok = all(texts[rel].count(call) == n for rel, call, n in HOOK_CALLS)
+    # Frente1: o fix D-19-023 (passo posterior) reescreve a chamada
+    # OnCatch(species, personality) para ler o mon capturado via
+    # GetMonData(&gEnemyParty[...gBattlerTarget]...). Aceitar as duas.
+    def _hook_ok(rel, call, n):
+        if texts[rel].count(call) == n:
+            return True
+        if call == "Achievements_OnReturnToField();" and n == 1:
+            # D-19-012 (whiteout pescador) adiciona a 2a chamada,
+            # assinada com o marcador dela na mesma linha.
+            alt = ("Achievements_OnReturnToField(); "
+                   "/* EDU_FIX_D19012_19:")
+            return (texts[rel].count(call) == 2
+                    and texts[rel].count(alt) == 1)
+        if call == "Achievements_OnCatch(species, personality);":
+            alt = ("Achievements_OnCatch(GetMonData(&gEnemyParty"
+                   "[gBattlerPartyIndexes[gBattlerTarget]], "
+                   "MON_DATA_SPECIES),")
+            return texts[rel].count(alt) == n
+        return False
+    hooks_ok = all(_hook_ok(rel, call, n) for rel, call, n in HOOK_CALLS)
     hooks_zero = all(texts[rel].count(call) == 0 for rel, call, _n in HOOK_CALLS)
     includes_ok = all(texts[rel].count(INCLUDE_LINE) == 1 for rel in FILES)
     includes_zero = all(texts[rel].count(INCLUDE_LINE) == 0 for rel in FILES)

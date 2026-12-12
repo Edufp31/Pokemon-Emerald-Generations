@@ -1,0 +1,1971 @@
+#!/usr/bin/env python3
+r"""D2 da 1.9 (Definitivo — golpes: numeros + learnsets).
+
+Decisoes (1.9/DECISOES-D12-D22.md, D7/D2 e D18, delegacao do Eduardo):
+- Numeros (D7/D2, lote curado): dos 75 golpes / 98 mudancas do Definitivo,
+  aplicar UMA mudanca so se (i) ela AUMENTA Power/PP/Accuracy em relacao ao
+  valor da arvore, E (ii) o valor da arvore e o vanilla (nao sobrescrever
+  buff que a arvore ja tem), E (iii) o golpe nao e um dos 7 golpes Fada
+  novos (356-362) nem um golpe retipado Fada (Charm/Sweet Kiss/Moonlight).
+  Resultado medido golpe a golpe (arvore pin ff218fc x vanilla
+  pret/pokeemerald x Definitivo, inventario §2): APLICAM 36 golpes /
+  41 mudancas; DESCARTAM 47 golpes / 57 mudancas (8 golpes com aplicacao
+  parcial). Nenhum dos 75 e golpe Fada (regra (iii) nao dispara).
+- Learnsets (D18, lote curado): adotar as adicoes do doc 2, exceto
+  (1) adicoes p/ as 18 especies Fada cujo golpe ja esta na lista F5 (ORAS)
+  — F5 vence; (2) listas que passariam de MAX_LEVEL_UP_MOVES — cortar
+  adicoes excedentes, vanilla+F5 primeiro (nao dispara: maior lista final
+  25 no pin / 28 na composta, teto 32); (3) Raichu +Volt Tackle 60 —
+  descartado: a 1.6.5 (v214) ja da Volt Tackle @50 ao Raichu; manter um so.
+  Extracao do docx medida: 791 linhas '+ Level' (o inventario dizia 774 —
+  ver VERIFICACAO-D2.md §2) rendem 819 adicoes; 572 aplicam no pin e 564
+  na base composta (1.7.2 + F5); o resto ja existe no learnset da arvore
+  (mesmo golpe, outro nivel — D18 so trata de adicoes, sem mudar nivel).
+
+Fontes dos dados embutidos (nada transcrito a mao, exceto a tabela do
+inventario §2, conferida golpe a golpe contra a arvore e o vanilla):
+- MOVE_CHANGES / MOVE_ANCHORS: pin ff218fc x vanilla (pret/pokeemerald
+  master, src/data/battle_moves.h) x Definitivo (inventario §2).
+- DEF_ADDS (819): doc 2 (Pok_mon_Stat__Ataques___G_nero.docx), extraido
+  com python-docx; inclui as linhas grudadas em cabecalho (Seedot, Cacnea,
+  Barboach, Clamperl), a linha dupla (Ninjask/Shedinja) e as linhas com
+  ';' e '&' (Eevee, Hitmonchan/Hitmontop, Gorebyss/Huntail, Plusle/Minun,
+  Volbeat/Illumise); typos normalizados (Pin Missle, Plant Frenzy,
+  Iron Defence, Endeavour, Hitmomtop, Trapnich, Jolteopn, Linoose).
+- F5_NEW: listas-alvo ORAS das 18 Fada, do script F5
+  (apply_fada_f5_learnsets_19.py, EXPECTED_NEW).
+- ADDS_165: adicoes da 1.6.5 (v214), por diff pin x arvore 1.7.2.
+- PIN_TOUCHED: listas atuais (pin) das especies tocadas, como ancoras.
+
+Bases aceitas (fail-high fora delas), nesta ordem de aplicacao na cadeia:
+  (a) pin limpo ff218fc (gate local desta fatia);
+  (b) arvore 1.7.2 (pin + 1.6.5, MAX 32);
+  (c) arvore composta 1.7.2 + F1-F5 (listas Fada = F5). A cadeia
+  pre-correcao D-01 da F5 (Clefairy/Clefable com 15 entradas) tambem e
+  aceita (F5_LEGACY); a composicao 1.9 usa a F5 corrigida.
+Posicao na cadeia: DEPOIS de F5 (as listas Fada sao base). O script NAO
+aplica a F5 nem a 1.6.5; so as aceita como base. Se a base for o pin, o
+script sobe MAX_LEVEL_UP_MOVES 20 -> 32 (mesmo valor da 1.6.5) quando
+alguma lista final passar de 20; na base composta o teto ja e 32.
+
+Precondicoes (tudo fail-high, sem escrever nada quando falha):
+- Arquivos existem, UTF-8, LF (sem CRLF).
+- battle_moves.h: os 75 golpes do Definitivo estao com os valores do pin
+  (ancoras em MOVE_ANCHORS); as 36 mudancas ainda nao aplicadas.
+- level_up_learnsets.h: cada especie tocada esta em EXATAMENTE um dos
+  estados conhecidos (pin / pin+1.6.5 / F5 p/ as 18 Fada) ou no estado
+  final correspondente; nenhuma entrada vanilla perdida; nenhuma entrada
+  desconhecida.
+- MAX_LEVEL_UP_MOVES: 20 (sobe p/ 32) ou >= maior lista final.
+- Marcador proprio ausente (ou: presente + estado final exato; segunda
+  execucao imprime SKIP e sai 0).
+
+Uso: apply_definitivo_d2_golpes_19.py [--check | --dry-run] --repo <repo>
+  --check:   exit 0 se aplicado, exit 1 se pendente, exit 2 se o estado
+             da arvore nao e nem o atual esperado nem o final (fail-high).
+  --dry-run: imprime o plano (golpes + learnsets + descartes) e sai 0
+             sem modificar nenhum arquivo.
+  Segunda execucao: imprime SKIP e sai 0 sem mudar nada.
+  Nao gera BPS, nao sobe nada. Codigo C89 no que e gerado (so dados).
+"""
+
+import argparse
+import hashlib
+import re
+import sys
+
+MARKER_MOVES = "EDU_DEFINITIVO_D2_GOLPES_19"
+MARKER_LEARNSETS = "EDU_DEFINITIVO_D2_LEARNSETS_19"
+MARKER_MOVES_TXT = ("/* %s: numeros de golpes do Definitivo, lote curado (D7/D2): "
+                    "36 golpes / 41 mudancas; ver apply_definitivo_d2_golpes_19.py. */"
+                    % MARKER_MOVES)
+MARKER_LEARNSETS_TXT = ("/* %s: learnsets do Definitivo, lote curado (D18): "
+                        "adicoes do doc 2 com F5 vencendo p/ as 18 Fada; "
+                        "ver apply_definitivo_d2_golpes_19.py. */" % MARKER_LEARNSETS)
+
+MOVES_REL = "src/data/battle_moves.h"
+LEARNSETS_REL = "src/data/pokemon/level_up_learnsets.h"
+POKEMON_CONST_REL = "include/constants/pokemon.h"
+CAP_TARGET = 32
+
+# (golpe: {campo: valor novo}) — 36 golpes / 41 mudancas.
+MOVE_CHANGES = {
+    'MOVE_AERIAL_ACE': {'power': 80, 'pp': 25},
+    'MOVE_ANCIENT_POWER': {'power': 70},
+    'MOVE_BONEMERANG': {'power': 60},
+    'MOVE_BONE_CLUB': {'power': 70},
+    'MOVE_BONE_RUSH': {'power': 45},
+    'MOVE_BOUNCE': {'power': 95},
+    'MOVE_BRICK_BREAK': {'power': 80, 'pp': 20},
+    'MOVE_BUBBLE_BEAM': {'power': 70},
+    'MOVE_CLAMP': {'power': 40},
+    'MOVE_CONFUSION': {'power': 55},
+    'MOVE_CRUNCH': {'power': 90},
+    'MOVE_DRILL_PECK': {'power': 90},
+    'MOVE_ENDEAVOR': {'pp': 10},
+    'MOVE_EXTRASENSORY': {'power': 85},
+    'MOVE_EXTREME_SPEED': {'power': 90},
+    'MOVE_FACADE': {'power': 80},
+    'MOVE_FURY_CUTTER': {'power': 25},
+    'MOVE_ICY_WIND': {'power': 70},
+    'MOVE_NEEDLE_ARM': {'pp': 20},
+    'MOVE_POWDER_SNOW': {'power': 50},
+    'MOVE_PSYBEAM': {'power': 70},
+    'MOVE_PSYCHIC': {'power': 95},
+    'MOVE_PURSUIT': {'power': 50},
+    'MOVE_REVENGE': {'power': 70, 'pp': 15},
+    'MOVE_ROCK_BLAST': {'power': 30},
+    'MOVE_ROCK_TOMB': {'power': 60},
+    'MOVE_SHOCK_WAVE': {'power': 70},
+    'MOVE_SILVER_WIND': {'power': 70},
+    'MOVE_SMOG': {'power': 35},
+    'MOVE_SPARK': {'power': 70, 'pp': 25},
+    'MOVE_STRENGTH': {'power': 85},
+    'MOVE_SWIFT': {'power': 65, 'pp': 35},
+    'MOVE_THUNDER_SHOCK': {'power': 50},
+    'MOVE_WATERFALL': {'pp': 20},
+    'MOVE_WATER_PULSE': {'power': 75},
+    'MOVE_WEATHER_BALL': {'power': 75},
+}
+
+# (golpe: {power, pp, accuracy} no pin ff218fc) — ancora fail-high, 75 golpes.
+MOVE_ANCHORS = {
+    'MOVE_ABSORB': {'accuracy': 100, 'power': 30, 'pp': 25},
+    'MOVE_AERIAL_ACE': {'accuracy': 0, 'power': 60, 'pp': 20},
+    'MOVE_AIR_CUTTER': {'accuracy': 95, 'power': 65, 'pp': 25},
+    'MOVE_ANCIENT_POWER': {'accuracy': 100, 'power': 60, 'pp': 10},
+    'MOVE_ARM_THRUST': {'accuracy': 100, 'power': 18, 'pp': 20},
+    'MOVE_BLAZE_KICK': {'accuracy': 100, 'power': 80, 'pp': 15},
+    'MOVE_BONEMERANG': {'accuracy': 90, 'power': 50, 'pp': 20},
+    'MOVE_BONE_CLUB': {'accuracy': 100, 'power': 65, 'pp': 25},
+    'MOVE_BONE_RUSH': {'accuracy': 100, 'power': 25, 'pp': 20},
+    'MOVE_BOUNCE': {'accuracy': 90, 'power': 85, 'pp': 15},
+    'MOVE_BRICK_BREAK': {'accuracy': 100, 'power': 75, 'pp': 15},
+    'MOVE_BUBBLE_BEAM': {'accuracy': 100, 'power': 65, 'pp': 20},
+    'MOVE_BULLET_SEED': {'accuracy': 100, 'power': 15, 'pp': 30},
+    'MOVE_CLAMP': {'accuracy': 100, 'power': 35, 'pp': 10},
+    'MOVE_CONFUSION': {'accuracy': 100, 'power': 50, 'pp': 25},
+    'MOVE_CONSTRICT': {'accuracy': 100, 'power': 40, 'pp': 35},
+    'MOVE_COVET': {'accuracy': 100, 'power': 60, 'pp': 10},
+    'MOVE_CRUNCH': {'accuracy': 100, 'power': 80, 'pp': 15},
+    'MOVE_CUT': {'accuracy': 95, 'power': 55, 'pp': 30},
+    'MOVE_DIG': {'accuracy': 100, 'power': 70, 'pp': 20},
+    'MOVE_DIVE': {'accuracy': 100, 'power': 80, 'pp': 15},
+    'MOVE_DRAGON_BREATH': {'accuracy': 100, 'power': 70, 'pp': 20},
+    'MOVE_DRAGON_CLAW': {'accuracy': 100, 'power': 90, 'pp': 15},
+    'MOVE_DRILL_PECK': {'accuracy': 100, 'power': 80, 'pp': 20},
+    'MOVE_ENDEAVOR': {'accuracy': 100, 'power': 1, 'pp': 5},
+    'MOVE_EXTRASENSORY': {'accuracy': 100, 'power': 80, 'pp': 30},
+    'MOVE_EXTREME_SPEED': {'accuracy': 100, 'power': 80, 'pp': 15},
+    'MOVE_FACADE': {'accuracy': 100, 'power': 70, 'pp': 20},
+    'MOVE_FAINT_ATTACK': {'accuracy': 0, 'power': 70, 'pp': 20},
+    'MOVE_FIRE_SPIN': {'accuracy': 100, 'power': 35, 'pp': 15},
+    'MOVE_FURY_CUTTER': {'accuracy': 95, 'power': 10, 'pp': 20},
+    'MOVE_GIGA_DRAIN': {'accuracy': 100, 'power': 75, 'pp': 15},
+    'MOVE_ICICLE_SPEAR': {'accuracy': 100, 'power': 25, 'pp': 25},
+    'MOVE_ICY_WIND': {'accuracy': 95, 'power': 55, 'pp': 20},
+    'MOVE_IRON_TAIL': {'accuracy': 90, 'power': 100, 'pp': 15},
+    'MOVE_LEAF_BLADE': {'accuracy': 100, 'power': 80, 'pp': 15},
+    'MOVE_LICK': {'accuracy': 100, 'power': 40, 'pp': 30},
+    'MOVE_MEGA_DRAIN': {'accuracy': 100, 'power': 50, 'pp': 25},
+    'MOVE_METAL_CLAW': {'accuracy': 95, 'power': 60, 'pp': 35},
+    'MOVE_METEOR_MASH': {'accuracy': 90, 'power': 100, 'pp': 10},
+    'MOVE_MUDDY_WATER': {'accuracy': 95, 'power': 85, 'pp': 15},
+    'MOVE_MUD_SLAP': {'accuracy': 100, 'power': 30, 'pp': 15},
+    'MOVE_NEEDLE_ARM': {'accuracy': 100, 'power': 80, 'pp': 15},
+    'MOVE_PAY_DAY': {'accuracy': 100, 'power': 60, 'pp': 20},
+    'MOVE_PIN_MISSILE': {'accuracy': 100, 'power': 25, 'pp': 30},
+    'MOVE_POISON_FANG': {'accuracy': 100, 'power': 60, 'pp': 15},
+    'MOVE_POISON_TAIL': {'accuracy': 100, 'power': 80, 'pp': 25},
+    'MOVE_POWDER_SNOW': {'accuracy': 100, 'power': 40, 'pp': 25},
+    'MOVE_PSYBEAM': {'accuracy': 100, 'power': 65, 'pp': 20},
+    'MOVE_PSYCHIC': {'accuracy': 100, 'power': 90, 'pp': 15},
+    'MOVE_PURSUIT': {'accuracy': 100, 'power': 40, 'pp': 20},
+    'MOVE_RAZOR_WIND': {'accuracy': 100, 'power': 35, 'pp': 15},
+    'MOVE_REVENGE': {'accuracy': 100, 'power': 60, 'pp': 10},
+    'MOVE_ROCK_BLAST': {'accuracy': 90, 'power': 25, 'pp': 15},
+    'MOVE_ROCK_SLIDE': {'accuracy': 95, 'power': 80, 'pp': 15},
+    'MOVE_ROCK_SMASH': {'accuracy': 100, 'power': 60, 'pp': 15},
+    'MOVE_ROCK_TOMB': {'accuracy': 95, 'power': 50, 'pp': 25},
+    'MOVE_SHOCK_WAVE': {'accuracy': 0, 'power': 60, 'pp': 20},
+    'MOVE_SIGNAL_BEAM': {'accuracy': 100, 'power': 85, 'pp': 15},
+    'MOVE_SILVER_WIND': {'accuracy': 100, 'power': 60, 'pp': 10},
+    'MOVE_SKY_UPPERCUT': {'accuracy': 95, 'power': 90, 'pp': 15},
+    'MOVE_SMOG': {'accuracy': 100, 'power': 20, 'pp': 20},
+    'MOVE_SPARK': {'accuracy': 100, 'power': 65, 'pp': 20},
+    'MOVE_STRENGTH': {'accuracy': 100, 'power': 80, 'pp': 15},
+    'MOVE_SWIFT': {'accuracy': 0, 'power': 60, 'pp': 20},
+    'MOVE_THIEF': {'accuracy': 100, 'power': 60, 'pp': 15},
+    'MOVE_THUNDER_SHOCK': {'accuracy': 100, 'power': 40, 'pp': 30},
+    'MOVE_TRIPLE_KICK': {'accuracy': 100, 'power': 30, 'pp': 15},
+    'MOVE_TWINEEDLE': {'accuracy': 100, 'power': 40, 'pp': 20},
+    'MOVE_TWISTER': {'accuracy': 100, 'power': 50, 'pp': 20},
+    'MOVE_WATERFALL': {'accuracy': 100, 'power': 70, 'pp': 15},
+    'MOVE_WATER_PULSE': {'accuracy': 100, 'power': 60, 'pp': 20},
+    'MOVE_WEATHER_BALL': {'accuracy': 100, 'power': 50, 'pp': 30},
+    'MOVE_WHIRLPOOL': {'accuracy': 100, 'power': 35, 'pp': 15},
+    'MOVE_WRAP': {'accuracy': 100, 'power': 30, 'pp': 20},
+}
+
+# (especie, nivel, golpe) — 819 adicoes do doc 2.
+DEF_ADDS = [
+    ('SPECIES_VENUSAUR', 32, 'MOVE_GIGA_DRAIN'),
+    ('SPECIES_VENUSAUR', 44, 'MOVE_SLUDGE_BOMB'),
+    ('SPECIES_VENUSAUR', 71, 'MOVE_FRENZY_PLANT'),
+    ('SPECIES_CHARIZARD', 36, 'MOVE_FIRE_PUNCH'),
+    ('SPECIES_CHARIZARD', 41, 'MOVE_DRAGON_DANCE'),
+    ('SPECIES_CHARIZARD', 46, 'MOVE_DRAGON_CLAW'),
+    ('SPECIES_CHARIZARD', 52, 'MOVE_BELLY_DRUM'),
+    ('SPECIES_CHARIZARD', 71, 'MOVE_BLAST_BURN'),
+    ('SPECIES_BLASTOISE', 36, 'MOVE_WATER_PULSE'),
+    ('SPECIES_BLASTOISE', 38, 'MOVE_METAL_CLAW'),
+    ('SPECIES_BLASTOISE', 39, 'MOVE_BRICK_BREAK'),
+    ('SPECIES_BLASTOISE', 42, 'MOVE_ICE_PUNCH'),
+    ('SPECIES_BLASTOISE', 45, 'MOVE_CRUNCH'),
+    ('SPECIES_BLASTOISE', 71, 'MOVE_HYDRO_CANNON'),
+    ('SPECIES_BUTTERFREE', 29, 'MOVE_WING_ATTACK'),
+    ('SPECIES_BUTTERFREE', 45, 'MOVE_PSYCHIC'),
+    ('SPECIES_BEEDRILL', 22, 'MOVE_FURY_CUTTER'),
+    ('SPECIES_BEEDRILL', 29, 'MOVE_WING_ATTACK'),
+    ('SPECIES_BEEDRILL', 44, 'MOVE_SILVER_WIND'),
+    ('SPECIES_BEEDRILL', 49, 'MOVE_SLASH'),
+    ('SPECIES_BEEDRILL', 61, 'MOVE_MEGAHORN'),
+    ('SPECIES_PIDGEOT', 36, 'MOVE_AERIAL_ACE'),
+    ('SPECIES_PIDGEOT', 43, 'MOVE_EXTREME_SPEED'),
+    ('SPECIES_PIDGEOT', 52, 'MOVE_DRILL_PECK'),
+    ('SPECIES_RATICATE', 24, 'MOVE_PURSUIT'),
+    ('SPECIES_RATICATE', 32, 'MOVE_CRUNCH'),
+    ('SPECIES_RATICATE', 44, 'MOVE_THUNDERBOLT'),
+    ('SPECIES_RATICATE', 47, 'MOVE_FLAMETHROWER'),
+    ('SPECIES_RATICATE', 50, 'MOVE_ICE_BEAM'),
+    ('SPECIES_FEAROW', 24, 'MOVE_WING_ATTACK'),
+    ('SPECIES_FEAROW', 32, 'MOVE_AERIAL_ACE'),
+    ('SPECIES_FEAROW', 37, 'MOVE_BULK_UP'),
+    ('SPECIES_ARBOK', 24, 'MOVE_POISON_TAIL'),
+    ('SPECIES_ARBOK', 34, 'MOVE_BODY_SLAM'),
+    ('SPECIES_ARBOK', 42, 'MOVE_SLUDGE_BOMB'),
+    ('SPECIES_ARBOK', 44, 'MOVE_CRUNCH'),
+    ('SPECIES_RAICHU', 42, 'MOVE_SIGNAL_BEAM'),
+    ('SPECIES_RAICHU', 60, 'MOVE_VOLT_TACKLE'),
+    ('SPECIES_SANDSLASH', 29, 'MOVE_METAL_CLAW'),
+    ('SPECIES_SANDSLASH', 31, 'MOVE_DIG'),
+    ('SPECIES_SANDSLASH', 38, 'MOVE_ROCK_SLIDE'),
+    ('SPECIES_SANDSLASH', 56, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_NIDORINA', 34, 'MOVE_STOMP'),
+    ('SPECIES_NIDOQUEEN', 42, 'MOVE_ROCK_SLIDE'),
+    ('SPECIES_NIDOQUEEN', 50, 'MOVE_THUNDERBOLT'),
+    ('SPECIES_NIDOQUEEN', 54, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_NIDORINO', 34, 'MOVE_STOMP'),
+    ('SPECIES_NIDOKING', 42, 'MOVE_SLUDGE_BOMB'),
+    ('SPECIES_NIDOKING', 50, 'MOVE_ICE_BEAM'),
+    ('SPECIES_NIDOKING', 54, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_CLEFABLE', 45, 'MOVE_DIZZY_PUNCH'),
+    ('SPECIES_NINETALES', 39, 'MOVE_WISH'),
+    ('SPECIES_NINETALES', 47, 'MOVE_FIRE_BLAST'),
+    ('SPECIES_NINETALES', 52, 'MOVE_CALM_MIND'),
+    ('SPECIES_WIGGLYTUFF', 45, 'MOVE_DIZZY_PUNCH'),
+    ('SPECIES_ODDISH', 20, 'MOVE_MEGA_DRAIN'),
+    ('SPECIES_GLOOM', 25, 'MOVE_AROMATHERAPY'),
+    ('SPECIES_GLOOM', 31, 'MOVE_GIGA_DRAIN'),
+    ('SPECIES_VILEPLUME', 38, 'MOVE_MOONLIGHT'),
+    ('SPECIES_BELLOSSOM', 50, 'MOVE_SUNNY_DAY'),
+    ('SPECIES_VILEPLUME', 53, 'MOVE_TOXIC'),
+    ('SPECIES_PARAS', 12, 'MOVE_ABSORB'),
+    ('SPECIES_PARAS', 18, 'MOVE_FURY_CUTTER'),
+    ('SPECIES_PARASECT', 24, 'MOVE_PROTECT'),
+    ('SPECIES_PARASECT', 37, 'MOVE_SLUDGE_BOMB'),
+    ('SPECIES_PARASECT', 47, 'MOVE_LEAF_BLADE'),
+    ('SPECIES_PARASECT', 54, 'MOVE_SILVER_WIND'),
+    ('SPECIES_VENOMOTH', 31, 'MOVE_AIR_CUTTER'),
+    ('SPECIES_VENOMOTH', 38, 'MOVE_SLUDGE_BOMB'),
+    ('SPECIES_VENOMOTH', 40, 'MOVE_SILVER_WIND'),
+    ('SPECIES_VENOMOTH', 43, 'MOVE_WING_ATTACK'),
+    ('SPECIES_MEOWTH', 8, 'MOVE_RETURN'),
+    ('SPECIES_MEOWTH', 21, 'MOVE_CHARM'),
+    ('SPECIES_PERSIAN', 44, 'MOVE_THUNDERBOLT'),
+    ('SPECIES_PERSIAN', 48, 'MOVE_FAKE_OUT'),
+    ('SPECIES_PERSIAN', 55, 'MOVE_HYPER_BEAM'),
+    ('SPECIES_PSYDUCK', 21, 'MOVE_WATER_GUN'),
+    ('SPECIES_GOLDUCK', 33, 'MOVE_PSYBEAM'),
+    ('SPECIES_GOLDUCK', 36, 'MOVE_WATER_PULSE'),
+    ('SPECIES_GOLDUCK', 47, 'MOVE_CALM_MIND'),
+    ('SPECIES_GOLDUCK', 52, 'MOVE_PSYCHIC'),
+    ('SPECIES_PRIMEAPE', 32, 'MOVE_BULK_UP'),
+    ('SPECIES_PRIMEAPE', 46, 'MOVE_FIRE_PUNCH'),
+    ('SPECIES_PRIMEAPE', 46, 'MOVE_THUNDER_PUNCH'),
+    ('SPECIES_PRIMEAPE', 46, 'MOVE_ICE_PUNCH'),
+    ('SPECIES_PRIMEAPE', 50, 'MOVE_CROSS_CHOP'),
+    ('SPECIES_PRIMEAPE', 60, 'MOVE_SKY_UPPERCUT'),
+    ('SPECIES_GROWLITHE', 30, 'MOVE_FAINT_ATTACK'),
+    ('SPECIES_ARCANINE', 43, 'MOVE_AGILITY'),
+    ('SPECIES_ARCANINE', 53, 'MOVE_FLAMETHROWER'),
+    ('SPECIES_ARCANINE', 60, 'MOVE_FIRE_BLAST'),
+    ('SPECIES_POLIWHIRL', 33, 'MOVE_WATER_PULSE'),
+    ('SPECIES_POLIWRATH', 38, 'MOVE_ICE_PUNCH'),
+    ('SPECIES_POLIWRATH', 56, 'MOVE_DYNAMIC_PUNCH'),
+    ('SPECIES_POLIWRATH', 63, 'MOVE_HYDRO_PUMP'),
+    ('SPECIES_ABRA', 1, 'MOVE_CONFUSION'),
+    ('SPECIES_ABRA', 8, 'MOVE_TACKLE'),
+    ('SPECIES_ABRA', 12, 'MOVE_TELEPORT'),
+    ('SPECIES_KADABRA', 16, 'MOVE_CONFUSE_RAY'),
+    ('SPECIES_ALAKAZAM', 48, 'MOVE_EXTRASENSORY'),
+    ('SPECIES_ALAKAZAM', 55, 'MOVE_FIRE_PUNCH'),
+    ('SPECIES_ALAKAZAM', 55, 'MOVE_ICE_PUNCH'),
+    ('SPECIES_ALAKAZAM', 55, 'MOVE_THUNDER_PUNCH'),
+    ('SPECIES_MACHOP', 16, 'MOVE_BULK_UP'),
+    ('SPECIES_MACHOKE', 38, 'MOVE_REVERSAL'),
+    ('SPECIES_MACHAMP', 53, 'MOVE_ROCK_SLIDE'),
+    ('SPECIES_MACHAMP', 55, 'MOVE_SWORDS_DANCE'),
+    ('SPECIES_BELLSPROUT', 9, 'MOVE_SWEET_KISS'),
+    ('SPECIES_BELLSPROUT', 13, 'MOVE_LOVELY_KISS'),
+    ('SPECIES_WEEPINBELL', 26, 'MOVE_RAZOR_LEAF'),
+    ('SPECIES_WEEPINBELL', 27, 'MOVE_AROMATHERAPY'),
+    ('SPECIES_VICTREEBEL', 40, 'MOVE_LEAF_BLADE'),
+    ('SPECIES_VICTREEBEL', 48, 'MOVE_SYNTHESIS'),
+    ('SPECIES_VICTREEBEL', 52, 'MOVE_CRUNCH'),
+    ('SPECIES_VICTREEBEL', 54, 'MOVE_PETAL_DANCE'),
+    ('SPECIES_VICTREEBEL', 60, 'MOVE_TOXIC'),
+    ('SPECIES_TENTACRUEL', 32, 'MOVE_WATER_PULSE'),
+    ('SPECIES_TENTACRUEL', 40, 'MOVE_SLUDGE_BOMB'),
+    ('SPECIES_TENTACRUEL', 43, 'MOVE_EXTRASENSORY'),
+    ('SPECIES_TENTACRUEL', 51, 'MOVE_PSYCHIC'),
+    ('SPECIES_GRAVELER', 25, 'MOVE_TAUNT'),
+    ('SPECIES_GRAVELER', 32, 'MOVE_PROTECT'),
+    ('SPECIES_GOLEM', 50, 'MOVE_ROCK_SLIDE'),
+    ('SPECIES_PONYTA', 28, 'MOVE_FLAME_WHEEL'),
+    ('SPECIES_RAPIDASH', 42, 'MOVE_FLAMETHROWER'),
+    ('SPECIES_RAPIDASH', 48, 'MOVE_MORNING_SUN'),
+    ('SPECIES_RAPIDASH', 53, 'MOVE_MIND_READER'),
+    ('SPECIES_RAPIDASH', 56, 'MOVE_HORN_DRILL'),
+    ('SPECIES_SLOWPOKE', 29, 'MOVE_PSYBEAM'),
+    ('SPECIES_SLOWPOKE', 31, 'MOVE_BUBBLE_BEAM'),
+    ('SPECIES_SLOWBRO', 37, 'MOVE_EXTRASENSORY'),
+    ('SPECIES_SLOWKING', 43, 'MOVE_HYPNOSIS'),
+    ('SPECIES_MAGNETON', 38, 'MOVE_THUNDERBOLT'),
+    ('SPECIES_MAGNETON', 41, 'MOVE_IRON_DEFENSE'),
+    ('SPECIES_MAGNETON', 47, 'MOVE_SIGNAL_BEAM'),
+    ('SPECIES_MAGNETON', 57, 'MOVE_THUNDER'),
+    ('SPECIES_FARFETCHD', 28, 'MOVE_SWORDS_DANCE'),
+    ('SPECIES_FARFETCHD', 36, 'MOVE_WING_ATTACK'),
+    ('SPECIES_FARFETCHD', 43, 'MOVE_LEAF_BLADE'),
+    ('SPECIES_FARFETCHD', 49, 'MOVE_REVERSAL'),
+    ('SPECIES_DODUO', 28, 'MOVE_DOUBLE_TEAM'),
+    ('SPECIES_DODRIO', 43, 'MOVE_SWORDS_DANCE'),
+    ('SPECIES_DODRIO', 48, 'MOVE_HYPER_BEAM'),
+    ('SPECIES_DODRIO', 56, 'MOVE_AERIAL_ACE'),
+    ('SPECIES_SEEL', 32, 'MOVE_BUBBLE_BEAM'),
+    ('SPECIES_DEWGONG', 39, 'MOVE_SLEEP_TALK'),
+    ('SPECIES_DEWGONG', 48, 'MOVE_SIGNAL_BEAM'),
+    ('SPECIES_DEWGONG', 56, 'MOVE_BLIZZARD'),
+    ('SPECIES_GRIMER', 22, 'MOVE_SCARY_FACE'),
+    ('SPECIES_MUK', 44, 'MOVE_TOXIC'),
+    ('SPECIES_SHELLDER', 14, 'MOVE_WATER_GUN'),
+    ('SPECIES_SHELLDER', 31, 'MOVE_BUBBLE_BEAM'),
+    ('SPECIES_CLOYSTER', 43, 'MOVE_ICE_BEAM'),
+    ('SPECIES_CLOYSTER', 52, 'MOVE_CALM_MIND'),
+    ('SPECIES_CLOYSTER', 55, 'MOVE_HYDRO_CANNON'),
+    ('SPECIES_CLOYSTER', 60, 'MOVE_BLIZZARD'),
+    ('SPECIES_CLOYSTER', 70, 'MOVE_SHEER_COLD'),
+    ('SPECIES_GASTLY', 24, 'MOVE_DOUBLE_TEAM'),
+    ('SPECIES_HAUNTER', 36, 'MOVE_FAINT_ATTACK'),
+    ('SPECIES_GENGAR', 44, 'MOVE_HYPNOSIS'),
+    ('SPECIES_GENGAR', 48, 'MOVE_DREAM_EATER'),
+    ('SPECIES_GENGAR', 56, 'MOVE_EXTRASENSORY'),
+    ('SPECIES_GENGAR', 60, 'MOVE_THUNDERBOLT'),
+    ('SPECIES_GENGAR', 62, 'MOVE_COSMIC_POWER'),
+    ('SPECIES_ONIX', 27, 'MOVE_MAGNITUDE'),
+    ('SPECIES_ONIX', 36, 'MOVE_ROCK_SLIDE'),
+    ('SPECIES_STEELIX', 48, 'MOVE_SAND_TOMB'),
+    ('SPECIES_STEELIX', 55, 'MOVE_IRON_DEFENSE'),
+    ('SPECIES_STEELIX', 61, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_DROWZEE', 24, 'MOVE_PSYBEAM'),
+    ('SPECIES_HYPNO', 50, 'MOVE_HYPNOSIS'),
+    ('SPECIES_HYPNO', 53, 'MOVE_DREAM_EATER'),
+    ('SPECIES_HYPNO', 60, 'MOVE_EXTRASENSORY'),
+    ('SPECIES_KRABBY', 26, 'MOVE_BUBBLE_BEAM'),
+    ('SPECIES_KINGLER', 34, 'MOVE_WATER_PULSE'),
+    ('SPECIES_KINGLER', 42, 'MOVE_MIND_READER'),
+    ('SPECIES_KINGLER', 44, 'MOVE_PROTECT'),
+    ('SPECIES_KINGLER', 46, 'MOVE_BRICK_BREAK'),
+    ('SPECIES_KINGLER', 50, 'MOVE_SWORDS_DANCE'),
+    ('SPECIES_KINGLER', 54, 'MOVE_SLASH'),
+    ('SPECIES_KINGLER', 62, 'MOVE_CRUNCH'),
+    ('SPECIES_VOLTORB', 23, 'MOVE_SCARY_FACE'),
+    ('SPECIES_ELECTRODE', 30, 'MOVE_SHOCK_WAVE'),
+    ('SPECIES_ELECTRODE', 32, 'MOVE_PROTECT'),
+    ('SPECIES_ELECTRODE', 41, 'MOVE_THUNDERBOLT'),
+    ('SPECIES_ELECTRODE', 46, 'MOVE_SIGNAL_BEAM'),
+    ('SPECIES_ELECTRODE', 60, 'MOVE_THUNDER'),
+    ('SPECIES_EXEGGCUTE', 1, 'MOVE_POISON_POWDER'),
+    ('SPECIES_EXEGGCUTE', 11, 'MOVE_ABSORB'),
+    ('SPECIES_EXEGGCUTE', 26, 'MOVE_MEGA_DRAIN'),
+    ('SPECIES_EXEGGCUTE', 34, 'MOVE_PSYBEAM'),
+    ('SPECIES_EXEGGUTOR', 40, 'MOVE_SOFT_BOILED'),
+    ('SPECIES_EXEGGUTOR', 44, 'MOVE_EGG_BOMB'),
+    ('SPECIES_EXEGGUTOR', 46, 'MOVE_GIGA_DRAIN'),
+    ('SPECIES_EXEGGUTOR', 51, 'MOVE_PSYCHIC'),
+    ('SPECIES_EXEGGUTOR', 54, 'MOVE_HYPNOSIS'),
+    ('SPECIES_EXEGGUTOR', 56, 'MOVE_CALM_MIND'),
+    ('SPECIES_EXEGGUTOR', 63, 'MOVE_LEAF_BLADE'),
+    ('SPECIES_CUBONE', 19, 'MOVE_MAGNITUDE'),
+    ('SPECIES_CUBONE', 23, 'MOVE_ROCK_THROW'),
+    ('SPECIES_CUBONE', 27, 'MOVE_PROTECT'),
+    ('SPECIES_MAROWAK', 41, 'MOVE_ROCK_SLIDE'),
+    ('SPECIES_MAROWAK', 49, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_MAROWAK', 55, 'MOVE_SWORDS_DANCE'),
+    ('SPECIES_TYROGUE', 1, 'MOVE_TACKLE'),
+    ('SPECIES_TYROGUE', 9, 'MOVE_KARATE_CHOP'),
+    ('SPECIES_TYROGUE', 14, 'MOVE_BULK_UP'),
+    ('SPECIES_TYROGUE', 17, 'MOVE_FAKE_OUT'),
+    ('SPECIES_TYROGUE', 21, 'MOVE_VITAL_THROW'),
+    ('SPECIES_TYROGUE', 26, 'MOVE_SCARY_FACE'),
+    ('SPECIES_TYROGUE', 30, 'MOVE_BRICK_BREAK'),
+    ('SPECIES_HITMONCHAN', 32, 'MOVE_MACH_PUNCH'),
+    ('SPECIES_HITMONTOP', 32, 'MOVE_TRIPLE_KICK'),
+    ('SPECIES_HITMONTOP', 34, 'MOVE_DIG'),
+    ('SPECIES_HITMONCHAN', 35, 'MOVE_FIRE_PUNCH'),
+    ('SPECIES_HITMONCHAN', 35, 'MOVE_ICE_PUNCH'),
+    ('SPECIES_HITMONCHAN', 35, 'MOVE_THUNDER_PUNCH'),
+    ('SPECIES_HITMONLEE', 36, 'MOVE_JUMP_KICK'),
+    ('SPECIES_HITMONLEE', 39, 'MOVE_FORESIGHT'),
+    ('SPECIES_HITMONTOP', 40, 'MOVE_COUNTER'),
+    ('SPECIES_HITMONCHAN', 41, 'MOVE_SKY_UPPERCUT'),
+    ('SPECIES_HITMONTOP', 42, 'MOVE_ROLLING_KICK'),
+    ('SPECIES_HITMONLEE', 43, 'MOVE_PROTECT'),
+    ('SPECIES_HITMONTOP', 46, 'MOVE_ENDEAVOR'),
+    ('SPECIES_HITMONCHAN', 47, 'MOVE_BLOCK'),
+    ('SPECIES_HITMONTOP', 51, 'MOVE_SUPERPOWER'),
+    ('SPECIES_HITMONTOP', 53, 'MOVE_HI_JUMP_KICK'),
+    ('SPECIES_HITMONLEE', 54, 'MOVE_REVERSAL'),
+    ('SPECIES_HITMONTOP', 57, 'MOVE_REVENGE'),
+    ('SPECIES_LICKITUNG', 36, 'MOVE_ANCIENT_POWER'),
+    ('SPECIES_LICKITUNG', 38, 'MOVE_ROLLOUT'),
+    ('SPECIES_LICKITUNG', 55, 'MOVE_BODY_SLAM'),
+    ('SPECIES_KOFFING', 14, 'MOVE_EMBER'),
+    ('SPECIES_WEEZING', 40, 'MOVE_SLUDGE_BOMB'),
+    ('SPECIES_WEEZING', 50, 'MOVE_TOXIC'),
+    ('SPECIES_WEEZING', 55, 'MOVE_FLAMETHROWER'),
+    ('SPECIES_RHYHORN', 21, 'MOVE_MAGNITUDE'),
+    ('SPECIES_RHYHORN', 27, 'MOVE_ROLLOUT'),
+    ('SPECIES_RHYDON', 44, 'MOVE_ROCK_SLIDE'),
+    ('SPECIES_RHYDON', 52, 'MOVE_IRON_TAIL'),
+    ('SPECIES_RHYDON', 63, 'MOVE_IRON_DEFENSE'),
+    ('SPECIES_CHANSEY', 19, 'MOVE_DIZZY_PUNCH'),
+    ('SPECIES_CHANSEY', 26, 'MOVE_FAINT_ATTACK'),
+    ('SPECIES_CHANSEY', 32, 'MOVE_BODY_SLAM'),
+    ('SPECIES_CHANSEY', 38, 'MOVE_WISH'),
+    ('SPECIES_BLISSEY', 48, 'MOVE_THUNDER_PUNCH'),
+    ('SPECIES_BLISSEY', 50, 'MOVE_ICE_PUNCH'),
+    ('SPECIES_BLISSEY', 52, 'MOVE_FIRE_PUNCH'),
+    ('SPECIES_TANGELA', 43, 'MOVE_GIGA_DRAIN'),
+    ('SPECIES_TANGELA', 55, 'MOVE_LEAF_BLADE'),
+    ('SPECIES_KANGASKHAN', 41, 'MOVE_STOMP'),
+    ('SPECIES_KANGASKHAN', 53, 'MOVE_CROSS_CHOP'),
+    ('SPECIES_KANGASKHAN', 58, 'MOVE_THRASH'),
+    ('SPECIES_HORSEA', 19, 'MOVE_ICY_WIND'),
+    ('SPECIES_SEADRA', 32, 'MOVE_BUBBLE_BEAM'),
+    ('SPECIES_SEADRA', 36, 'MOVE_DRAGON_RAGE'),
+    ('SPECIES_KINGDRA', 47, 'MOVE_OUTRAGE'),
+    ('SPECIES_GOLDEEN', 16, 'MOVE_WATER_GUN'),
+    ('SPECIES_SEAKING', 33, 'MOVE_WATER_PULSE'),
+    ('SPECIES_SEAKING', 40, 'MOVE_PSYCHIC'),
+    ('SPECIES_SEAKING', 55, 'MOVE_HYDRO_PUMP'),
+    ('SPECIES_SEAKING', 64, 'MOVE_MEGAHORN'),
+    ('SPECIES_STARYU', 21, 'MOVE_CONFUSE_RAY'),
+    ('SPECIES_STARYU', 22, 'MOVE_CONFUSION'),
+    ('SPECIES_STARYU', 30, 'MOVE_PSYBEAM'),
+    ('SPECIES_STARMIE', 42, 'MOVE_WATER_PULSE'),
+    ('SPECIES_STARMIE', 49, 'MOVE_PSYCHIC'),
+    ('SPECIES_STARMIE', 52, 'MOVE_COSMIC_POWER'),
+    ('SPECIES_STARMIE', 54, 'MOVE_HYDRO_PUMP'),
+    ('SPECIES_STARMIE', 58, 'MOVE_LIGHT_SCREEN'),
+    ('SPECIES_SCYTHER', 25, 'MOVE_FURY_CUTTER'),
+    ('SPECIES_SCYTHER', 34, 'MOVE_SILVER_WIND'),
+    ('SPECIES_SCIZOR', 50, 'MOVE_STEEL_WING'),
+    ('SPECIES_SCIZOR', 55, 'MOVE_CRUSH_CLAW'),
+    ('SPECIES_SCIZOR', 66, 'MOVE_METEOR_MASH'),
+    ('SPECIES_SMOOCHUM', 23, 'MOVE_LOVELY_KISS'),
+    ('SPECIES_SMOOCHUM', 26, 'MOVE_ICY_WIND'),
+    ('SPECIES_SMOOCHUM', 29, 'MOVE_ATTRACT'),
+    ('SPECIES_JYNX', 32, 'MOVE_PSYBEAM'),
+    ('SPECIES_JYNX', 33, 'MOVE_SHADOW_PUNCH'),
+    ('SPECIES_JYNX', 43, 'MOVE_ICE_BEAM'),
+    ('SPECIES_JYNX', 44, 'MOVE_PSYCHIC'),
+    ('SPECIES_JYNX', 47, 'MOVE_SHADOW_BALL'),
+    ('SPECIES_JYNX', 54, 'MOVE_CALM_MIND'),
+    ('SPECIES_ELECTABUZZ', 34, 'MOVE_SHOCK_WAVE'),
+    ('SPECIES_ELECTABUZZ', 53, 'MOVE_EXTREME_SPEED'),
+    ('SPECIES_PINSIR', 36, 'MOVE_SILVER_WIND'),
+    ('SPECIES_PINSIR', 45, 'MOVE_CRUNCH'),
+    ('SPECIES_PINSIR', 47, 'MOVE_METAL_CLAW'),
+    ('SPECIES_PINSIR', 58, 'MOVE_HYPER_BEAM'),
+    ('SPECIES_TAUROS', 36, 'MOVE_STOMP'),
+    ('SPECIES_TAUROS', 39, 'MOVE_BULK_UP'),
+    ('SPECIES_TAUROS', 46, 'MOVE_ICE_BEAM'),
+    ('SPECIES_MAGIKARP', 1, 'MOVE_WATER_GUN'),
+    ('SPECIES_MAGIKARP', 10, 'MOVE_TACKLE'),
+    ('SPECIES_MAGIKARP', 15, 'MOVE_FLAIL'),
+    ('SPECIES_GYARADOS', 48, 'MOVE_OUTRAGE'),
+    ('SPECIES_LAPRAS', 35, 'MOVE_WATER_PULSE'),
+    ('SPECIES_LAPRAS', 51, 'MOVE_BLIZZARD'),
+    ('SPECIES_EEVEE', 10, 'MOVE_RETURN'),
+    ('SPECIES_EEVEE', 16, 'MOVE_COVET'),
+    ('SPECIES_EEVEE', 25, 'MOVE_WISH'),
+    ('SPECIES_ESPEON', 35, 'MOVE_PSYBEAM'),
+    ('SPECIES_UMBREON', 35, 'MOVE_FAINT_ATTACK'),
+    ('SPECIES_JOLTEON', 36, 'MOVE_SHOCK_WAVE'),
+    ('SPECIES_VAPOREON', 36, 'MOVE_BUBBLE_BEAM'),
+    ('SPECIES_FLAREON', 36, 'MOVE_FLAME_WHEEL'),
+    ('SPECIES_JOLTEON', 41, 'MOVE_PIN_MISSILE'),
+    ('SPECIES_FLAREON', 41, 'MOVE_FIRE_SPIN'),
+    ('SPECIES_VAPOREON', 41, 'MOVE_AURORA_BEAM'),
+    ('SPECIES_JOLTEON', 49, 'MOVE_THUNDERBOLT'),
+    ('SPECIES_FLAREON', 49, 'MOVE_FLAMETHROWER'),
+    ('SPECIES_VAPOREON', 49, 'MOVE_ICE_BEAM'),
+    ('SPECIES_ESPEON', 50, 'MOVE_PSYCHIC'),
+    ('SPECIES_UMBREON', 50, 'MOVE_CRUNCH'),
+    ('SPECIES_JOLTEON', 58, 'MOVE_THUNDER'),
+    ('SPECIES_FLAREON', 58, 'MOVE_FIRE_BLAST'),
+    ('SPECIES_VAPOREON', 58, 'MOVE_HYDRO_PUMP'),
+    ('SPECIES_PORYGON', 28, 'MOVE_CALM_MIND'),
+    ('SPECIES_PORYGON', 38, 'MOVE_PSYCHIC'),
+    ('SPECIES_PORYGON2', 52, 'MOVE_COSMIC_POWER'),
+    ('SPECIES_PORYGON2', 57, 'MOVE_EXTRASENSORY'),
+    ('SPECIES_OMANYTE', 23, 'MOVE_MEGA_DRAIN'),
+    ('SPECIES_OMASTAR', 34, 'MOVE_WATER_PULSE'),
+    ('SPECIES_OMASTAR', 42, 'MOVE_GIGA_DRAIN'),
+    ('SPECIES_OMASTAR', 44, 'MOVE_SILVER_WIND'),
+    ('SPECIES_OMASTAR', 50, 'MOVE_ROCK_SLIDE'),
+    ('SPECIES_OMASTAR', 60, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_KABUTO', 21, 'MOVE_INGRAIN'),
+    ('SPECIES_KABUTO', 23, 'MOVE_WATER_GUN'),
+    ('SPECIES_KABUTO', 27, 'MOVE_MEGA_DRAIN'),
+    ('SPECIES_KABUTOPS', 34, 'MOVE_GLARE'),
+    ('SPECIES_KABUTOPS', 39, 'MOVE_WATER_PULSE'),
+    ('SPECIES_KABUTOPS', 42, 'MOVE_GIGA_DRAIN'),
+    ('SPECIES_KABUTOPS', 49, 'MOVE_ROCK_SLIDE'),
+    ('SPECIES_KABUTOPS', 58, 'MOVE_SWORDS_DANCE'),
+    ('SPECIES_AERODACTYL', 46, 'MOVE_ROCK_SLIDE'),
+    ('SPECIES_DRATINI', 18, 'MOVE_WATER_GUN'),
+    ('SPECIES_DRAGONAIR', 43, 'MOVE_DRAGON_DANCE'),
+    ('SPECIES_DRAGONITE', 60, 'MOVE_EXTREME_SPEED'),
+    ('SPECIES_DRAGONITE', 65, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_BAYLEEF', 27, 'MOVE_SLEEP_POWDER'),
+    ('SPECIES_MEGANIUM', 32, 'MOVE_GIGA_DRAIN'),
+    ('SPECIES_MEGANIUM', 38, 'MOVE_GRASS_WHISTLE'),
+    ('SPECIES_MEGANIUM', 40, 'MOVE_SLUDGE_BOMB'),
+    ('SPECIES_MEGANIUM', 46, 'MOVE_PETAL_DANCE'),
+    ('SPECIES_MEGANIUM', 65, 'MOVE_FRENZY_PLANT'),
+    ('SPECIES_QUILAVA', 25, 'MOVE_SLAM'),
+    ('SPECIES_TYPHLOSION', 36, 'MOVE_FIRE_PUNCH'),
+    ('SPECIES_TYPHLOSION', 40, 'MOVE_BRICK_BREAK'),
+    ('SPECIES_TYPHLOSION', 46, 'MOVE_FLAMETHROWER'),
+    ('SPECIES_TYPHLOSION', 65, 'MOVE_BLAST_BURN'),
+    ('SPECIES_CROCONAW', 26, 'MOVE_FAINT_ATTACK'),
+    ('SPECIES_FERALIGATR', 30, 'MOVE_WATER_PULSE'),
+    ('SPECIES_FERALIGATR', 36, 'MOVE_ICE_PUNCH'),
+    ('SPECIES_FERALIGATR', 43, 'MOVE_CRUNCH'),
+    ('SPECIES_FERALIGATR', 65, 'MOVE_HYDRO_CANNON'),
+    ('SPECIES_SENTRET', 15, 'MOVE_DIZZY_PUNCH'),
+    ('SPECIES_SENTRET', 20, 'MOVE_COVET'),
+    ('SPECIES_FURRET', 38, 'MOVE_SLASH'),
+    ('SPECIES_FURRET', 42, 'MOVE_EXTREME_SPEED'),
+    ('SPECIES_FURRET', 44, 'MOVE_CALM_MIND'),
+    ('SPECIES_FURRET', 46, 'MOVE_ICE_BEAM'),
+    ('SPECIES_HOOTHOOT', 13, 'MOVE_CONFUSION'),
+    ('SPECIES_NOCTOWL', 20, 'MOVE_WING_ATTACK'),
+    ('SPECIES_NOCTOWL', 28, 'MOVE_PSYBEAM'),
+    ('SPECIES_NOCTOWL', 38, 'MOVE_PSYCHIC'),
+    ('SPECIES_NOCTOWL', 45, 'MOVE_CALM_MIND'),
+    ('SPECIES_NOCTOWL', 53, 'MOVE_EXTRASENSORY'),
+    ('SPECIES_LEDIAN', 1, 'MOVE_ICE_PUNCH'),
+    ('SPECIES_LEDIAN', 1, 'MOVE_FIRE_PUNCH'),
+    ('SPECIES_LEDIAN', 1, 'MOVE_THUNDER_PUNCH'),
+    ('SPECIES_LEDYBA', 12, 'MOVE_FURY_CUTTER'),
+    ('SPECIES_LEDYBA', 18, 'MOVE_GUST'),
+    ('SPECIES_LEDYBA', 25, 'MOVE_AIR_CUTTER'),
+    ('SPECIES_LEDYBA', 30, 'MOVE_SILVER_WIND'),
+    ('SPECIES_LEDIAN', 36, 'MOVE_AERIAL_ACE'),
+    ('SPECIES_LEDIAN', 46, 'MOVE_PSYCHIC'),
+    ('SPECIES_LEDIAN', 54, 'MOVE_SKY_UPPERCUT'),
+    ('SPECIES_LEDIAN', 58, 'MOVE_SWORDS_DANCE'),
+    ('SPECIES_SPINARAK', 14, 'MOVE_CONFUSION'),
+    ('SPECIES_SPINARAK', 21, 'MOVE_TWINEEDLE'),
+    ('SPECIES_SPINARAK', 24, 'MOVE_MEGA_DRAIN'),
+    ('SPECIES_ARIADOS', 32, 'MOVE_PSYBEAM'),
+    ('SPECIES_ARIADOS', 35, 'MOVE_GIGA_DRAIN'),
+    ('SPECIES_ARIADOS', 38, 'MOVE_SIGNAL_BEAM'),
+    ('SPECIES_ARIADOS', 41, 'MOVE_SLUDGE_BOMB'),
+    ('SPECIES_ARIADOS', 44, 'MOVE_TAIL_GLOW'),
+    ('SPECIES_ARIADOS', 47, 'MOVE_SLASH'),
+    ('SPECIES_ARIADOS', 55, 'MOVE_PSYCHIC'),
+    ('SPECIES_ARIADOS', 59, 'MOVE_EXTRASENSORY'),
+    ('SPECIES_CROBAT', 47, 'MOVE_DOUBLE_TEAM'),
+    ('SPECIES_CROBAT', 52, 'MOVE_SLUDGE_BOMB'),
+    ('SPECIES_CROBAT', 58, 'MOVE_RAZOR_WIND'),
+    ('SPECIES_CHINCHOU', 23, 'MOVE_CONFUSE_RAY'),
+    ('SPECIES_CHINCHOU', 26, 'MOVE_BUBBLE_BEAM'),
+    ('SPECIES_LANTURN', 29, 'MOVE_RAIN_DANCE'),
+    ('SPECIES_LANTURN', 31, 'MOVE_WATER_PULSE'),
+    ('SPECIES_LANTURN', 35, 'MOVE_SHOCK_WAVE'),
+    ('SPECIES_LANTURN', 39, 'MOVE_CHARGE'),
+    ('SPECIES_LANTURN', 41, 'MOVE_TAIL_GLOW'),
+    ('SPECIES_LANTURN', 46, 'MOVE_SIGNAL_BEAM'),
+    ('SPECIES_LANTURN', 48, 'MOVE_THUNDERBOLT'),
+    ('SPECIES_LANTURN', 55, 'MOVE_THUNDER'),
+    ('SPECIES_TOGEPI', 16, 'MOVE_LOVELY_KISS'),
+    ('SPECIES_TOGEPI', 24, 'MOVE_COVET'),
+    ('SPECIES_TOGETIC', 40, 'MOVE_AERIAL_ACE'),
+    ('SPECIES_TOGETIC', 43, 'MOVE_MAGICAL_LEAF'),
+    ('SPECIES_TOGETIC', 45, 'MOVE_ICE_BEAM'),
+    ('SPECIES_TOGETIC', 48, 'MOVE_CALM_MIND'),
+    ('SPECIES_TOGETIC', 52, 'MOVE_PSYCHIC'),
+    ('SPECIES_NATU', 15, 'MOVE_CONFUSION'),
+    ('SPECIES_NATU', 22, 'MOVE_AIR_CUTTER'),
+    ('SPECIES_NATU', 25, 'MOVE_CONFUSE_RAY'),
+    ('SPECIES_XATU', 32, 'MOVE_PSYBEAM'),
+    ('SPECIES_XATU', 38, 'MOVE_COSMIC_POWER'),
+    ('SPECIES_XATU', 40, 'MOVE_AERIAL_ACE'),
+    ('SPECIES_XATU', 44, 'MOVE_PSYCHIC'),
+    ('SPECIES_XATU', 47, 'MOVE_HYPNOSIS'),
+    ('SPECIES_XATU', 50, 'MOVE_DRILL_PECK'),
+    ('SPECIES_XATU', 54, 'MOVE_EXTRASENSORY'),
+    ('SPECIES_MAREEP', 13, 'MOVE_COVET'),
+    ('SPECIES_FLAAFFY', 25, 'MOVE_TAIL_GLOW'),
+    ('SPECIES_AMPHAROS', 38, 'MOVE_SIGNAL_BEAM'),
+    ('SPECIES_AMPHAROS', 45, 'MOVE_THUNDERBOLT'),
+    ('SPECIES_AZURILL', 8, 'MOVE_TACKLE'),
+    ('SPECIES_MARILL', 18, 'MOVE_COVET'),
+    ('SPECIES_AZUMARILL', 30, 'MOVE_WATER_PULSE'),
+    ('SPECIES_SUDOWOODO', 39, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_SUDOWOODO', 46, 'MOVE_SKY_UPPERCUT'),
+    ('SPECIES_HOPPIP', 1, 'MOVE_RETURN'),
+    ('SPECIES_HOPPIP', 7, 'MOVE_RAZOR_LEAF'),
+    ('SPECIES_HOPPIP', 12, 'MOVE_ABSORB'),
+    ('SPECIES_SKIPLOOM', 24, 'MOVE_MEGA_DRAIN'),
+    ('SPECIES_SKIPLOOM', 26, 'MOVE_AIR_CUTTER'),
+    ('SPECIES_JUMPLUFF', 31, 'MOVE_AROMATHERAPY'),
+    ('SPECIES_JUMPLUFF', 35, 'MOVE_GIGA_DRAIN'),
+    ('SPECIES_JUMPLUFF', 44, 'MOVE_PETAL_DANCE'),
+    ('SPECIES_JUMPLUFF', 50, 'MOVE_RAZOR_WIND'),
+    ('SPECIES_AIPOM', 46, 'MOVE_SLASH'),
+    ('SPECIES_SUNKERN', 20, 'MOVE_LEECH_SEED'),
+    ('SPECIES_SUNFLORA', 46, 'MOVE_LEAF_BLADE'),
+    ('SPECIES_SUNFLORA', 52, 'MOVE_GIGA_DRAIN'),
+    ('SPECIES_YANMA', 22, 'MOVE_SILVER_WIND'),
+    ('SPECIES_YANMA', 37, 'MOVE_SLASH'),
+    ('SPECIES_YANMA', 46, 'MOVE_SIGNAL_BEAM'),
+    ('SPECIES_WOOPER', 13, 'MOVE_TEETER_DANCE'),
+    ('SPECIES_QUAGSIRE', 33, 'MOVE_MUDDY_WATER'),
+    ('SPECIES_QUAGSIRE', 45, 'MOVE_WATER_PULSE'),
+    ('SPECIES_QUAGSIRE', 56, 'MOVE_HYDRO_PUMP'),
+    ('SPECIES_MURKROW', 24, 'MOVE_WING_ATTACK'),
+    ('SPECIES_MURKROW', 30, 'MOVE_SHADOW_BALL'),
+    ('SPECIES_MURKROW', 42, 'MOVE_CRUNCH'),
+    ('SPECIES_MURKROW', 48, 'MOVE_DRILL_PECK'),
+    ('SPECIES_MISDREAVUS', 28, 'MOVE_HYPNOSIS'),
+    ('SPECIES_MISDREAVUS', 34, 'MOVE_CALM_MIND'),
+    ('SPECIES_MISDREAVUS', 39, 'MOVE_SHADOW_BALL'),
+    ('SPECIES_MISDREAVUS', 45, 'MOVE_PSYCHIC'),
+    ('SPECIES_WYNAUT', 10, 'MOVE_CONFUSION'),
+    ('SPECIES_WOBBUFFET', 35, 'MOVE_PSYCHIC'),
+    ('SPECIES_GIRAFARIG', 29, 'MOVE_PSYBEAM'),
+    ('SPECIES_GIRAFARIG', 41, 'MOVE_TAIL_GLOW'),
+    ('SPECIES_GIRAFARIG', 43, 'MOVE_PSYCHIC'),
+    ('SPECIES_GIRAFARIG', 46, 'MOVE_SIGNAL_BEAM'),
+    ('SPECIES_PINECO', 18, 'MOVE_HEADBUTT'),
+    ('SPECIES_FORRETRESS', 31, 'MOVE_SILVER_WIND'),
+    ('SPECIES_FORRETRESS', 33, 'MOVE_ROLLOUT'),
+    ('SPECIES_FORRETRESS', 34, 'MOVE_CLAMP'),
+    ('SPECIES_FORRETRESS', 42, 'MOVE_IRON_DEFENSE'),
+    ('SPECIES_FORRETRESS', 45, 'MOVE_HYPER_BEAM'),
+    ('SPECIES_FORRETRESS', 51, 'MOVE_SWORDS_DANCE'),
+    ('SPECIES_DUNSPARCE', 45, 'MOVE_CRUNCH'),
+    ('SPECIES_GLIGAR', 6, 'MOVE_LICK'),
+    ('SPECIES_GLIGAR', 37, 'MOVE_SLUDGE_BOMB'),
+    ('SPECIES_GLIGAR', 48, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_SNUBBULL', 16, 'MOVE_COVET'),
+    ('SPECIES_GRANBULL', 39, 'MOVE_THUNDER_PUNCH'),
+    ('SPECIES_GRANBULL', 43, 'MOVE_FAINT_ATTACK'),
+    ('SPECIES_GRANBULL', 51, 'MOVE_FLAMETHROWER'),
+    ('SPECIES_QWILFISH', 10, 'MOVE_WATER_GUN'),
+    ('SPECIES_QWILFISH', 34, 'MOVE_BUBBLE_BEAM'),
+    ('SPECIES_QWILFISH', 44, 'MOVE_SLUDGE_BOMB'),
+    ('SPECIES_QWILFISH', 51, 'MOVE_SPIKE_CANNON'),
+    ('SPECIES_SHUCKLE', 34, 'MOVE_DIG'),
+    ('SPECIES_HERACROSS', 34, 'MOVE_SILVER_WIND'),
+    ('SPECIES_SNEASEL', 35, 'MOVE_ICY_WIND'),
+    ('SPECIES_SNEASEL', 38, 'MOVE_CRUNCH'),
+    ('SPECIES_SNEASEL', 41, 'MOVE_ICE_PUNCH'),
+    ('SPECIES_SNEASEL', 53, 'MOVE_ICE_BEAM'),
+    ('SPECIES_URSARING', 52, 'MOVE_CRUSH_CLAW'),
+    ('SPECIES_SLUGMA', 25, 'MOVE_FLAME_WHEEL'),
+    ('SPECIES_MAGCARGO', 38, 'MOVE_IRON_DEFENSE'),
+    ('SPECIES_MAGCARGO', 43, 'MOVE_PROTECT'),
+    ('SPECIES_MAGCARGO', 53, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_SWINUB', 18, 'MOVE_DIG'),
+    ('SPECIES_PILOSWINE', 33, 'MOVE_ICY_WIND'),
+    ('SPECIES_PILOSWINE', 45, 'MOVE_ICE_BEAM'),
+    ('SPECIES_PILOSWINE', 51, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_PILOSWINE', 62, 'MOVE_ROCK_SLIDE'),
+    ('SPECIES_CORSOLA', 15, 'MOVE_ROCK_THROW'),
+    ('SPECIES_CORSOLA', 31, 'MOVE_WATER_PULSE'),
+    ('SPECIES_CORSOLA', 41, 'MOVE_IRON_DEFENSE'),
+    ('SPECIES_CORSOLA', 43, 'MOVE_ROCK_SLIDE'),
+    ('SPECIES_CORSOLA', 49, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_CORSOLA', 53, 'MOVE_HYDRO_PUMP'),
+    ('SPECIES_CORSOLA', 62, 'MOVE_ICE_BEAM'),
+    ('SPECIES_REMORAID', 16, 'MOVE_HYPNOSIS'),
+    ('SPECIES_OCTILLERY', 44, 'MOVE_PSYCHIC'),
+    ('SPECIES_OCTILLERY', 55, 'MOVE_CALM_MIND'),
+    ('SPECIES_OCTILLERY', 60, 'MOVE_HYDRO_PUMP'),
+    ('SPECIES_DELIBIRD', 7, 'MOVE_PECK'),
+    ('SPECIES_DELIBIRD', 10, 'MOVE_ICY_WIND'),
+    ('SPECIES_DELIBIRD', 21, 'MOVE_WING_ATTACK'),
+    ('SPECIES_DELIBIRD', 27, 'MOVE_POWDER_SNOW'),
+    ('SPECIES_DELIBIRD', 34, 'MOVE_AERIAL_ACE'),
+    ('SPECIES_DELIBIRD', 39, 'MOVE_DOUBLE_TEAM'),
+    ('SPECIES_DELIBIRD', 41, 'MOVE_ICE_BEAM'),
+    ('SPECIES_DELIBIRD', 55, 'MOVE_BLIZZARD'),
+    ('SPECIES_SKARMORY', 36, 'MOVE_DRILL_PECK'),
+    ('SPECIES_SKARMORY', 45, 'MOVE_IRON_DEFENSE'),
+    ('SPECIES_SKARMORY', 49, 'MOVE_RAZOR_WIND'),
+    ('SPECIES_HOUNDOUR', 22, 'MOVE_FIRE_SPIN'),
+    ('SPECIES_HOUNDOOM', 63, 'MOVE_FIRE_BLAST'),
+    ('SPECIES_PHANPY', 16, 'MOVE_ROCK_THROW'),
+    ('SPECIES_PHANPY', 22, 'MOVE_ENDURE'),
+    ('SPECIES_DONPHAN', 38, 'MOVE_IRON_DEFENSE'),
+    ('SPECIES_DONPHAN', 44, 'MOVE_IRON_TAIL'),
+    ('SPECIES_DONPHAN', 52, 'MOVE_ROCK_SLIDE'),
+    ('SPECIES_STANTLER', 34, 'MOVE_PSYBEAM'),
+    ('SPECIES_STANTLER', 43, 'MOVE_PSYCHIC'),
+    ('SPECIES_STANTLER', 45, 'MOVE_AERIAL_ACE'),
+    ('SPECIES_STANTLER', 55, 'MOVE_HYPER_BEAM'),
+    ('SPECIES_MILTANK', 30, 'MOVE_ATTRACT'),
+    ('SPECIES_MILTANK', 48, 'MOVE_HEAL_BELL'),
+    ('SPECIES_MILTANK', 55, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_SCEPTILE', 38, 'MOVE_GIGA_DRAIN'),
+    ('SPECIES_SCEPTILE', 40, 'MOVE_CRUNCH'),
+    ('SPECIES_SCEPTILE', 48, 'MOVE_SLASH'),
+    ('SPECIES_SCEPTILE', 55, 'MOVE_SOLAR_BEAM'),
+    ('SPECIES_SCEPTILE', 80, 'MOVE_FRENZY_PLANT'),
+    ('SPECIES_BLAZIKEN', 38, 'MOVE_FIRE_PUNCH'),
+    ('SPECIES_BLAZIKEN', 40, 'MOVE_FLAMETHROWER'),
+    ('SPECIES_BLAZIKEN', 55, 'MOVE_FIRE_BLAST'),
+    ('SPECIES_BLAZIKEN', 58, 'MOVE_HI_JUMP_KICK'),
+    ('SPECIES_BLAZIKEN', 64, 'MOVE_SKY_UPPERCUT'),
+    ('SPECIES_BLAZIKEN', 80, 'MOVE_BLAST_BURN'),
+    ('SPECIES_SWAMPERT', 38, 'MOVE_WATER_PULSE'),
+    ('SPECIES_SWAMPERT', 40, 'MOVE_RAIN_DANCE'),
+    ('SPECIES_SWAMPERT', 42, 'MOVE_MUDDY_WATER'),
+    ('SPECIES_SWAMPERT', 55, 'MOVE_HYDRO_PUMP'),
+    ('SPECIES_SWAMPERT', 80, 'MOVE_HYDRO_CANNON'),
+    ('SPECIES_MIGHTYENA', 32, 'MOVE_FAINT_ATTACK'),
+    ('SPECIES_MIGHTYENA', 38, 'MOVE_SLASH'),
+    ('SPECIES_ZIGZAGOON', 11, 'MOVE_CHARM'),
+    ('SPECIES_LINOONE', 44, 'MOVE_EXTREME_SPEED'),
+    ('SPECIES_BEAUTIFLY', 27, 'MOVE_WING_ATTACK'),
+    ('SPECIES_DUSTOX', 27, 'MOVE_AIR_CUTTER'),
+    ('SPECIES_BEAUTIFLY', 42, 'MOVE_PSYCHIC'),
+    ('SPECIES_DUSTOX', 42, 'MOVE_SLUDGE_BOMB'),
+    ('SPECIES_LOTAD', 3, 'MOVE_TACKLE'),
+    ('SPECIES_LOTAD', 7, 'MOVE_WATER_GUN'),
+    ('SPECIES_LOMBRE', 18, 'MOVE_BUBBLE_BEAM'),
+    ('SPECIES_LOMBRE', 27, 'MOVE_RAIN_DANCE'),
+    ('SPECIES_LUDICOLO', 36, 'MOVE_GIGA_DRAIN'),
+    ('SPECIES_LUDICOLO', 40, 'MOVE_TEETER_DANCE'),
+    ('SPECIES_LUDICOLO', 48, 'MOVE_HYDRO_PUMP'),
+    ('SPECIES_LUDICOLO', 54, 'MOVE_SOLAR_BEAM'),
+    ('SPECIES_SEEDOT', 3, 'MOVE_TACKLE'),
+    ('SPECIES_SEEDOT', 7, 'MOVE_ABSORB'),
+    ('SPECIES_NUZLEAF', 18, 'MOVE_RAZOR_LEAF'),
+    ('SPECIES_NUZLEAF', 27, 'MOVE_MEGA_DRAIN'),
+    ('SPECIES_SHIFTRY', 40, 'MOVE_CRUNCH'),
+    ('SPECIES_SHIFTRY', 44, 'MOVE_SYNTHESIS'),
+    ('SPECIES_SHIFTRY', 48, 'MOVE_GIGA_DRAIN'),
+    ('SPECIES_SHIFTRY', 54, 'MOVE_LEAF_BLADE'),
+    ('SPECIES_TAILLOW', 16, 'MOVE_AGILITY'),
+    ('SPECIES_SWELLOW', 28, 'MOVE_EXTREME_SPEED'),
+    ('SPECIES_SWELLOW', 32, 'MOVE_BULK_UP'),
+    ('SPECIES_SWELLOW', 36, 'MOVE_FACADE'),
+    ('SPECIES_SWELLOW', 39, 'MOVE_DRILL_PECK'),
+    ('SPECIES_SWELLOW', 43, 'MOVE_ENDEAVOR'),
+    ('SPECIES_SWELLOW', 46, 'MOVE_SLASH'),
+    ('SPECIES_SWELLOW', 50, 'MOVE_AERIAL_ACE'),
+    ('SPECIES_WINGULL', 11, 'MOVE_HAZE'),
+    ('SPECIES_PELIPPER', 40, 'MOVE_WATER_PULSE'),
+    ('SPECIES_PELIPPER', 48, 'MOVE_AERIAL_ACE'),
+    ('SPECIES_RALTS', 1, 'MOVE_TACKLE'),
+    ('SPECIES_KIRLIA', 24, 'MOVE_HYPNOSIS'),
+    ('SPECIES_GARDEVOIR', 38, 'MOVE_THUNDERBOLT'),
+    ('SPECIES_GARDEVOIR', 41, 'MOVE_KINESIS'),
+    ('SPECIES_GARDEVOIR', 46, 'MOVE_TRICK'),
+    ('SPECIES_GARDEVOIR', 51, 'MOVE_EXTRASENSORY'),
+    ('SPECIES_SURSKIT', 24, 'MOVE_BUBBLE_BEAM'),
+    ('SPECIES_MASQUERAIN', 34, 'MOVE_WING_ATTACK'),
+    ('SPECIES_MASQUERAIN', 37, 'MOVE_WATER_PULSE'),
+    ('SPECIES_MASQUERAIN', 55, 'MOVE_HYDRO_PUMP'),
+    ('SPECIES_SHROOMISH', 13, 'MOVE_SPORE'),
+    ('SPECIES_BRELOOM', 41, 'MOVE_GIGA_DRAIN'),
+    ('SPECIES_BRELOOM', 48, 'MOVE_SWORDS_DANCE'),
+    ('SPECIES_BRELOOM', 62, 'MOVE_CROSS_CHOP'),
+    ('SPECIES_VIGOROTH', 34, 'MOVE_BELLY_DRUM'),
+    ('SPECIES_SLAKING', 40, 'MOVE_MEGA_PUNCH'),
+    ('SPECIES_SLAKING', 49, 'MOVE_SKULL_BASH'),
+    ('SPECIES_SLAKING', 55, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_NINCADA', 12, 'MOVE_SAND_TOMB'),
+    ('SPECIES_NINJASK', 28, 'MOVE_WING_ATTACK'),
+    ('SPECIES_NINJASK', 33, 'MOVE_HEADBUTT'),
+    ('SPECIES_NINJASK', 36, 'MOVE_SILVER_WIND'),
+    ('SPECIES_SHEDINJA', 36, 'MOVE_PSYCHIC'),
+    ('SPECIES_LOUDRED', 26, 'MOVE_BITE'),
+    ('SPECIES_EXPLOUD', 39, 'MOVE_HEADBUTT'),
+    ('SPECIES_EXPLOUD', 44, 'MOVE_CRUNCH'),
+    ('SPECIES_EXPLOUD', 50, 'MOVE_SWORDS_DANCE'),
+    ('SPECIES_HARIYAMA', 30, 'MOVE_BRICK_BREAK'),
+    ('SPECIES_HARIYAMA', 46, 'MOVE_THUNDER_PUNCH'),
+    ('SPECIES_HARIYAMA', 48, 'MOVE_ICE_PUNCH'),
+    ('SPECIES_HARIYAMA', 50, 'MOVE_FIRE_PUNCH'),
+    ('SPECIES_HARIYAMA', 58, 'MOVE_CROSS_CHOP'),
+    ('SPECIES_HARIYAMA', 62, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_NOSEPASS', 40, 'MOVE_IRON_DEFENSE'),
+    ('SPECIES_NOSEPASS', 50, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_SKITTY', 8, 'MOVE_RETURN'),
+    ('SPECIES_SKITTY', 18, 'MOVE_COVET'),
+    ('SPECIES_SKITTY', 22, 'MOVE_PAY_DAY'),
+    ('SPECIES_DELCATTY', 44, 'MOVE_ICE_BEAM'),
+    ('SPECIES_DELCATTY', 53, 'MOVE_ATTRACT'),
+    ('SPECIES_DELCATTY', 61, 'MOVE_HYPER_BEAM'),
+    ('SPECIES_SABLEYE', 36, 'MOVE_RECOVER'),
+    ('SPECIES_SABLEYE', 51, 'MOVE_WILL_O_WISP'),
+    ('SPECIES_MAWILE', 40, 'MOVE_METAL_CLAW'),
+    ('SPECIES_ARON', 15, 'MOVE_ROCK_THROW'),
+    ('SPECIES_LAIRON', 27, 'MOVE_DIG'),
+    ('SPECIES_AGGRON', 46, 'MOVE_ROCK_SLIDE'),
+    ('SPECIES_AGGRON', 53, 'MOVE_SWORDS_DANCE'),
+    ('SPECIES_AGGRON', 57, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_MEDITITE', 30, 'MOVE_PSYBEAM'),
+    ('SPECIES_MEDICHAM', 42, 'MOVE_PSYCHIC'),
+    ('SPECIES_MEDICHAM', 50, 'MOVE_CROSS_CHOP'),
+    ('SPECIES_MEDICHAM', 55, 'MOVE_BOUNCE'),
+    ('SPECIES_ELECTRIKE', 11, 'MOVE_THUNDER_SHOCK'),
+    ('SPECIES_MANECTRIC', 35, 'MOVE_PROTECT'),
+    ('SPECIES_MANECTRIC', 42, 'MOVE_THUNDERBOLT'),
+    ('SPECIES_MANECTRIC', 45, 'MOVE_TAIL_GLOW'),
+    ('SPECIES_MANECTRIC', 49, 'MOVE_CRUNCH'),
+    ('SPECIES_MANECTRIC', 58, 'MOVE_THUNDER'),
+    ('SPECIES_PLUSLE', 30, 'MOVE_THUNDERBOLT'),
+    ('SPECIES_MINUN', 30, 'MOVE_THUNDERBOLT'),
+    ('SPECIES_VOLBEAT', 7, 'MOVE_QUICK_ATTACK'),
+    ('SPECIES_ILLUMISE', 7, 'MOVE_QUICK_ATTACK'),
+    ('SPECIES_VOLBEAT', 36, 'MOVE_SILVER_WIND'),
+    ('SPECIES_ILLUMISE', 36, 'MOVE_SILVER_WIND'),
+    ('SPECIES_ROSELIA', 63, 'MOVE_SOLAR_BEAM'),
+    ('SPECIES_SWALOT', 56, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_CARVANHA', 20, 'MOVE_BUBBLE_BEAM'),
+    ('SPECIES_SHARPEDO', 34, 'MOVE_WATER_PULSE'),
+    ('SPECIES_SHARPEDO', 50, 'MOVE_ICE_BEAM'),
+    ('SPECIES_SHARPEDO', 55, 'MOVE_HYDRO_PUMP'),
+    ('SPECIES_WAILMER', 39, 'MOVE_BUBBLE_BEAM'),
+    ('SPECIES_WAILORD', 40, 'MOVE_BODY_SLAM'),
+    ('SPECIES_WAILORD', 48, 'MOVE_RECOVER'),
+    ('SPECIES_WAILORD', 65, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_NUMEL', 23, 'MOVE_ROCK_THROW'),
+    ('SPECIES_CAMERUPT', 35, 'MOVE_FLAMETHROWER'),
+    ('SPECIES_CAMERUPT', 41, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_CAMERUPT', 48, 'MOVE_MIND_READER'),
+    ('SPECIES_TORKOAL', 25, 'MOVE_ROLLOUT'),
+    ('SPECIES_TORKOAL', 38, 'MOVE_YAWN'),
+    ('SPECIES_TORKOAL', 42, 'MOVE_FLAME_WHEEL'),
+    ('SPECIES_SPOINK', 20, 'MOVE_HYPNOSIS'),
+    ('SPECIES_GRUMPIG', 46, 'MOVE_TAIL_GLOW'),
+    ('SPECIES_GRUMPIG', 50, 'MOVE_EXTRASENSORY'),
+    ('SPECIES_TRAPINCH', 23, 'MOVE_MAGNITUDE'),
+    ('SPECIES_VIBRAVA', 28, 'MOVE_WING_ATTACK'),
+    ('SPECIES_FLYGON', 45, 'MOVE_AERIAL_ACE'),
+    ('SPECIES_FLYGON', 48, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_FLYGON', 50, 'MOVE_DRAGON_DANCE'),
+    ('SPECIES_FLYGON', 56, 'MOVE_OUTRAGE'),
+    ('SPECIES_CACNEA', 15, 'MOVE_MEGA_DRAIN'),
+    ('SPECIES_CACTURNE', 32, 'MOVE_GIGA_DRAIN'),
+    ('SPECIES_CACTURNE', 38, 'MOVE_SCARY_FACE'),
+    ('SPECIES_CACTURNE', 43, 'MOVE_CRUNCH'),
+    ('SPECIES_CACTURNE', 51, 'MOVE_LEAF_BLADE'),
+    ('SPECIES_CACTURNE', 60, 'MOVE_SPIKE_CANNON'),
+    ('SPECIES_SWABLU', 25, 'MOVE_WING_ATTACK'),
+    ('SPECIES_SWABLU', 33, 'MOVE_ATTRACT'),
+    ('SPECIES_ALTARIA', 42, 'MOVE_ICE_BEAM'),
+    ('SPECIES_ALTARIA', 48, 'MOVE_OUTRAGE'),
+    ('SPECIES_ZANGOOSE', 61, 'MOVE_HYPER_BEAM'),
+    ('SPECIES_SEVIPER', 40, 'MOVE_SLUDGE_BOMB'),
+    ('SPECIES_SEVIPER', 48, 'MOVE_BODY_SLAM'),
+    ('SPECIES_LUNATONE', 25, 'MOVE_PSYBEAM'),
+    ('SPECIES_LUNATONE', 28, 'MOVE_PSYWAVE'),
+    ('SPECIES_LUNATONE', 33, 'MOVE_MOONLIGHT'),
+    ('SPECIES_LUNATONE', 49, 'MOVE_ROCK_SLIDE'),
+    ('SPECIES_LUNATONE', 54, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_LUNATONE', 58, 'MOVE_ICE_BEAM'),
+    ('SPECIES_SOLROCK', 25, 'MOVE_PSYBEAM'),
+    ('SPECIES_SOLROCK', 28, 'MOVE_PSYWAVE'),
+    ('SPECIES_SOLROCK', 33, 'MOVE_MORNING_SUN'),
+    ('SPECIES_SOLROCK', 49, 'MOVE_SUNNY_DAY'),
+    ('SPECIES_SOLROCK', 54, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_SOLROCK', 58, 'MOVE_FLAMETHROWER'),
+    ('SPECIES_BARBOACH', 28, 'MOVE_BUBBLE_BEAM'),
+    ('SPECIES_WHISCASH', 44, 'MOVE_WATER_PULSE'),
+    ('SPECIES_WHISCASH', 49, 'MOVE_ROCK_SLIDE'),
+    ('SPECIES_WHISCASH', 53, 'MOVE_MIND_READER'),
+    ('SPECIES_CORPHISH', 28, 'MOVE_ICY_WIND'),
+    ('SPECIES_CRAWDAUNT', 32, 'MOVE_WATER_PULSE'),
+    ('SPECIES_CRAWDAUNT', 46, 'MOVE_CRUNCH'),
+    ('SPECIES_CRAWDAUNT', 54, 'MOVE_LOCK_ON'),
+    ('SPECIES_CRAWDAUNT', 58, 'MOVE_HYDRO_PUMP'),
+    ('SPECIES_CRAWDAUNT', 61, 'MOVE_SUPERPOWER'),
+    ('SPECIES_BALTOY', 22, 'MOVE_SAND_TOMB'),
+    ('SPECIES_CLAYDOL', 45, 'MOVE_PSYCHIC'),
+    ('SPECIES_CLAYDOL', 52, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_LILEEP', 24, 'MOVE_ABSORB'),
+    ('SPECIES_CRADILY', 32, 'MOVE_MEGA_DRAIN'),
+    ('SPECIES_CRADILY', 35, 'MOVE_ROCK_SLIDE'),
+    ('SPECIES_CRADILY', 40, 'MOVE_GIGA_DRAIN'),
+    ('SPECIES_CRADILY', 53, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_ANORITH', 24, 'MOVE_ROCK_THROW'),
+    ('SPECIES_ARMALDO', 32, 'MOVE_SILVER_WIND'),
+    ('SPECIES_ARMALDO', 42, 'MOVE_ROCK_SLIDE'),
+    ('SPECIES_ARMALDO', 49, 'MOVE_WATER_PULSE'),
+    ('SPECIES_FEEBAS', 1, 'MOVE_TACKLE'),
+    ('SPECIES_FEEBAS', 10, 'MOVE_WATER_GUN'),
+    ('SPECIES_FEEBAS', 15, 'MOVE_ICY_WIND'),
+    ('SPECIES_FEEBAS', 20, 'MOVE_CHARM'),
+    ('SPECIES_FEEBAS', 25, 'MOVE_COVET'),
+    ('SPECIES_FEEBAS', 30, 'MOVE_BUBBLE_BEAM'),
+    ('SPECIES_MILOTIC', 45, 'MOVE_CALM_MIND'),
+    ('SPECIES_MILOTIC', 55, 'MOVE_OUTRAGE'),
+    ('SPECIES_MILOTIC', 60, 'MOVE_DRAGON_DANCE'),
+    ('SPECIES_CASTFORM', 33, 'MOVE_AURORA_BEAM'),
+    ('SPECIES_CASTFORM', 35, 'MOVE_CALM_MIND'),
+    ('SPECIES_CASTFORM', 40, 'MOVE_PSYCHIC'),
+    ('SPECIES_CASTFORM', 45, 'MOVE_FLAMETHROWER'),
+    ('SPECIES_CASTFORM', 48, 'MOVE_ICE_BEAM'),
+    ('SPECIES_CASTFORM', 54, 'MOVE_HYDRO_PUMP'),
+    ('SPECIES_CASTFORM', 60, 'MOVE_FIRE_BLAST'),
+    ('SPECIES_CASTFORM', 63, 'MOVE_BLIZZARD'),
+    ('SPECIES_CASTFORM', 70, 'MOVE_TAKE_DOWN'),
+    ('SPECIES_SHUPPET', 22, 'MOVE_HYPNOSIS'),
+    ('SPECIES_BANETTE', 37, 'MOVE_SHADOW_PUNCH'),
+    ('SPECIES_BANETTE', 50, 'MOVE_THUNDERBOLT'),
+    ('SPECIES_BANETTE', 58, 'MOVE_EXTRASENSORY'),
+    ('SPECIES_DUSKULL', 31, 'MOVE_SHADOW_PUNCH'),
+    ('SPECIES_DUSCLOPS', 46, 'MOVE_SHADOW_BALL'),
+    ('SPECIES_DUSCLOPS', 50, 'MOVE_THUNDER_PUNCH'),
+    ('SPECIES_DUSCLOPS', 50, 'MOVE_FIRE_PUNCH'),
+    ('SPECIES_DUSCLOPS', 50, 'MOVE_ICE_PUNCH'),
+    ('SPECIES_TROPIUS', 36, 'MOVE_AERIAL_ACE'),
+    ('SPECIES_TROPIUS', 40, 'MOVE_SUNNY_DAY'),
+    ('SPECIES_TROPIUS', 52, 'MOVE_LEAF_BLADE'),
+    ('SPECIES_CHIMECHO', 32, 'MOVE_CALM_MIND'),
+    ('SPECIES_CHIMECHO', 35, 'MOVE_PSYBEAM'),
+    ('SPECIES_CHIMECHO', 36, 'MOVE_ATTRACT'),
+    ('SPECIES_CHIMECHO', 40, 'MOVE_TAIL_GLOW'),
+    ('SPECIES_CHIMECHO', 44, 'MOVE_HYPNOSIS'),
+    ('SPECIES_CHIMECHO', 48, 'MOVE_MAGICAL_LEAF'),
+    ('SPECIES_CHIMECHO', 52, 'MOVE_EXTRASENSORY'),
+    ('SPECIES_CHIMECHO', 56, 'MOVE_RECOVER'),
+    ('SPECIES_CHIMECHO', 60, 'MOVE_COSMIC_POWER'),
+    ('SPECIES_CHIMECHO', 66, 'MOVE_BLIZZARD'),
+    ('SPECIES_CHIMECHO', 72, 'MOVE_WISH'),
+    ('SPECIES_ABSOL', 33, 'MOVE_FAINT_ATTACK'),
+    ('SPECIES_ABSOL', 44, 'MOVE_CRUNCH'),
+    ('SPECIES_ABSOL', 55, 'MOVE_DOUBLE_EDGE'),
+    ('SPECIES_SNORUNT', 22, 'MOVE_FAINT_ATTACK'),
+    ('SPECIES_SNORUNT', 26, 'MOVE_AURORA_BEAM'),
+    ('SPECIES_GLALIE', 47, 'MOVE_ROCK_SLIDE'),
+    ('SPECIES_GLALIE', 51, 'MOVE_CRUNCH'),
+    ('SPECIES_GLALIE', 55, 'MOVE_IRON_DEFENSE'),
+    ('SPECIES_SPHEAL', 28, 'MOVE_ICY_WIND'),
+    ('SPECIES_SEALEO', 42, 'MOVE_SLEEP_TALK'),
+    ('SPECIES_WALREIN', 48, 'MOVE_WATER_PULSE'),
+    ('SPECIES_WALREIN', 54, 'MOVE_RAIN_DANCE'),
+    ('SPECIES_CLAMPERL', 1, 'MOVE_TACKLE'),
+    ('SPECIES_CLAMPERL', 9, 'MOVE_WATER_GUN'),
+    ('SPECIES_CLAMPERL', 13, 'MOVE_CLAMP'),
+    ('SPECIES_CLAMPERL', 17, 'MOVE_COVET'),
+    ('SPECIES_CLAMPERL', 25, 'MOVE_BUBBLE_BEAM'),
+    ('SPECIES_CLAMPERL', 30, 'MOVE_IRON_DEFENSE'),
+    ('SPECIES_GOREBYSS', 32, 'MOVE_PSYBEAM'),
+    ('SPECIES_HUNTAIL', 32, 'MOVE_FAINT_ATTACK'),
+    ('SPECIES_GOREBYSS', 36, 'MOVE_AGILITY'),
+    ('SPECIES_HUNTAIL', 36, 'MOVE_DRAGON_DANCE'),
+    ('SPECIES_GOREBYSS', 38, 'MOVE_WATER_PULSE'),
+    ('SPECIES_HUNTAIL', 38, 'MOVE_WATER_PULSE'),
+    ('SPECIES_GOREBYSS', 43, 'MOVE_PSYCHIC'),
+    ('SPECIES_HUNTAIL', 43, 'MOVE_CRUNCH'),
+    ('SPECIES_GOREBYSS', 45, 'MOVE_CALM_MIND'),
+    ('SPECIES_HUNTAIL', 45, 'MOVE_SCARY_FACE'),
+    ('SPECIES_GOREBYSS', 47, 'MOVE_ICE_BEAM'),
+    ('SPECIES_HUNTAIL', 47, 'MOVE_IRON_TAIL'),
+    ('SPECIES_GOREBYSS', 55, 'MOVE_EXTRASENSORY'),
+    ('SPECIES_HUNTAIL', 55, 'MOVE_BEAT_UP'),
+    ('SPECIES_RELICANTH', 33, 'MOVE_WATER_PULSE'),
+    ('SPECIES_RELICANTH', 37, 'MOVE_ROCK_SLIDE'),
+    ('SPECIES_RELICANTH', 60, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_LUVDISC', 32, 'MOVE_BUBBLE_BEAM'),
+    ('SPECIES_LUVDISC', 46, 'MOVE_HYDRO_PUMP'),
+    ('SPECIES_BAGON', 14, 'MOVE_BIDE'),
+    ('SPECIES_SHELGON', 36, 'MOVE_IRON_DEFENSE'),
+    ('SPECIES_SALAMENCE', 50, 'MOVE_AERIAL_ACE'),
+    ('SPECIES_SALAMENCE', 52, 'MOVE_DRAGON_DANCE'),
+    ('SPECIES_SALAMENCE', 55, 'MOVE_OUTRAGE'),
+    ('SPECIES_SALAMENCE', 58, 'MOVE_FLAMETHROWER'),
+    ('SPECIES_SALAMENCE', 66, 'MOVE_ROCK_SLIDE'),
+    ('SPECIES_SALAMENCE', 70, 'MOVE_DRAGON_CLAW'),
+    ('SPECIES_BELDUM', 1, 'MOVE_PSYBEAM'),
+    ('SPECIES_BELDUM', 15, 'MOVE_HEADBUTT'),
+    ('SPECIES_METANG', 25, 'MOVE_TAKE_DOWN'),
+    ('SPECIES_METANG', 36, 'MOVE_EXTRASENSORY'),
+    ('SPECIES_METANG', 41, 'MOVE_AGILITY'),
+    ('SPECIES_METANG', 42, 'MOVE_PSYCHIC'),
+    ('SPECIES_METAGROSS', 48, 'MOVE_CALM_MIND'),
+    ('SPECIES_METAGROSS', 58, 'MOVE_EARTHQUAKE'),
+    ('SPECIES_METAGROSS', 65, 'MOVE_SWORDS_DANCE'),
+]
+
+# Listas-alvo F5 (ORAS) das 18 especies Fada — (nivel, golpe).
+F5_NEW = {
+    'SPECIES_AZUMARILL': [(1, 'MOVE_TACKLE'), (1, 'MOVE_TAIL_WHIP'), (1, 'MOVE_WATER_SPORT'), (1, 'MOVE_WATER_GUN'), (1, 'MOVE_SPLASH'), (2, 'MOVE_TAIL_WHIP'), (5, 'MOVE_WATER_SPORT'), (7, 'MOVE_BUBBLE'), (10, 'MOVE_DEFENSE_CURL'), (10, 'MOVE_ROLLOUT'), (10, 'MOVE_CHARM'), (13, 'MOVE_BUBBLE_BEAM'), (16, 'MOVE_HELPING_HAND'), (20, 'MOVE_SLAM'), (23, 'MOVE_BOUNCE'), (25, 'MOVE_PLAY_ROUGH'), (35, 'MOVE_RAIN_DANCE'), (42, 'MOVE_DOUBLE_EDGE'), (46, 'MOVE_SUPERPOWER'), (55, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_AZURILL': [(1, 'MOVE_SPLASH'), (1, 'MOVE_WATER_GUN'), (2, 'MOVE_TAIL_WHIP'), (5, 'MOVE_WATER_SPORT'), (7, 'MOVE_BUBBLE'), (10, 'MOVE_CHARM'), (13, 'MOVE_BUBBLE_BEAM'), (16, 'MOVE_HELPING_HAND'), (20, 'MOVE_SLAM'), (23, 'MOVE_BOUNCE')],
+    'SPECIES_CLEFABLE': [(1, 'MOVE_DISARMING_VOICE'), (1, 'MOVE_DOUBLE_SLAP'), (1, 'MOVE_METRONOME'), (1, 'MOVE_MINIMIZE'), (1, 'MOVE_SING'), (1, 'MOVE_ENCORE'), (1, 'MOVE_GROWL'), (1, 'MOVE_POUND'), (1, 'MOVE_CHARM'), (10, 'MOVE_SWEET_KISS'), (13, 'MOVE_DEFENSE_CURL'), (16, 'MOVE_FOLLOW_ME'), (16, 'MOVE_MAGICAL_LEAF'), (34, 'MOVE_COSMIC_POWER'), (40, 'MOVE_BODY_SLAM'), (43, 'MOVE_MOONLIGHT'), (46, 'MOVE_MOONBLAST'), (50, 'MOVE_METEOR_MASH')],
+    'SPECIES_CLEFAIRY': [(1, 'MOVE_DISARMING_VOICE'), (1, 'MOVE_ENCORE'), (1, 'MOVE_GROWL'), (1, 'MOVE_POUND'), (1, 'MOVE_CHARM'), (7, 'MOVE_SING'), (10, 'MOVE_DOUBLE_SLAP'), (10, 'MOVE_SWEET_KISS'), (13, 'MOVE_DEFENSE_CURL'), (16, 'MOVE_FOLLOW_ME'), (16, 'MOVE_MAGICAL_LEAF'), (25, 'MOVE_MINIMIZE'), (31, 'MOVE_METRONOME'), (34, 'MOVE_COSMIC_POWER'), (40, 'MOVE_BODY_SLAM'), (43, 'MOVE_MOONLIGHT'), (46, 'MOVE_MOONBLAST'), (50, 'MOVE_METEOR_MASH')],
+    'SPECIES_CLEFFA': [(1, 'MOVE_CHARM'), (1, 'MOVE_POUND'), (4, 'MOVE_ENCORE'), (7, 'MOVE_SING'), (10, 'MOVE_SWEET_KISS'), (16, 'MOVE_MAGICAL_LEAF')],
+    'SPECIES_GARDEVOIR': [(1, 'MOVE_MOONBLAST'), (1, 'MOVE_MISTY_TERRAIN'), (1, 'MOVE_GROWL'), (1, 'MOVE_CONFUSION'), (1, 'MOVE_DOUBLE_TEAM'), (1, 'MOVE_TELEPORT'), (4, 'MOVE_CONFUSION'), (6, 'MOVE_DOUBLE_TEAM'), (9, 'MOVE_TELEPORT'), (11, 'MOVE_DISARMING_VOICE'), (14, 'MOVE_WISH'), (17, 'MOVE_MAGICAL_LEAF'), (23, 'MOVE_DRAINING_KISS'), (26, 'MOVE_CALM_MIND'), (31, 'MOVE_PSYCHIC'), (35, 'MOVE_IMPRISON'), (40, 'MOVE_FUTURE_SIGHT'), (40, 'MOVE_CHARM'), (49, 'MOVE_HYPNOSIS'), (53, 'MOVE_DREAM_EATER'), (62, 'MOVE_MOONBLAST')],
+    'SPECIES_GRANBULL': [(1, 'MOVE_OUTRAGE'), (1, 'MOVE_TACKLE'), (1, 'MOVE_SCARY_FACE'), (1, 'MOVE_TAIL_WHIP'), (1, 'MOVE_CHARM'), (7, 'MOVE_BITE'), (13, 'MOVE_LICK'), (19, 'MOVE_HEADBUTT'), (27, 'MOVE_ROAR'), (35, 'MOVE_RAGE'), (43, 'MOVE_PLAY_ROUGH'), (59, 'MOVE_CRUNCH'), (67, 'MOVE_OUTRAGE')],
+    'SPECIES_IGGLYBUFF': [(1, 'MOVE_SING'), (1, 'MOVE_CHARM'), (3, 'MOVE_DEFENSE_CURL'), (5, 'MOVE_POUND'), (9, 'MOVE_SWEET_KISS')],
+    'SPECIES_JIGGLYPUFF': [(1, 'MOVE_SING'), (1, 'MOVE_CHARM'), (3, 'MOVE_DEFENSE_CURL'), (5, 'MOVE_POUND'), (9, 'MOVE_SWEET_KISS'), (11, 'MOVE_DISARMING_VOICE'), (15, 'MOVE_DISABLE'), (18, 'MOVE_DOUBLE_SLAP'), (21, 'MOVE_ROLLOUT'), (32, 'MOVE_REST'), (35, 'MOVE_BODY_SLAM'), (37, 'MOVE_MIMIC'), (44, 'MOVE_HYPER_VOICE'), (49, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_KIRLIA': [(1, 'MOVE_GROWL'), (1, 'MOVE_CONFUSION'), (1, 'MOVE_DOUBLE_TEAM'), (1, 'MOVE_TELEPORT'), (4, 'MOVE_CONFUSION'), (6, 'MOVE_DOUBLE_TEAM'), (9, 'MOVE_TELEPORT'), (11, 'MOVE_DISARMING_VOICE'), (17, 'MOVE_MAGICAL_LEAF'), (23, 'MOVE_DRAINING_KISS'), (26, 'MOVE_CALM_MIND'), (30, 'MOVE_PSYCHIC'), (33, 'MOVE_IMPRISON'), (37, 'MOVE_FUTURE_SIGHT'), (40, 'MOVE_CHARM'), (44, 'MOVE_HYPNOSIS'), (47, 'MOVE_DREAM_EATER')],
+    'SPECIES_MARILL': [(1, 'MOVE_TACKLE'), (1, 'MOVE_WATER_GUN'), (1, 'MOVE_SPLASH'), (2, 'MOVE_TAIL_WHIP'), (5, 'MOVE_WATER_SPORT'), (7, 'MOVE_BUBBLE'), (10, 'MOVE_DEFENSE_CURL'), (10, 'MOVE_ROLLOUT'), (10, 'MOVE_CHARM'), (13, 'MOVE_BUBBLE_BEAM'), (16, 'MOVE_HELPING_HAND'), (20, 'MOVE_SLAM'), (23, 'MOVE_PLAY_ROUGH'), (23, 'MOVE_BOUNCE'), (31, 'MOVE_RAIN_DANCE'), (37, 'MOVE_DOUBLE_EDGE'), (40, 'MOVE_SUPERPOWER'), (47, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_MAWILE': [(1, 'MOVE_PLAY_ROUGH'), (1, 'MOVE_TAUNT'), (1, 'MOVE_GROWL'), (1, 'MOVE_FAIRY_WIND'), (1, 'MOVE_ASTONISH'), (5, 'MOVE_FAKE_TEARS'), (9, 'MOVE_BITE'), (13, 'MOVE_SWEET_SCENT'), (17, 'MOVE_VICE_GRIP'), (21, 'MOVE_FAINT_ATTACK'), (25, 'MOVE_BATON_PASS'), (29, 'MOVE_CRUNCH'), (33, 'MOVE_IRON_DEFENSE'), (41, 'MOVE_STOCKPILE'), (41, 'MOVE_SWALLOW'), (41, 'MOVE_SPIT_UP'), (49, 'MOVE_PLAY_ROUGH')],
+    'SPECIES_MR_MIME': [(1, 'MOVE_MISTY_TERRAIN'), (1, 'MOVE_MAGICAL_LEAF'), (1, 'MOVE_BARRIER'), (1, 'MOVE_CONFUSION'), (8, 'MOVE_MEDITATE'), (11, 'MOVE_DOUBLE_SLAP'), (15, 'MOVE_MIMIC'), (15, 'MOVE_PSYWAVE'), (18, 'MOVE_ENCORE'), (22, 'MOVE_LIGHT_SCREEN'), (22, 'MOVE_REFLECT'), (25, 'MOVE_PSYBEAM'), (29, 'MOVE_SUBSTITUTE'), (32, 'MOVE_RECYCLE'), (36, 'MOVE_TRICK'), (39, 'MOVE_PSYCHIC'), (43, 'MOVE_ROLE_PLAY'), (46, 'MOVE_BATON_PASS'), (50, 'MOVE_SAFEGUARD')],
+    'SPECIES_RALTS': [(1, 'MOVE_GROWL'), (4, 'MOVE_CONFUSION'), (6, 'MOVE_DOUBLE_TEAM'), (9, 'MOVE_TELEPORT'), (11, 'MOVE_DISARMING_VOICE'), (17, 'MOVE_MAGICAL_LEAF'), (22, 'MOVE_DRAINING_KISS'), (24, 'MOVE_CALM_MIND'), (27, 'MOVE_PSYCHIC'), (29, 'MOVE_IMPRISON'), (32, 'MOVE_FUTURE_SIGHT'), (34, 'MOVE_CHARM'), (37, 'MOVE_HYPNOSIS'), (39, 'MOVE_DREAM_EATER')],
+    'SPECIES_SNUBBULL': [(1, 'MOVE_TACKLE'), (1, 'MOVE_SCARY_FACE'), (1, 'MOVE_TAIL_WHIP'), (1, 'MOVE_CHARM'), (7, 'MOVE_BITE'), (13, 'MOVE_LICK'), (19, 'MOVE_HEADBUTT'), (25, 'MOVE_ROAR'), (31, 'MOVE_RAGE'), (37, 'MOVE_PLAY_ROUGH'), (49, 'MOVE_CRUNCH')],
+    'SPECIES_TOGEPI': [(1, 'MOVE_GROWL'), (1, 'MOVE_CHARM'), (5, 'MOVE_METRONOME'), (9, 'MOVE_SWEET_KISS'), (13, 'MOVE_YAWN'), (17, 'MOVE_ENCORE'), (21, 'MOVE_FOLLOW_ME'), (29, 'MOVE_WISH'), (33, 'MOVE_ANCIENT_POWER'), (37, 'MOVE_SAFEGUARD'), (41, 'MOVE_BATON_PASS'), (45, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_TOGETIC': [(1, 'MOVE_MAGICAL_LEAF'), (1, 'MOVE_GROWL'), (1, 'MOVE_CHARM'), (1, 'MOVE_METRONOME'), (1, 'MOVE_SWEET_KISS'), (5, 'MOVE_METRONOME'), (9, 'MOVE_SWEET_KISS'), (13, 'MOVE_YAWN'), (14, 'MOVE_FAIRY_WIND'), (17, 'MOVE_ENCORE'), (21, 'MOVE_FOLLOW_ME'), (29, 'MOVE_WISH'), (33, 'MOVE_ANCIENT_POWER'), (37, 'MOVE_SAFEGUARD'), (41, 'MOVE_BATON_PASS'), (45, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_WIGGLYTUFF': [(1, 'MOVE_DOUBLE_EDGE'), (1, 'MOVE_PLAY_ROUGH'), (1, 'MOVE_SING'), (1, 'MOVE_DISABLE'), (1, 'MOVE_DEFENSE_CURL'), (1, 'MOVE_DOUBLE_SLAP'), (1, 'MOVE_CHARM'), (5, 'MOVE_POUND'), (9, 'MOVE_SWEET_KISS'), (11, 'MOVE_DISARMING_VOICE'), (21, 'MOVE_ROLLOUT'), (32, 'MOVE_REST'), (35, 'MOVE_BODY_SLAM'), (37, 'MOVE_MIMIC'), (44, 'MOVE_HYPER_VOICE')],
+}
+
+# Listas Fada reais da cadeia pre-correcao D-01 da F5 (so as que diferem
+# de F5_NEW: Clefairy/Clefable com 15 entradas, sem a heranca da Cleffa).
+F5_LEGACY = {
+    'SPECIES_CLEFABLE': [(1, 'MOVE_DISARMING_VOICE'), (1, 'MOVE_DOUBLE_SLAP'), (1, 'MOVE_METRONOME'), (1, 'MOVE_MINIMIZE'), (1, 'MOVE_SING'), (1, 'MOVE_ENCORE'), (1, 'MOVE_GROWL'), (1, 'MOVE_POUND'), (13, 'MOVE_DEFENSE_CURL'), (16, 'MOVE_FOLLOW_ME'), (34, 'MOVE_COSMIC_POWER'), (40, 'MOVE_BODY_SLAM'), (43, 'MOVE_MOONLIGHT'), (46, 'MOVE_MOONBLAST'), (50, 'MOVE_METEOR_MASH')],
+    'SPECIES_CLEFAIRY': [(1, 'MOVE_DISARMING_VOICE'), (1, 'MOVE_ENCORE'), (1, 'MOVE_GROWL'), (1, 'MOVE_POUND'), (7, 'MOVE_SING'), (10, 'MOVE_DOUBLE_SLAP'), (13, 'MOVE_DEFENSE_CURL'), (16, 'MOVE_FOLLOW_ME'), (25, 'MOVE_MINIMIZE'), (31, 'MOVE_METRONOME'), (34, 'MOVE_COSMIC_POWER'), (40, 'MOVE_BODY_SLAM'), (43, 'MOVE_MOONLIGHT'), (46, 'MOVE_MOONBLAST'), (50, 'MOVE_METEOR_MASH')],
+}
+
+# Adicoes da 1.6.5 (v214) por especie — (nivel, golpe).
+ADDS_165 = {
+    'SPECIES_ALAKAZAM': [(33, 'MOVE_ROLE_PLAY')],
+    'SPECIES_ALTARIA': [(38, 'MOVE_MIRROR_MOVE')],
+    'SPECIES_AZUMARILL': [(1, 'MOVE_SPLASH'), (3, 'MOVE_CHARM'), (10, 'MOVE_BUBBLE'), (15, 'MOVE_SLAM')],
+    'SPECIES_BEAUTIFLY': [(1, 'MOVE_HARDEN'), (1, 'MOVE_TACKLE'), (1, 'MOVE_STRING_SHOT'), (5, 'MOVE_POISON_STING')],
+    'SPECIES_BEEDRILL': [(1, 'MOVE_HARDEN'), (1, 'MOVE_POISON_STING'), (1, 'MOVE_STRING_SHOT')],
+    'SPECIES_BELLOSSOM': [(23, 'MOVE_ACID'), (28, 'MOVE_MOONLIGHT'), (36, 'MOVE_SLUDGE_BOMB')],
+    'SPECIES_BLAZIKEN': [(6, 'MOVE_PECK'), (13, 'MOVE_SAND_ATTACK'), (25, 'MOVE_FIRE_SPIN'), (28, 'MOVE_QUICK_ATTACK'), (34, 'MOVE_SLASH'), (43, 'MOVE_FLAMETHROWER')],
+    'SPECIES_BRELOOM': [(22, 'MOVE_POISON_POWDER'), (29, 'MOVE_GROWTH'), (33, 'MOVE_GIGA_DRAIN')],
+    'SPECIES_BUTTERFREE': [(1, 'MOVE_HARDEN'), (1, 'MOVE_TACKLE'), (1, 'MOVE_STRING_SHOT')],
+    'SPECIES_CASCOON': [(1, 'MOVE_STRING_SHOT')],
+    'SPECIES_CHARIZARD': [(22, 'MOVE_FIRE_PUNCH')],
+    'SPECIES_CHARMELEON': [(22, 'MOVE_FIRE_PUNCH')],
+    'SPECIES_CLEFABLE': [(1, 'MOVE_CHARM'), (13, 'MOVE_SWEET_KISS')],
+    'SPECIES_CLEFAIRY': [(1, 'MOVE_CHARM'), (13, 'MOVE_SWEET_KISS')],
+    'SPECIES_CLOYSTER': [(33, 'MOVE_LEER')],
+    'SPECIES_COMBUSKEN': [(6, 'MOVE_PECK'), (13, 'MOVE_SAND_ATTACK'), (25, 'MOVE_FIRE_SPIN'), (28, 'MOVE_QUICK_ATTACK'), (34, 'MOVE_SLASH'), (43, 'MOVE_FLAMETHROWER')],
+    'SPECIES_DONPHAN': [(1, 'MOVE_TACKLE')],
+    'SPECIES_DUSTOX': [(1, 'MOVE_HARDEN'), (1, 'MOVE_TACKLE'), (1, 'MOVE_STRING_SHOT'), (5, 'MOVE_POISON_STING')],
+    'SPECIES_ESPEON': [(11, 'MOVE_GROWL'), (16, 'MOVE_DOUBLE_KICK'), (30, 'MOVE_BITE'), (36, 'MOVE_BATON_PASS'), (42, 'MOVE_TAKE_DOWN')],
+    'SPECIES_EXEGGUTOR': [(19, 'MOVE_MEGA_DRAIN'), (31, 'MOVE_GIGA_DRAIN')],
+    'SPECIES_EXPLOUD': [(29, 'MOVE_FLAIL')],
+    'SPECIES_FLAREON': [(11, 'MOVE_GROWL'), (16, 'MOVE_DOUBLE_KICK'), (30, 'MOVE_BITE'), (36, 'MOVE_BATON_PASS'), (42, 'MOVE_TAKE_DOWN')],
+    'SPECIES_FLYGON': [(21, 'MOVE_DIG'), (38, 'MOVE_MAGNITUDE'), (40, 'MOVE_ROCK_SLIDE')],
+    'SPECIES_GOREBYSS': [(1, 'MOVE_CLAMP'), (1, 'MOVE_WATER_GUN'), (1, 'MOVE_IRON_DEFENSE')],
+    'SPECIES_GROVYLE': [(16, 'MOVE_ASTONISH'), (21, 'MOVE_SCREECH'), (26, 'MOVE_MEGA_DRAIN'), (31, 'MOVE_AGILITY'), (36, 'MOVE_SLAM'), (46, 'MOVE_GIGA_DRAIN')],
+    'SPECIES_GRUMPIG': [(1, 'MOVE_SPLASH')],
+    'SPECIES_GYARADOS': [(1, 'MOVE_SPLASH'), (30, 'MOVE_FLAIL')],
+    'SPECIES_HITMONCHAN': [(1, 'MOVE_TACKLE')],
+    'SPECIES_HITMONLEE': [(1, 'MOVE_TACKLE')],
+    'SPECIES_HITMONTOP': [(1, 'MOVE_TACKLE')],
+    'SPECIES_HUNTAIL': [(1, 'MOVE_CLAMP'), (1, 'MOVE_WATER_GUN'), (1, 'MOVE_IRON_DEFENSE')],
+    'SPECIES_IVYSAUR': [(10, 'MOVE_VINE_WHIP')],
+    'SPECIES_JIGGLYPUFF': [(11, 'MOVE_SWEET_KISS')],
+    'SPECIES_JOLTEON': [(11, 'MOVE_GROWL'), (16, 'MOVE_DOUBLE_KICK'), (30, 'MOVE_BITE'), (36, 'MOVE_BATON_PASS'), (42, 'MOVE_TAKE_DOWN')],
+    'SPECIES_JUMPLUFF': [(1, 'MOVE_SPLASH')],
+    'SPECIES_JYNX': [(9, 'MOVE_SWEET_KISS'), (21, 'MOVE_CONFUSION'), (25, 'MOVE_SING')],
+    'SPECIES_KAKUNA': [(1, 'MOVE_POISON_STING'), (1, 'MOVE_STRING_SHOT')],
+    'SPECIES_KINGDRA': [(36, 'MOVE_FLAIL')],
+    'SPECIES_LOMBRE': [(21, 'MOVE_MIST'), (31, 'MOVE_RAIN_DANCE')],
+    'SPECIES_LOUDRED': [(29, 'MOVE_FLAIL'), (45, 'MOVE_HYPER_VOICE')],
+    'SPECIES_LUDICOLO': [(1, 'MOVE_BUBBLE'), (19, 'MOVE_BUBBLE_BEAM'), (21, 'MOVE_MIST'), (26, 'MOVE_MEGA_DRAIN'), (38, 'MOVE_THIEF')],
+    'SPECIES_MANECTRIC': [(1, 'MOVE_ROAR')],
+    'SPECIES_MARILL': [(1, 'MOVE_SPLASH'), (3, 'MOVE_CHARM'), (10, 'MOVE_BUBBLE'), (15, 'MOVE_SLAM')],
+    'SPECIES_MARSHTOMP': [(19, 'MOVE_FORESIGHT'), (24, 'MOVE_MUD_SPORT'), (33, 'MOVE_WHIRLPOOL')],
+    'SPECIES_MASQUERAIN': [(16, 'MOVE_BUBBLE_BEAM'), (31, 'MOVE_AGILITY'), (37, 'MOVE_MIST'), (37, 'MOVE_HAZE')],
+    'SPECIES_METAPOD': [(1, 'MOVE_TACKLE'), (1, 'MOVE_STRING_SHOT')],
+    'SPECIES_MIGHTYENA': [(8, 'MOVE_PURSUIT'), (17, 'MOVE_THIEF')],
+    'SPECIES_MILOTIC': [(1, 'MOVE_SPLASH'), (15, 'MOVE_TACKLE'), (30, 'MOVE_FLAIL')],
+    'SPECIES_NIDOKING': [(37, 'MOVE_SLUDGE_BOMB')],
+    'SPECIES_NINETALES': [(1, 'MOVE_TAIL_WHIP')],
+    'SPECIES_NINJASK': [(9, 'MOVE_MUD_SLAP'), (22, 'MOVE_DIG'), (25, 'MOVE_FALSE_SWIPE')],
+    'SPECIES_NUZLEAF': [(1, 'MOVE_BIDE'), (1, 'MOVE_TACKLE'), (8, 'MOVE_BULLET_SEED'), (14, 'MOVE_LEECH_SEED'), (35, 'MOVE_EXPLOSION')],
+    'SPECIES_OCTILLERY': [(11, 'MOVE_LOCK_ON')],
+    'SPECIES_PELIPPER': [(31, 'MOVE_QUICK_ATTACK'), (37, 'MOVE_PURSUIT'), (42, 'MOVE_AGILITY')],
+    'SPECIES_PIKACHU': [(1, 'MOVE_CHARM'), (11, 'MOVE_SWEET_KISS')],
+    'SPECIES_PILOSWINE': [(1, 'MOVE_TACKLE')],
+    'SPECIES_POLITOED': [(1, 'MOVE_MIND_READER'), (1, 'MOVE_BUBBLE'), (10, 'MOVE_MIST'), (20, 'MOVE_BUBBLE_BEAM'), (25, 'MOVE_KARATE_CHOP'), (43, 'MOVE_BELLY_DRUM')],
+    'SPECIES_POLIWRATH': [(35, 'MOVE_BODY_SLAM')],
+    'SPECIES_PORYGON2': [(24, 'MOVE_SHARPEN'), (52, 'MOVE_HYPER_BEAM')],
+    'SPECIES_RAICHU': [(1, 'MOVE_CHARM'), (11, 'MOVE_SWEET_KISS'), (50, 'MOVE_VOLT_TACKLE')],
+    'SPECIES_SCEPTILE': [(21, 'MOVE_SCREECH'), (26, 'MOVE_MEGA_DRAIN'), (31, 'MOVE_AGILITY'), (36, 'MOVE_SLAM'), (46, 'MOVE_GIGA_DRAIN')],
+    'SPECIES_SCIZOR': [(26, 'MOVE_WING_ATTACK')],
+    'SPECIES_SEADRA': [(36, 'MOVE_FLAIL')],
+    'SPECIES_SHEDINJA': [(9, 'MOVE_MUD_SLAP'), (22, 'MOVE_DIG'), (25, 'MOVE_FALSE_SWIPE'), (38, 'MOVE_METAL_CLAW')],
+    'SPECIES_SHIFTRY': [(1, 'MOVE_BIDE'), (1, 'MOVE_TACKLE'), (8, 'MOVE_BULLET_SEED'), (14, 'MOVE_LEECH_SEED'), (35, 'MOVE_EXPLOSION')],
+    'SPECIES_SILCOON': [(1, 'MOVE_STRING_SHOT')],
+    'SPECIES_SLAKING': [(1, 'MOVE_FOCUS_ENERGY'), (1, 'MOVE_UPROAR'), (16, 'MOVE_FURY_SWIPES'), (25, 'MOVE_ENDURE'), (31, 'MOVE_SLASH'), (43, 'MOVE_FOCUS_PUNCH'), (49, 'MOVE_REVERSAL')],
+    'SPECIES_STARMIE': [(1, 'MOVE_TACKLE'), (1, 'MOVE_HARDEN')],
+    'SPECIES_STEELIX': [(18, 'MOVE_DIG'), (33, 'MOVE_ROCK_SLIDE'), (49, 'MOVE_SAND_TOMB')],
+    'SPECIES_SUNFLORA': [(13, 'MOVE_MEGA_DRAIN'), (25, 'MOVE_ENDEAVOR'), (45, 'MOVE_GIGA_DRAIN')],
+    'SPECIES_SWAMPERT': [(33, 'MOVE_WHIRLPOOL')],
+    'SPECIES_TENTACRUEL': [(1, 'MOVE_BUBBLE'), (11, 'MOVE_WHIRLPOOL')],
+    'SPECIES_UMBREON': [(11, 'MOVE_GROWL'), (16, 'MOVE_DOUBLE_KICK'), (30, 'MOVE_BITE'), (36, 'MOVE_BATON_PASS'), (42, 'MOVE_TAKE_DOWN')],
+    'SPECIES_VAPOREON': [(11, 'MOVE_GROWL'), (16, 'MOVE_DOUBLE_KICK'), (30, 'MOVE_BITE'), (36, 'MOVE_BATON_PASS'), (42, 'MOVE_TAKE_DOWN')],
+    'SPECIES_VIBRAVA': [(21, 'MOVE_DIG'), (26, 'MOVE_SANDSTORM'), (38, 'MOVE_MAGNITUDE'), (40, 'MOVE_ROCK_SLIDE')],
+    'SPECIES_VIGOROTH': [(1, 'MOVE_YAWN'), (13, 'MOVE_SLACK_OFF'), (25, 'MOVE_AMNESIA'), (31, 'MOVE_COVET'), (43, 'MOVE_FLAIL')],
+    'SPECIES_WHISCASH': [(26, 'MOVE_SNORE')],
+    'SPECIES_WIGGLYTUFF': [(1, 'MOVE_POUND'), (11, 'MOVE_SWEET_KISS')],
+    'SPECIES_WOBBUFFET': [(1, 'MOVE_SPLASH'), (1, 'MOVE_CHARM'), (1, 'MOVE_ENCORE')],
+    'SPECIES_XATU': [(1, 'MOVE_MORNING_SUN'), (9, 'MOVE_NIGHT_SHADE')],
+}
+
+# Listas atuais (pin) das especies tocadas — (nivel, golpe), na ordem do arquivo.
+PIN_TOUCHED = {
+    'SPECIES_ABRA': [(1, 'MOVE_TELEPORT')],
+    'SPECIES_ABSOL': [(1, 'MOVE_SCRATCH'), (5, 'MOVE_LEER'), (9, 'MOVE_TAUNT'), (13, 'MOVE_QUICK_ATTACK'), (17, 'MOVE_RAZOR_WIND'), (21, 'MOVE_BITE'), (26, 'MOVE_FUTURE_SIGHT'), (31, 'MOVE_DOUBLE_TEAM'), (36, 'MOVE_SLASH'), (40, 'MOVE_CRUNCH'), (45, 'MOVE_PERISH_SONG'), (50, 'MOVE_SWORDS_DANCE')],
+    'SPECIES_AERODACTYL': [(1, 'MOVE_WING_ATTACK'), (8, 'MOVE_AGILITY'), (15, 'MOVE_BITE'), (22, 'MOVE_SUPERSONIC'), (29, 'MOVE_ANCIENT_POWER'), (36, 'MOVE_SCARY_FACE'), (40, 'MOVE_ROCK_SLIDE'), (43, 'MOVE_TAKE_DOWN'), (50, 'MOVE_HYPER_BEAM')],
+    'SPECIES_AGGRON': [(1, 'MOVE_TACKLE'), (1, 'MOVE_HARDEN'), (1, 'MOVE_MUD_SLAP'), (1, 'MOVE_HEADBUTT'), (4, 'MOVE_HARDEN'), (7, 'MOVE_MUD_SLAP'), (9, 'MOVE_ROCK_THROW'), (10, 'MOVE_HEADBUTT'), (13, 'MOVE_METAL_CLAW'), (15, 'MOVE_IRON_DEFENSE'), (19, 'MOVE_ROAR'), (21, 'MOVE_TAKE_DOWN'), (23, 'MOVE_ROCK_BLAST'), (25, 'MOVE_METAL_SOUND'), (29, 'MOVE_IRON_TAIL'), (34, 'MOVE_PROTECT'), (37, 'MOVE_ROCK_SLIDE'), (42, 'MOVE_SUBMISSION'), (45, 'MOVE_DOUBLE_EDGE'), (55, 'MOVE_EARTHQUAKE')],
+    'SPECIES_AIPOM': [(1, 'MOVE_SCRATCH'), (1, 'MOVE_TAIL_WHIP'), (6, 'MOVE_SAND_ATTACK'), (13, 'MOVE_ASTONISH'), (15, 'MOVE_FURY_SWIPES'), (18, 'MOVE_BATON_PASS'), (25, 'MOVE_TICKLE'), (31, 'MOVE_DIZZY_PUNCH'), (35, 'MOVE_AGILITY'), (38, 'MOVE_SWIFT'), (43, 'MOVE_SCREECH'), (50, 'MOVE_BEAT_UP')],
+    'SPECIES_ALAKAZAM': [(1, 'MOVE_TELEPORT'), (1, 'MOVE_KINESIS'), (1, 'MOVE_CONFUSION'), (16, 'MOVE_CONFUSION'), (17, 'MOVE_KINESIS'), (18, 'MOVE_DISABLE'), (21, 'MOVE_PSYBEAM'), (23, 'MOVE_REFLECT'), (25, 'MOVE_RECOVER'), (30, 'MOVE_FUTURE_SIGHT'), (33, 'MOVE_CALM_MIND'), (36, 'MOVE_PSYCHIC'), (43, 'MOVE_TRICK')],
+    'SPECIES_ALTARIA': [(1, 'MOVE_PECK'), (1, 'MOVE_GROWL'), (1, 'MOVE_ASTONISH'), (1, 'MOVE_SING'), (8, 'MOVE_ASTONISH'), (11, 'MOVE_SING'), (13, 'MOVE_FURY_ATTACK'), (16, 'MOVE_AIR_CUTTER'), (19, 'MOVE_SAFEGUARD'), (23, 'MOVE_MIST'), (26, 'MOVE_TAKE_DOWN'), (29, 'MOVE_HEAL_BELL'), (32, 'MOVE_REFRESH'), (35, 'MOVE_DRAGON_BREATH'), (38, 'MOVE_FEATHER_DANCE'), (42, 'MOVE_DRAGON_CLAW'), (46, 'MOVE_DRAGON_DANCE'), (49, 'MOVE_SKY_ATTACK'), (53, 'MOVE_PERISH_SONG')],
+    'SPECIES_AMPHAROS': [(1, 'MOVE_TACKLE'), (1, 'MOVE_GROWL'), (1, 'MOVE_THUNDER_SHOCK'), (1, 'MOVE_THUNDER_WAVE'), (9, 'MOVE_THUNDER_SHOCK'), (18, 'MOVE_THUNDER_WAVE'), (27, 'MOVE_COTTON_SPORE'), (30, 'MOVE_THUNDER_PUNCH'), (42, 'MOVE_LIGHT_SCREEN'), (47, 'MOVE_THUNDERBOLT'), (52, 'MOVE_THUNDER'), (56, 'MOVE_ZAP_CANNON')],
+    'SPECIES_ANORITH': [(1, 'MOVE_MUD_SPORT'), (1, 'MOVE_SCRATCH'), (7, 'MOVE_HARDEN'), (11, 'MOVE_WATER_GUN'), (15, 'MOVE_ROCK_THROW'), (20, 'MOVE_FURY_CUTTER'), (25, 'MOVE_METAL_CLAW'), (30, 'MOVE_ANCIENT_POWER'), (34, 'MOVE_PROTECT'), (37, 'MOVE_TWINEEDLE'), (41, 'MOVE_CRUSH_CLAW'), (44, 'MOVE_ROCK_BLAST'), (50, 'MOVE_SWORDS_DANCE')],
+    'SPECIES_ARBOK': [(1, 'MOVE_WRAP'), (1, 'MOVE_LEER'), (8, 'MOVE_POISON_STING'), (13, 'MOVE_BITE'), (17, 'MOVE_ACID'), (22, 'MOVE_SUBSTITUTE'), (25, 'MOVE_GLARE'), (29, 'MOVE_SCREECH'), (32, 'MOVE_POISON_FANG'), (37, 'MOVE_STOCKPILE'), (37, 'MOVE_SWALLOW'), (37, 'MOVE_SPIT_UP'), (40, 'MOVE_SLUDGE_BOMB'), (44, 'MOVE_HAZE')],
+    'SPECIES_ARCANINE': [(1, 'MOVE_BITE'), (1, 'MOVE_ROAR'), (7, 'MOVE_EMBER'), (13, 'MOVE_LEER'), (19, 'MOVE_ODOR_SLEUTH'), (24, 'MOVE_FLAME_WHEEL'), (28, 'MOVE_TAKE_DOWN'), (31, 'MOVE_HELPING_HAND'), (35, 'MOVE_FLAMETHROWER'), (43, 'MOVE_AGILITY'), (49, 'MOVE_EXTREME_SPEED')],
+    'SPECIES_ARIADOS': [(1, 'MOVE_POISON_STING'), (1, 'MOVE_STRING_SHOT'), (1, 'MOVE_SCARY_FACE'), (1, 'MOVE_CONSTRICT'), (6, 'MOVE_SCARY_FACE'), (11, 'MOVE_CONSTRICT'), (17, 'MOVE_NIGHT_SHADE'), (21, 'MOVE_TWINEEDLE'), (25, 'MOVE_LEECH_LIFE'), (34, 'MOVE_SPIDER_WEB'), (39, 'MOVE_GIGA_DRAIN'), (43, 'MOVE_MEGAHORN'), (53, 'MOVE_AGILITY'), (63, 'MOVE_PSYCHIC')],
+    'SPECIES_ARMALDO': [(1, 'MOVE_SCRATCH'), (1, 'MOVE_HARDEN'), (1, 'MOVE_MUD_SPORT'), (1, 'MOVE_WATER_GUN'), (7, 'MOVE_HARDEN'), (13, 'MOVE_WATER_GUN'), (15, 'MOVE_ROCK_THROW'), (20, 'MOVE_FURY_CUTTER'), (25, 'MOVE_METAL_CLAW'), (29, 'MOVE_ANCIENT_POWER'), (34, 'MOVE_PROTECT'), (37, 'MOVE_TWINEEDLE'), (41, 'MOVE_CRUSH_CLAW'), (45, 'MOVE_ROCK_BLAST'), (50, 'MOVE_SWORDS_DANCE')],
+    'SPECIES_ARON': [(1, 'MOVE_TACKLE'), (4, 'MOVE_HARDEN'), (7, 'MOVE_MUD_SLAP'), (9, 'MOVE_ROCK_THROW'), (10, 'MOVE_HEADBUTT'), (13, 'MOVE_METAL_CLAW'), (15, 'MOVE_IRON_DEFENSE'), (19, 'MOVE_ROAR'), (21, 'MOVE_TAKE_DOWN'), (23, 'MOVE_ROCK_BLAST'), (25, 'MOVE_METAL_SOUND'), (29, 'MOVE_IRON_TAIL'), (37, 'MOVE_ROCK_SLIDE'), (42, 'MOVE_SUBMISSION'), (44, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_AZUMARILL': [(1, 'MOVE_TACKLE'), (1, 'MOVE_DEFENSE_CURL'), (1, 'MOVE_TAIL_WHIP'), (1, 'MOVE_WATER_GUN'), (3, 'MOVE_DEFENSE_CURL'), (6, 'MOVE_TAIL_WHIP'), (10, 'MOVE_WATER_GUN'), (15, 'MOVE_ROLLOUT'), (22, 'MOVE_BUBBLE_BEAM'), (26, 'MOVE_TAKE_DOWN'), (33, 'MOVE_RAIN_DANCE'), (36, 'MOVE_DOUBLE_EDGE'), (39, 'MOVE_SUPERPOWER'), (42, 'MOVE_HYDRO_PUMP'), (45, 'MOVE_BELLY_DRUM')],
+    'SPECIES_AZURILL': [(1, 'MOVE_SPLASH'), (3, 'MOVE_CHARM'), (6, 'MOVE_TAIL_WHIP'), (10, 'MOVE_BUBBLE'), (15, 'MOVE_SLAM'), (21, 'MOVE_WATER_GUN')],
+    'SPECIES_BAGON': [(1, 'MOVE_RAGE'), (5, 'MOVE_BITE'), (9, 'MOVE_LEER'), (15, 'MOVE_TWISTER'), (20, 'MOVE_HEADBUTT'), (21, 'MOVE_FOCUS_ENERGY'), (25, 'MOVE_EMBER'), (28, 'MOVE_DRAGON_BREATH'), (33, 'MOVE_SCARY_FACE'), (38, 'MOVE_CRUNCH'), (42, 'MOVE_DRAGON_CLAW'), (47, 'MOVE_THRASH'), (54, 'MOVE_FLAMETHROWER'), (61, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_BALTOY': [(1, 'MOVE_CONFUSION'), (1, 'MOVE_HARDEN'), (3, 'MOVE_SMOKESCREEN'), (5, 'MOVE_RAPID_SPIN'), (7, 'MOVE_MUD_SLAP'), (11, 'MOVE_PSYBEAM'), (15, 'MOVE_ROCK_TOMB'), (19, 'MOVE_SELF_DESTRUCT'), (25, 'MOVE_ANCIENT_POWER'), (30, 'MOVE_SANDSTORM'), (33, 'MOVE_COSMIC_POWER'), (36, 'MOVE_PSYCHIC'), (42, 'MOVE_EARTHQUAKE'), (48, 'MOVE_HYPER_BEAM'), (55, 'MOVE_EXPLOSION')],
+    'SPECIES_BANETTE': [(1, 'MOVE_KNOCK_OFF'), (1, 'MOVE_LICK'), (1, 'MOVE_SCREECH'), (1, 'MOVE_NIGHT_SHADE'), (8, 'MOVE_SCREECH'), (11, 'MOVE_NIGHT_SHADE'), (14, 'MOVE_ASTONISH'), (17, 'MOVE_CURSE'), (20, 'MOVE_SPITE'), (25, 'MOVE_REVENGE'), (29, 'MOVE_WILL_O_WISP'), (32, 'MOVE_SHADOW_BALL'), (37, 'MOVE_FAINT_ATTACK'), (41, 'MOVE_SNATCH'), (45, 'MOVE_GRUDGE'), (50, 'MOVE_DESTINY_BOND')],
+    'SPECIES_BARBOACH': [(1, 'MOVE_MUD_SLAP'), (6, 'MOVE_MUD_SPORT'), (6, 'MOVE_WATER_SPORT'), (11, 'MOVE_WATER_GUN'), (13, 'MOVE_MAGNITUDE'), (16, 'MOVE_YAWN'), (21, 'MOVE_AMNESIA'), (26, 'MOVE_REST'), (26, 'MOVE_SNORE'), (29, 'MOVE_MUDDY_WATER'), (36, 'MOVE_EARTHQUAKE'), (46, 'MOVE_FUTURE_SIGHT'), (51, 'MOVE_FISSURE')],
+    'SPECIES_BAYLEEF': [(1, 'MOVE_TACKLE'), (1, 'MOVE_GROWL'), (1, 'MOVE_RAZOR_LEAF'), (1, 'MOVE_REFLECT'), (6, 'MOVE_RAZOR_LEAF'), (9, 'MOVE_LEECH_SEED'), (12, 'MOVE_REFLECT'), (15, 'MOVE_POISON_POWDER'), (23, 'MOVE_SYNTHESIS'), (31, 'MOVE_BODY_SLAM'), (36, 'MOVE_GIGA_DRAIN'), (41, 'MOVE_LIGHT_SCREEN'), (45, 'MOVE_SOLAR_BEAM'), (46, 'MOVE_SUNNY_DAY'), (51, 'MOVE_SAFEGUARD')],
+    'SPECIES_BEAUTIFLY': [(1, 'MOVE_ABSORB'), (10, 'MOVE_ABSORB'), (10, 'MOVE_LEECH_LIFE'), (12, 'MOVE_SLEEP_POWDER'), (13, 'MOVE_GUST'), (17, 'MOVE_STUN_SPORE'), (20, 'MOVE_AIR_CUTTER'), (22, 'MOVE_MORNING_SUN'), (24, 'MOVE_MEGA_DRAIN'), (26, 'MOVE_WHIRLWIND'), (28, 'MOVE_SILVER_WIND'), (31, 'MOVE_ATTRACT'), (38, 'MOVE_GIGA_DRAIN'), (43, 'MOVE_SIGNAL_BEAM')],
+    'SPECIES_BEEDRILL': [(1, 'MOVE_FURY_ATTACK'), (10, 'MOVE_FURY_ATTACK'), (10, 'MOVE_PIN_MISSILE'), (15, 'MOVE_FOCUS_ENERGY'), (15, 'MOVE_RAGE'), (20, 'MOVE_TWINEEDLE'), (25, 'MOVE_SLUDGE'), (30, 'MOVE_PURSUIT'), (35, 'MOVE_SWORDS_DANCE'), (40, 'MOVE_AGILITY'), (45, 'MOVE_ENDEAVOR')],
+    'SPECIES_BELDUM': [(1, 'MOVE_TAKE_DOWN')],
+    'SPECIES_BELLOSSOM': [(1, 'MOVE_ABSORB'), (1, 'MOVE_CHARM'), (1, 'MOVE_STUN_SPORE'), (1, 'MOVE_MAGICAL_LEAF'), (5, 'MOVE_SWEET_SCENT'), (7, 'MOVE_POISON_POWDER'), (13, 'MOVE_MEGA_DRAIN'), (16, 'MOVE_STUN_SPORE'), (18, 'MOVE_SLEEP_POWDER'), (23, 'MOVE_RAZOR_LEAF'), (28, 'MOVE_MORNING_SUN'), (32, 'MOVE_GIGA_DRAIN'), (36, 'MOVE_SUNNY_DAY'), (40, 'MOVE_PETAL_DANCE'), (45, 'MOVE_SOLAR_BEAM')],
+    'SPECIES_BELLSPROUT': [(1, 'MOVE_VINE_WHIP'), (1, 'MOVE_SWEET_SCENT'), (6, 'MOVE_GROWTH'), (11, 'MOVE_WRAP'), (14, 'MOVE_SLEEP_POWDER'), (15, 'MOVE_POISON_POWDER'), (16, 'MOVE_STUN_SPORE'), (20, 'MOVE_ACID'), (25, 'MOVE_RAZOR_LEAF'), (32, 'MOVE_SLUDGE_BOMB'), (40, 'MOVE_LEAF_BLADE'), (54, 'MOVE_SLAM')],
+    'SPECIES_BLASTOISE': [(1, 'MOVE_TACKLE'), (1, 'MOVE_TAIL_WHIP'), (1, 'MOVE_BUBBLE'), (1, 'MOVE_WITHDRAW'), (4, 'MOVE_TAIL_WHIP'), (7, 'MOVE_BUBBLE'), (10, 'MOVE_WITHDRAW'), (13, 'MOVE_WATER_GUN'), (18, 'MOVE_BITE'), (21, 'MOVE_BUBBLE_BEAM'), (23, 'MOVE_RAPID_SPIN'), (28, 'MOVE_PROTECT'), (33, 'MOVE_RAIN_DANCE'), (40, 'MOVE_SKULL_BASH'), (45, 'MOVE_BODY_SLAM'), (47, 'MOVE_HYDRO_PUMP'), (50, 'MOVE_ICE_BEAM'), (55, 'MOVE_HYDRO_CANNON')],
+    'SPECIES_BLAZIKEN': [(1, 'MOVE_FIRE_PUNCH'), (1, 'MOVE_SCRATCH'), (1, 'MOVE_GROWL'), (1, 'MOVE_FOCUS_ENERGY'), (1, 'MOVE_EMBER'), (7, 'MOVE_FOCUS_ENERGY'), (13, 'MOVE_EMBER'), (16, 'MOVE_DOUBLE_KICK'), (23, 'MOVE_FIRE_PUNCH'), (26, 'MOVE_ROLLING_KICK'), (29, 'MOVE_BULK_UP'), (32, 'MOVE_MACH_PUNCH'), (36, 'MOVE_BLAZE_KICK'), (42, 'MOVE_SKY_UPPERCUT'), (46, 'MOVE_BOUNCE'), (49, 'MOVE_MIRROR_MOVE'), (59, 'MOVE_HI_JUMP_KICK')],
+    'SPECIES_BLISSEY': [(1, 'MOVE_POUND'), (1, 'MOVE_GROWL'), (4, 'MOVE_TAIL_WHIP'), (7, 'MOVE_REFRESH'), (10, 'MOVE_SOFT_BOILED'), (13, 'MOVE_DOUBLE_SLAP'), (18, 'MOVE_MINIMIZE'), (23, 'MOVE_SING'), (28, 'MOVE_EGG_BOMB'), (33, 'MOVE_DEFENSE_CURL'), (40, 'MOVE_LIGHT_SCREEN'), (47, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_BRELOOM': [(1, 'MOVE_ABSORB'), (1, 'MOVE_TACKLE'), (1, 'MOVE_STUN_SPORE'), (1, 'MOVE_LEECH_SEED'), (4, 'MOVE_TACKLE'), (7, 'MOVE_STUN_SPORE'), (10, 'MOVE_LEECH_SEED'), (13, 'MOVE_MEGA_DRAIN'), (22, 'MOVE_HEADBUTT'), (23, 'MOVE_MACH_PUNCH'), (28, 'MOVE_COUNTER'), (33, 'MOVE_BRICK_BREAK'), (43, 'MOVE_SKY_UPPERCUT'), (49, 'MOVE_MIND_READER'), (49, 'MOVE_DYNAMIC_PUNCH'), (59, 'MOVE_SPORE')],
+    'SPECIES_BUTTERFREE': [(1, 'MOVE_CONFUSION'), (10, 'MOVE_CONFUSION'), (13, 'MOVE_POISON_POWDER'), (14, 'MOVE_STUN_SPORE'), (15, 'MOVE_SLEEP_POWDER'), (16, 'MOVE_LEECH_LIFE'), (18, 'MOVE_SUPERSONIC'), (21, 'MOVE_WHIRLWIND'), (25, 'MOVE_SILVER_WIND'), (28, 'MOVE_GUST'), (31, 'MOVE_PSYBEAM'), (37, 'MOVE_SIGNAL_BEAM'), (40, 'MOVE_SAFEGUARD'), (47, 'MOVE_PSYCHIC')],
+    'SPECIES_CACNEA': [(1, 'MOVE_POISON_STING'), (1, 'MOVE_LEER'), (5, 'MOVE_ABSORB'), (7, 'MOVE_SAND_ATTACK'), (9, 'MOVE_GROWTH'), (13, 'MOVE_LEECH_SEED'), (17, 'MOVE_PURSUIT'), (21, 'MOVE_PIN_MISSILE'), (25, 'MOVE_INGRAIN'), (28, 'MOVE_SPIKES'), (31, 'MOVE_FAINT_ATTACK'), (36, 'MOVE_NEEDLE_ARM'), (41, 'MOVE_COTTON_SPORE'), (45, 'MOVE_SANDSTORM'), (48, 'MOVE_DESTINY_BOND')],
+    'SPECIES_CACTURNE': [(1, 'MOVE_SPIKE_CANNON'), (1, 'MOVE_POISON_STING'), (1, 'MOVE_LEER'), (1, 'MOVE_ABSORB'), (1, 'MOVE_GROWTH'), (5, 'MOVE_ABSORB'), (7, 'MOVE_SAND_ATTACK'), (9, 'MOVE_GROWTH'), (13, 'MOVE_LEECH_SEED'), (17, 'MOVE_PURSUIT'), (21, 'MOVE_PIN_MISSILE'), (25, 'MOVE_INGRAIN'), (28, 'MOVE_SPIKES'), (31, 'MOVE_FAINT_ATTACK'), (36, 'MOVE_NEEDLE_ARM'), (41, 'MOVE_COTTON_SPORE'), (45, 'MOVE_SANDSTORM'), (48, 'MOVE_DESTINY_BOND')],
+    'SPECIES_CAMERUPT': [(1, 'MOVE_GROWL'), (1, 'MOVE_TACKLE'), (1, 'MOVE_EMBER'), (1, 'MOVE_MAGNITUDE'), (5, 'MOVE_EMBER'), (11, 'MOVE_MUD_SLAP'), (17, 'MOVE_FLAME_WHEEL'), (20, 'MOVE_FOCUS_ENERGY'), (24, 'MOVE_MAGNITUDE'), (29, 'MOVE_TAKE_DOWN'), (31, 'MOVE_AMNESIA'), (33, 'MOVE_ROCK_SLIDE'), (37, 'MOVE_EARTHQUAKE'), (45, 'MOVE_ERUPTION'), (50, 'MOVE_DOUBLE_EDGE'), (55, 'MOVE_FISSURE')],
+    'SPECIES_CARVANHA': [(1, 'MOVE_LEER'), (1, 'MOVE_RAGE'), (9, 'MOVE_BITE'), (13, 'MOVE_FOCUS_ENERGY'), (16, 'MOVE_SCARY_FACE'), (19, 'MOVE_WATER_PULSE'), (22, 'MOVE_CRUNCH'), (26, 'MOVE_SCREECH'), (30, 'MOVE_SLASH'), (34, 'MOVE_TAUNT'), (38, 'MOVE_SWAGGER'), (42, 'MOVE_SKULL_BASH'), (46, 'MOVE_AGILITY'), (50, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_CASTFORM': [(1, 'MOVE_TACKLE'), (10, 'MOVE_WATER_PULSE'), (10, 'MOVE_FLAME_WHEEL'), (10, 'MOVE_AURORA_BEAM'), (15, 'MOVE_HEADBUTT'), (20, 'MOVE_RAIN_DANCE'), (20, 'MOVE_SUNNY_DAY'), (20, 'MOVE_HAIL'), (30, 'MOVE_WEATHER_BALL'), (40, 'MOVE_HYDRO_PUMP'), (40, 'MOVE_FIRE_BLAST'), (40, 'MOVE_BLIZZARD')],
+    'SPECIES_CHANSEY': [(1, 'MOVE_POUND'), (1, 'MOVE_GROWL'), (5, 'MOVE_TAIL_WHIP'), (9, 'MOVE_REFRESH'), (13, 'MOVE_SOFT_BOILED'), (17, 'MOVE_DOUBLE_SLAP'), (23, 'MOVE_MINIMIZE'), (29, 'MOVE_SING'), (35, 'MOVE_EGG_BOMB'), (41, 'MOVE_DEFENSE_CURL'), (49, 'MOVE_LIGHT_SCREEN'), (57, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_CHARIZARD': [(1, 'MOVE_SCRATCH'), (1, 'MOVE_GROWL'), (1, 'MOVE_EMBER'), (1, 'MOVE_SMOKESCREEN'), (7, 'MOVE_EMBER'), (13, 'MOVE_SMOKESCREEN'), (19, 'MOVE_RAGE'), (25, 'MOVE_SCARY_FACE'), (31, 'MOVE_FLAMETHROWER'), (36, 'MOVE_WING_ATTACK'), (37, 'MOVE_SLASH'), (43, 'MOVE_DRAGON_RAGE'), (45, 'MOVE_BODY_SLAM'), (49, 'MOVE_FIRE_SPIN'), (55, 'MOVE_BLAST_BURN')],
+    'SPECIES_CHIMECHO': [(1, 'MOVE_WRAP'), (1, 'MOVE_FOLLOW_ME'), (1, 'MOVE_HELPING_HAND'), (1, 'MOVE_PSYWAVE'), (5, 'MOVE_GROWL'), (7, 'MOVE_ASTONISH'), (10, 'MOVE_UPROAR'), (14, 'MOVE_CONFUSION'), (17, 'MOVE_TAKE_DOWN'), (21, 'MOVE_YAWN'), (25, 'MOVE_HEAL_BELL'), (30, 'MOVE_EXTRASENSORY'), (33, 'MOVE_RECOVER'), (35, 'MOVE_DOUBLE_EDGE'), (38, 'MOVE_PSYCHIC'), (41, 'MOVE_SAFEGUARD'), (45, 'MOVE_WISH')],
+    'SPECIES_CHINCHOU': [(1, 'MOVE_BUBBLE'), (1, 'MOVE_THUNDER_WAVE'), (5, 'MOVE_SUPERSONIC'), (8, 'MOVE_FLAIL'), (13, 'MOVE_WATER_GUN'), (19, 'MOVE_SPARK'), (25, 'MOVE_CONFUSE_RAY'), (28, 'MOVE_BUBBLE_BEAM'), (33, 'MOVE_THUNDERBOLT'), (35, 'MOVE_RAIN_DANCE'), (37, 'MOVE_TAKE_DOWN'), (41, 'MOVE_HYDRO_PUMP'), (44, 'MOVE_CHARGE'), (47, 'MOVE_THUNDER')],
+    'SPECIES_CLAMPERL': [(1, 'MOVE_CLAMP'), (1, 'MOVE_WATER_GUN'), (1, 'MOVE_WHIRLPOOL'), (1, 'MOVE_IRON_DEFENSE')],
+    'SPECIES_CLAYDOL': [(1, 'MOVE_TELEPORT'), (1, 'MOVE_CONFUSION'), (1, 'MOVE_HARDEN'), (1, 'MOVE_RAPID_SPIN'), (3, 'MOVE_SMOKESCREEN'), (5, 'MOVE_RAPID_SPIN'), (7, 'MOVE_MUD_SLAP'), (11, 'MOVE_PSYBEAM'), (15, 'MOVE_ROCK_TOMB'), (19, 'MOVE_SELF_DESTRUCT'), (25, 'MOVE_ANCIENT_POWER'), (30, 'MOVE_SANDSTORM'), (33, 'MOVE_COSMIC_POWER'), (36, 'MOVE_PSYCHIC'), (42, 'MOVE_EARTHQUAKE'), (48, 'MOVE_HYPER_BEAM'), (55, 'MOVE_EXPLOSION')],
+    'SPECIES_CLEFABLE': [(1, 'MOVE_POUND'), (1, 'MOVE_GROWL'), (5, 'MOVE_ENCORE'), (9, 'MOVE_SING'), (13, 'MOVE_DOUBLE_SLAP'), (17, 'MOVE_FOLLOW_ME'), (21, 'MOVE_MINIMIZE'), (25, 'MOVE_DEFENSE_CURL'), (29, 'MOVE_METRONOME'), (33, 'MOVE_COSMIC_POWER'), (37, 'MOVE_MOONLIGHT'), (41, 'MOVE_LIGHT_SCREEN'), (45, 'MOVE_METEOR_MASH')],
+    'SPECIES_CLOYSTER': [(1, 'MOVE_TACKLE'), (1, 'MOVE_CLAMP'), (1, 'MOVE_WITHDRAW'), (9, 'MOVE_SUPERSONIC'), (17, 'MOVE_AURORA_BEAM'), (22, 'MOVE_BUBBLE_BEAM'), (25, 'MOVE_PROTECT'), (33, 'MOVE_SPIKES'), (41, 'MOVE_SPIKE_CANNON'), (49, 'MOVE_ICE_BEAM'), (55, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_CORPHISH': [(1, 'MOVE_BUBBLE'), (7, 'MOVE_HARDEN'), (10, 'MOVE_VICE_GRIP'), (13, 'MOVE_LEER'), (20, 'MOVE_BUBBLE_BEAM'), (23, 'MOVE_PROTECT'), (26, 'MOVE_KNOCK_OFF'), (31, 'MOVE_TAUNT'), (36, 'MOVE_CRABHAMMER'), (40, 'MOVE_CRUNCH'), (46, 'MOVE_SWORDS_DANCE'), (52, 'MOVE_GUILLOTINE')],
+    'SPECIES_CORSOLA': [(1, 'MOVE_TACKLE'), (6, 'MOVE_HARDEN'), (12, 'MOVE_BUBBLE'), (17, 'MOVE_RECOVER'), (17, 'MOVE_REFRESH'), (23, 'MOVE_BUBBLE_BEAM'), (28, 'MOVE_SPIKE_CANNON'), (34, 'MOVE_ROCK_BLAST'), (39, 'MOVE_MIRROR_COAT'), (45, 'MOVE_ANCIENT_POWER')],
+    'SPECIES_CRADILY': [(1, 'MOVE_ASTONISH'), (1, 'MOVE_CONSTRICT'), (1, 'MOVE_ACID'), (1, 'MOVE_INGRAIN'), (8, 'MOVE_CONSTRICT'), (11, 'MOVE_ACID'), (15, 'MOVE_ROCK_THROW'), (18, 'MOVE_MEGA_DRAIN'), (22, 'MOVE_INGRAIN'), (26, 'MOVE_CONFUSE_RAY'), (30, 'MOVE_ANCIENT_POWER'), (35, 'MOVE_GIGA_DRAIN'), (39, 'MOVE_AMNESIA'), (44, 'MOVE_RECOVER'), (48, 'MOVE_ROCK_BLAST'), (53, 'MOVE_STOCKPILE'), (53, 'MOVE_SPIT_UP'), (53, 'MOVE_SWALLOW')],
+    'SPECIES_CRAWDAUNT': [(1, 'MOVE_BUBBLE'), (1, 'MOVE_HARDEN'), (1, 'MOVE_VICE_GRIP'), (1, 'MOVE_LEER'), (7, 'MOVE_HARDEN'), (10, 'MOVE_VICE_GRIP'), (13, 'MOVE_LEER'), (20, 'MOVE_BUBBLE_BEAM'), (23, 'MOVE_PROTECT'), (26, 'MOVE_KNOCK_OFF'), (31, 'MOVE_TAUNT'), (36, 'MOVE_CRABHAMMER'), (40, 'MOVE_CRUNCH'), (46, 'MOVE_SWORDS_DANCE'), (52, 'MOVE_GUILLOTINE')],
+    'SPECIES_CROBAT': [(1, 'MOVE_SCREECH'), (1, 'MOVE_LEECH_LIFE'), (1, 'MOVE_SUPERSONIC'), (1, 'MOVE_ASTONISH'), (5, 'MOVE_SUPERSONIC'), (7, 'MOVE_GUST'), (10, 'MOVE_ASTONISH'), (13, 'MOVE_BITE'), (19, 'MOVE_CONFUSE_RAY'), (22, 'MOVE_WING_ATTACK'), (27, 'MOVE_SLUDGE'), (32, 'MOVE_AIR_CUTTER'), (37, 'MOVE_POISON_FANG'), (42, 'MOVE_MEAN_LOOK'), (47, 'MOVE_HAZE')],
+    'SPECIES_CROCONAW': [(1, 'MOVE_SCRATCH'), (1, 'MOVE_LEER'), (1, 'MOVE_RAGE'), (7, 'MOVE_WATER_GUN'), (12, 'MOVE_RAGE'), (20, 'MOVE_BITE'), (27, 'MOVE_SCARY_FACE'), (35, 'MOVE_SLASH'), (40, 'MOVE_SCREECH'), (45, 'MOVE_CRUNCH'), (50, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_CUBONE': [(1, 'MOVE_GROWL'), (5, 'MOVE_TAIL_WHIP'), (9, 'MOVE_BONE_CLUB'), (13, 'MOVE_HEADBUTT'), (17, 'MOVE_LEER'), (21, 'MOVE_FOCUS_ENERGY'), (25, 'MOVE_BONEMERANG'), (29, 'MOVE_RAGE'), (33, 'MOVE_FALSE_SWIPE'), (37, 'MOVE_THRASH'), (41, 'MOVE_BONE_RUSH'), (45, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_DELCATTY': [(1, 'MOVE_GROWL'), (1, 'MOVE_TACKLE'), (3, 'MOVE_TAIL_WHIP'), (7, 'MOVE_ATTRACT'), (11, 'MOVE_DOUBLE_SLAP'), (13, 'MOVE_SING'), (16, 'MOVE_ASSIST'), (19, 'MOVE_TAKE_DOWN'), (21, 'MOVE_COVET'), (23, 'MOVE_CHARM'), (26, 'MOVE_FAINT_ATTACK'), (31, 'MOVE_FAKE_OUT'), (33, 'MOVE_ENCORE'), (37, 'MOVE_HEAL_BELL'), (41, 'MOVE_DOUBLE_EDGE'), (43, 'MOVE_MIMIC'), (47, 'MOVE_WISH')],
+    'SPECIES_DELIBIRD': [(1, 'MOVE_PRESENT')],
+    'SPECIES_DEWGONG': [(1, 'MOVE_HEADBUTT'), (1, 'MOVE_GROWL'), (1, 'MOVE_POWDER_SNOW'), (1, 'MOVE_AURORA_BEAM'), (9, 'MOVE_GROWL'), (17, 'MOVE_ICY_WIND'), (21, 'MOVE_AURORA_BEAM'), (25, 'MOVE_BUBBLE_BEAM'), (28, 'MOVE_TAKE_DOWN'), (32, 'MOVE_REST'), (36, 'MOVE_SHEER_COLD'), (42, 'MOVE_ICE_BEAM'), (51, 'MOVE_BLIZZARD'), (64, 'MOVE_SAFEGUARD')],
+    'SPECIES_DODRIO': [(1, 'MOVE_PECK'), (1, 'MOVE_GROWL'), (1, 'MOVE_PURSUIT'), (1, 'MOVE_FURY_ATTACK'), (1, 'MOVE_UPROAR'), (9, 'MOVE_PURSUIT'), (13, 'MOVE_FURY_ATTACK'), (21, 'MOVE_TRI_ATTACK'), (24, 'MOVE_BOUNCE'), (27, 'MOVE_RAGE'), (33, 'MOVE_AGILITY'), (37, 'MOVE_DRILL_PECK'), (44, 'MOVE_JUMP_KICK'), (50, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_DODUO': [(1, 'MOVE_PECK'), (1, 'MOVE_GROWL'), (1, 'MOVE_UPROAR'), (9, 'MOVE_PURSUIT'), (13, 'MOVE_FURY_ATTACK'), (21, 'MOVE_TRI_ATTACK'), (24, 'MOVE_BOUNCE'), (27, 'MOVE_RAGE'), (33, 'MOVE_AGILITY'), (37, 'MOVE_DRILL_PECK'), (44, 'MOVE_JUMP_KICK'), (50, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_DONPHAN': [(1, 'MOVE_ODOR_SLEUTH'), (1, 'MOVE_HORN_ATTACK'), (1, 'MOVE_GROWL'), (6, 'MOVE_MUD_SLAP'), (9, 'MOVE_DEFENSE_CURL'), (15, 'MOVE_MAGNITUDE'), (20, 'MOVE_FLAIL'), (25, 'MOVE_TAKE_DOWN'), (29, 'MOVE_ROLLOUT'), (33, 'MOVE_ENDURE'), (40, 'MOVE_EARTHQUAKE'), (48, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_DRAGONAIR': [(1, 'MOVE_WRAP'), (1, 'MOVE_LEER'), (1, 'MOVE_THUNDER_WAVE'), (1, 'MOVE_TWISTER'), (8, 'MOVE_THUNDER_WAVE'), (15, 'MOVE_TWISTER'), (22, 'MOVE_DRAGON_RAGE'), (29, 'MOVE_SLAM'), (38, 'MOVE_AGILITY'), (47, 'MOVE_SAFEGUARD'), (56, 'MOVE_OUTRAGE'), (65, 'MOVE_HYPER_BEAM')],
+    'SPECIES_DRAGONITE': [(1, 'MOVE_HEAL_BELL'), (1, 'MOVE_WRAP'), (1, 'MOVE_LEER'), (1, 'MOVE_THUNDER_WAVE'), (1, 'MOVE_TWISTER'), (8, 'MOVE_THUNDER_WAVE'), (15, 'MOVE_TWISTER'), (22, 'MOVE_DRAGON_RAGE'), (29, 'MOVE_SLAM'), (38, 'MOVE_AGILITY'), (47, 'MOVE_SAFEGUARD'), (55, 'MOVE_WING_ATTACK'), (61, 'MOVE_OUTRAGE'), (75, 'MOVE_HYPER_BEAM'), (81, 'MOVE_EXTREME_SPEED')],
+    'SPECIES_DRATINI': [(1, 'MOVE_WRAP'), (1, 'MOVE_LEER'), (8, 'MOVE_THUNDER_WAVE'), (15, 'MOVE_TWISTER'), (22, 'MOVE_DRAGON_RAGE'), (29, 'MOVE_SLAM'), (36, 'MOVE_AGILITY'), (43, 'MOVE_SAFEGUARD'), (50, 'MOVE_OUTRAGE'), (57, 'MOVE_HYPER_BEAM')],
+    'SPECIES_DROWZEE': [(1, 'MOVE_POUND'), (1, 'MOVE_HYPNOSIS'), (10, 'MOVE_DISABLE'), (18, 'MOVE_CONFUSION'), (22, 'MOVE_HEADBUTT'), (25, 'MOVE_DREAM_EATER'), (31, 'MOVE_POISON_GAS'), (36, 'MOVE_MEDITATE'), (40, 'MOVE_PSYCHIC'), (43, 'MOVE_PSYCH_UP'), (45, 'MOVE_FUTURE_SIGHT')],
+    'SPECIES_DUNSPARCE': [(1, 'MOVE_RAGE'), (4, 'MOVE_DEFENSE_CURL'), (11, 'MOVE_YAWN'), (14, 'MOVE_GLARE'), (18, 'MOVE_DIG'), (21, 'MOVE_SPITE'), (24, 'MOVE_PURSUIT'), (31, 'MOVE_SCREECH'), (34, 'MOVE_TAKE_DOWN'), (41, 'MOVE_ENDEAVOR'), (45, 'MOVE_BODY_SLAM')],
+    'SPECIES_DUSCLOPS': [(1, 'MOVE_BIND'), (1, 'MOVE_LEER'), (1, 'MOVE_NIGHT_SHADE'), (1, 'MOVE_DISABLE'), (5, 'MOVE_DISABLE'), (12, 'MOVE_FORESIGHT'), (16, 'MOVE_ASTONISH'), (23, 'MOVE_CONFUSE_RAY'), (27, 'MOVE_PURSUIT'), (28, 'MOVE_CURSE'), (31, 'MOVE_HYPNOSIS'), (34, 'MOVE_SHADOW_PUNCH'), (37, 'MOVE_PAIN_SPLIT'), (41, 'MOVE_WILL_O_WISP'), (45, 'MOVE_SNATCH'), (51, 'MOVE_MEAN_LOOK'), (58, 'MOVE_FUTURE_SIGHT')],
+    'SPECIES_DUSKULL': [(1, 'MOVE_LEER'), (1, 'MOVE_NIGHT_SHADE'), (5, 'MOVE_DISABLE'), (12, 'MOVE_FORESIGHT'), (16, 'MOVE_ASTONISH'), (23, 'MOVE_CONFUSE_RAY'), (27, 'MOVE_PURSUIT'), (28, 'MOVE_CURSE'), (31, 'MOVE_HYPNOSIS'), (34, 'MOVE_SHADOW_PUNCH'), (37, 'MOVE_PAIN_SPLIT'), (41, 'MOVE_WILL_O_WISP'), (45, 'MOVE_SNATCH'), (51, 'MOVE_MEAN_LOOK'), (58, 'MOVE_FUTURE_SIGHT')],
+    'SPECIES_DUSTOX': [(1, 'MOVE_CONFUSION'), (10, 'MOVE_CONFUSION'), (10, 'MOVE_LEECH_LIFE'), (13, 'MOVE_POISON_POWDER'), (17, 'MOVE_SILVER_WIND'), (20, 'MOVE_MOONLIGHT'), (24, 'MOVE_PSYBEAM'), (27, 'MOVE_WHIRLWIND'), (30, 'MOVE_LIGHT_SCREEN'), (33, 'MOVE_PROTECT'), (38, 'MOVE_TOXIC'), (43, 'MOVE_SIGNAL_BEAM'), (48, 'MOVE_PSYCHIC')],
+    'SPECIES_EEVEE': [(1, 'MOVE_TACKLE'), (1, 'MOVE_TAIL_WHIP'), (1, 'MOVE_HELPING_HAND'), (8, 'MOVE_SAND_ATTACK'), (11, 'MOVE_GROWL'), (16, 'MOVE_DOUBLE_KICK'), (23, 'MOVE_QUICK_ATTACK'), (30, 'MOVE_BITE'), (36, 'MOVE_BATON_PASS'), (42, 'MOVE_TAKE_DOWN')],
+    'SPECIES_ELECTABUZZ': [(1, 'MOVE_QUICK_ATTACK'), (1, 'MOVE_LEER'), (1, 'MOVE_THUNDER_PUNCH'), (9, 'MOVE_THUNDER_PUNCH'), (17, 'MOVE_LIGHT_SCREEN'), (20, 'MOVE_THUNDER_WAVE'), (25, 'MOVE_SWIFT'), (36, 'MOVE_SCREECH'), (47, 'MOVE_THUNDERBOLT'), (58, 'MOVE_THUNDER')],
+    'SPECIES_ELECTRIKE': [(1, 'MOVE_TACKLE'), (1, 'MOVE_ROAR'), (4, 'MOVE_THUNDER_WAVE'), (7, 'MOVE_THUNDER_SHOCK'), (9, 'MOVE_LEER'), (12, 'MOVE_HOWL'), (17, 'MOVE_QUICK_ATTACK'), (20, 'MOVE_SPARK'), (24, 'MOVE_BITE'), (28, 'MOVE_ODOR_SLEUTH'), (31, 'MOVE_CHARGE'), (36, 'MOVE_THUNDERBOLT'), (40, 'MOVE_CRUNCH'), (48, 'MOVE_THUNDER')],
+    'SPECIES_ELECTRODE': [(1, 'MOVE_VOLT_TACKLE'), (1, 'MOVE_CHARGE'), (1, 'MOVE_TACKLE'), (1, 'MOVE_SCREECH'), (1, 'MOVE_SONIC_BOOM'), (8, 'MOVE_SCREECH'), (11, 'MOVE_SONIC_BOOM'), (14, 'MOVE_THUNDER_WAVE'), (17, 'MOVE_SWIFT'), (21, 'MOVE_SPARK'), (26, 'MOVE_SELF_DESTRUCT'), (32, 'MOVE_ROLLOUT'), (36, 'MOVE_THUNDERBOLT'), (40, 'MOVE_LIGHT_SCREEN'), (42, 'MOVE_RAIN_DANCE'), (45, 'MOVE_THUNDER'), (47, 'MOVE_EXPLOSION'), (49, 'MOVE_MIRROR_COAT'), (59, 'MOVE_REFRESH')],
+    'SPECIES_ESPEON': [(1, 'MOVE_TACKLE'), (1, 'MOVE_TAIL_WHIP'), (1, 'MOVE_HELPING_HAND'), (8, 'MOVE_SAND_ATTACK'), (16, 'MOVE_CONFUSION'), (23, 'MOVE_QUICK_ATTACK'), (30, 'MOVE_SWIFT'), (36, 'MOVE_PSYBEAM'), (42, 'MOVE_PSYCH_UP'), (47, 'MOVE_PSYCHIC'), (52, 'MOVE_MORNING_SUN')],
+    'SPECIES_EXEGGCUTE': [(1, 'MOVE_BARRAGE'), (1, 'MOVE_UPROAR'), (1, 'MOVE_HYPNOSIS'), (7, 'MOVE_REFLECT'), (13, 'MOVE_LEECH_SEED'), (16, 'MOVE_CONFUSION'), (19, 'MOVE_MEGA_DRAIN'), (25, 'MOVE_STUN_SPORE'), (28, 'MOVE_PSYBEAM'), (31, 'MOVE_GIGA_DRAIN'), (35, 'MOVE_POISON_POWDER'), (37, 'MOVE_SLEEP_POWDER'), (43, 'MOVE_SOLAR_BEAM'), (48, 'MOVE_PSYCHIC')],
+    'SPECIES_EXEGGUTOR': [(1, 'MOVE_BARRAGE'), (1, 'MOVE_UPROAR'), (1, 'MOVE_HYPNOSIS'), (7, 'MOVE_REFLECT'), (13, 'MOVE_LEECH_SEED'), (16, 'MOVE_CONFUSION'), (19, 'MOVE_STOMP'), (25, 'MOVE_STUN_SPORE'), (28, 'MOVE_PSYBEAM'), (31, 'MOVE_EGG_BOMB'), (35, 'MOVE_POISON_POWDER'), (37, 'MOVE_SLEEP_POWDER'), (43, 'MOVE_SOLAR_BEAM'), (48, 'MOVE_PSYCHIC')],
+    'SPECIES_EXPLOUD': [(1, 'MOVE_POUND'), (1, 'MOVE_UPROAR'), (1, 'MOVE_ASTONISH'), (1, 'MOVE_HOWL'), (5, 'MOVE_UPROAR'), (11, 'MOVE_ASTONISH'), (15, 'MOVE_HOWL'), (18, 'MOVE_SUPERSONIC'), (22, 'MOVE_STOMP'), (26, 'MOVE_BITE'), (30, 'MOVE_SCREECH'), (34, 'MOVE_ROAR'), (37, 'MOVE_CRUNCH'), (40, 'MOVE_HYPER_VOICE'), (45, 'MOVE_REST'), (45, 'MOVE_SLEEP_TALK'), (50, 'MOVE_HYPER_BEAM')],
+    'SPECIES_FARFETCHD': [(1, 'MOVE_PECK'), (6, 'MOVE_SAND_ATTACK'), (11, 'MOVE_LEER'), (16, 'MOVE_FURY_ATTACK'), (21, 'MOVE_KNOCK_OFF'), (24, 'MOVE_AIR_CUTTER'), (26, 'MOVE_FURY_CUTTER'), (30, 'MOVE_SWORDS_DANCE'), (36, 'MOVE_SLASH'), (40, 'MOVE_BATON_PASS'), (46, 'MOVE_AGILITY'), (51, 'MOVE_FALSE_SWIPE')],
+    'SPECIES_FEAROW': [(1, 'MOVE_PECK'), (1, 'MOVE_GROWL'), (7, 'MOVE_LEER'), (9, 'MOVE_FOCUS_ENERGY'), (13, 'MOVE_FURY_ATTACK'), (19, 'MOVE_PURSUIT'), (25, 'MOVE_AERIAL_ACE'), (29, 'MOVE_SHARPEN'), (31, 'MOVE_MIRROR_MOVE'), (37, 'MOVE_DRILL_PECK'), (43, 'MOVE_AGILITY')],
+    'SPECIES_FEEBAS': [(1, 'MOVE_SPLASH'), (15, 'MOVE_TACKLE'), (30, 'MOVE_FLAIL')],
+    'SPECIES_FERALIGATR': [(1, 'MOVE_SCRATCH'), (1, 'MOVE_LEER'), (1, 'MOVE_RAGE'), (1, 'MOVE_WATER_GUN'), (7, 'MOVE_WATER_GUN'), (12, 'MOVE_RAGE'), (20, 'MOVE_BITE'), (27, 'MOVE_SCARY_FACE'), (35, 'MOVE_SLASH'), (40, 'MOVE_SCREECH'), (45, 'MOVE_CRUNCH'), (50, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_FLAAFFY': [(1, 'MOVE_TACKLE'), (1, 'MOVE_GROWL'), (1, 'MOVE_THUNDER_SHOCK'), (9, 'MOVE_THUNDER_SHOCK'), (18, 'MOVE_THUNDER_WAVE'), (27, 'MOVE_COTTON_SPORE'), (36, 'MOVE_LIGHT_SCREEN'), (45, 'MOVE_THUNDER')],
+    'SPECIES_FLAREON': [(1, 'MOVE_TACKLE'), (1, 'MOVE_TAIL_WHIP'), (1, 'MOVE_HELPING_HAND'), (8, 'MOVE_SAND_ATTACK'), (16, 'MOVE_EMBER'), (23, 'MOVE_QUICK_ATTACK'), (30, 'MOVE_FLAME_WHEEL'), (36, 'MOVE_DOUBLE_EDGE'), (42, 'MOVE_SMOG'), (46, 'MOVE_LEER'), (49, 'MOVE_FLAMETHROWER')],
+    'SPECIES_FLYGON': [(1, 'MOVE_SANDSTORM'), (1, 'MOVE_BITE'), (1, 'MOVE_SAND_ATTACK'), (1, 'MOVE_FAINT_ATTACK'), (1, 'MOVE_SAND_TOMB'), (9, 'MOVE_SAND_ATTACK'), (17, 'MOVE_FAINT_ATTACK'), (25, 'MOVE_SAND_TOMB'), (33, 'MOVE_CRUNCH'), (35, 'MOVE_DRAGON_BREATH'), (40, 'MOVE_SIGNAL_BEAM'), (43, 'MOVE_SCREECH'), (45, 'MOVE_DRAGON_CLAW'), (48, 'MOVE_EARTHQUAKE'), (55, 'MOVE_HYPER_BEAM')],
+    'SPECIES_FORRETRESS': [(1, 'MOVE_TACKLE'), (1, 'MOVE_PROTECT'), (1, 'MOVE_SELF_DESTRUCT'), (8, 'MOVE_SELF_DESTRUCT'), (15, 'MOVE_TAKE_DOWN'), (22, 'MOVE_RAPID_SPIN'), (29, 'MOVE_BIDE'), (39, 'MOVE_EXPLOSION'), (49, 'MOVE_SPIKES'), (59, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_FURRET': [(1, 'MOVE_SCRATCH'), (1, 'MOVE_DEFENSE_CURL'), (1, 'MOVE_QUICK_ATTACK'), (4, 'MOVE_DEFENSE_CURL'), (7, 'MOVE_QUICK_ATTACK'), (12, 'MOVE_FURY_SWIPES'), (15, 'MOVE_HEADBUTT'), (17, 'MOVE_HELPING_HAND'), (22, 'MOVE_DIG'), (25, 'MOVE_PURSUIT'), (28, 'MOVE_SLAM'), (33, 'MOVE_EXTREME_SPEED'), (37, 'MOVE_FOLLOW_ME'), (40, 'MOVE_REST'), (43, 'MOVE_AMNESIA'), (47, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_GARDEVOIR': [(1, 'MOVE_MAGICAL_LEAF'), (1, 'MOVE_GROWL'), (1, 'MOVE_CONFUSION'), (1, 'MOVE_DOUBLE_TEAM'), (1, 'MOVE_TELEPORT'), (6, 'MOVE_CONFUSION'), (11, 'MOVE_DOUBLE_TEAM'), (16, 'MOVE_CHARM'), (20, 'MOVE_PSYBEAM'), (26, 'MOVE_CALM_MIND'), (33, 'MOVE_IMPRISON'), (36, 'MOVE_PSYCHIC'), (40, 'MOVE_FUTURE_SIGHT'), (47, 'MOVE_HYPNOSIS'), (50, 'MOVE_DREAM_EATER')],
+    'SPECIES_GASTLY': [(1, 'MOVE_HYPNOSIS'), (1, 'MOVE_LICK'), (5, 'MOVE_SMOG'), (8, 'MOVE_SPITE'), (13, 'MOVE_MEAN_LOOK'), (16, 'MOVE_CURSE'), (21, 'MOVE_NIGHT_SHADE'), (31, 'MOVE_CONFUSE_RAY'), (39, 'MOVE_DREAM_EATER'), (44, 'MOVE_SHADOW_BALL'), (48, 'MOVE_DESTINY_BOND')],
+    'SPECIES_GENGAR': [(1, 'MOVE_HYPNOSIS'), (1, 'MOVE_LICK'), (1, 'MOVE_SMOG'), (8, 'MOVE_SPITE'), (13, 'MOVE_MEAN_LOOK'), (16, 'MOVE_CURSE'), (21, 'MOVE_NIGHT_SHADE'), (25, 'MOVE_SHADOW_PUNCH'), (31, 'MOVE_CONFUSE_RAY'), (39, 'MOVE_DREAM_EATER'), (44, 'MOVE_SHADOW_BALL'), (48, 'MOVE_DESTINY_BOND')],
+    'SPECIES_GIRAFARIG': [(1, 'MOVE_TACKLE'), (1, 'MOVE_GROWL'), (7, 'MOVE_ASTONISH'), (9, 'MOVE_CONFUSION'), (13, 'MOVE_ODOR_SLEUTH'), (17, 'MOVE_STOMP'), (20, 'MOVE_BITE'), (24, 'MOVE_PSYBEAM'), (29, 'MOVE_AGILITY'), (33, 'MOVE_BATON_PASS'), (38, 'MOVE_PSYCHIC'), (42, 'MOVE_BODY_SLAM'), (46, 'MOVE_CRUNCH')],
+    'SPECIES_GLALIE': [(1, 'MOVE_ICE_BALL'), (1, 'MOVE_POWDER_SNOW'), (1, 'MOVE_LEER'), (1, 'MOVE_DOUBLE_TEAM'), (1, 'MOVE_BITE'), (7, 'MOVE_DOUBLE_TEAM'), (10, 'MOVE_BITE'), (16, 'MOVE_ICY_WIND'), (19, 'MOVE_HEADBUTT'), (24, 'MOVE_ICICLE_SPEAR'), (28, 'MOVE_CRUNCH'), (34, 'MOVE_ICE_BEAM'), (37, 'MOVE_HAIL'), (43, 'MOVE_BLIZZARD'), (47, 'MOVE_EXPLOSION'), (51, 'MOVE_SHEER_COLD')],
+    'SPECIES_GLIGAR': [(1, 'MOVE_POISON_STING'), (6, 'MOVE_SAND_ATTACK'), (13, 'MOVE_HARDEN'), (16, 'MOVE_MUD_SLAP'), (20, 'MOVE_QUICK_ATTACK'), (24, 'MOVE_AIR_CUTTER'), (28, 'MOVE_FAINT_ATTACK'), (32, 'MOVE_SLASH'), (36, 'MOVE_EARTHQUAKE'), (44, 'MOVE_SCREECH'), (52, 'MOVE_GUILLOTINE')],
+    'SPECIES_GLOOM': [(1, 'MOVE_ABSORB'), (1, 'MOVE_SWEET_SCENT'), (1, 'MOVE_POISON_POWDER'), (5, 'MOVE_SWEET_SCENT'), (7, 'MOVE_POISON_POWDER'), (13, 'MOVE_MEGA_DRAIN'), (16, 'MOVE_STUN_SPORE'), (18, 'MOVE_SLEEP_POWDER'), (23, 'MOVE_ACID'), (28, 'MOVE_MOONLIGHT'), (32, 'MOVE_GIGA_DRAIN'), (36, 'MOVE_SLUDGE_BOMB'), (40, 'MOVE_PETAL_DANCE')],
+    'SPECIES_GOLDEEN': [(1, 'MOVE_PECK'), (1, 'MOVE_TAIL_WHIP'), (1, 'MOVE_WATER_SPORT'), (5, 'MOVE_WATER_GUN'), (10, 'MOVE_SUPERSONIC'), (15, 'MOVE_HORN_ATTACK'), (18, 'MOVE_WATERFALL'), (22, 'MOVE_FLAIL'), (26, 'MOVE_FURY_ATTACK'), (30, 'MOVE_DRILL_PECK'), (32, 'MOVE_RAIN_DANCE'), (36, 'MOVE_MEGAHORN'), (42, 'MOVE_SWORDS_DANCE'), (46, 'MOVE_AGILITY'), (50, 'MOVE_HYDRO_PUMP'), (55, 'MOVE_HORN_DRILL')],
+    'SPECIES_GOLDUCK': [(1, 'MOVE_WATER_SPORT'), (1, 'MOVE_SCRATCH'), (1, 'MOVE_TAIL_WHIP'), (1, 'MOVE_DISABLE'), (5, 'MOVE_TAIL_WHIP'), (7, 'MOVE_WATER_GUN'), (10, 'MOVE_DISABLE'), (14, 'MOVE_CONFUSION'), (18, 'MOVE_FURY_SWIPES'), (22, 'MOVE_BUBBLE_BEAM'), (25, 'MOVE_SCREECH'), (29, 'MOVE_AMNESIA'), (32, 'MOVE_PSYCH_UP'), (37, 'MOVE_PSYCHIC'), (43, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_GOLEM': [(1, 'MOVE_TACKLE'), (1, 'MOVE_DEFENSE_CURL'), (1, 'MOVE_MUD_SPORT'), (1, 'MOVE_ROCK_THROW'), (6, 'MOVE_MUD_SLAP'), (11, 'MOVE_ROCK_THROW'), (16, 'MOVE_MAGNITUDE'), (21, 'MOVE_SELF_DESTRUCT'), (29, 'MOVE_ROLLOUT'), (37, 'MOVE_ROCK_BLAST'), (42, 'MOVE_EARTHQUAKE'), (46, 'MOVE_EXPLOSION'), (52, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_GOREBYSS': [(1, 'MOVE_WHIRLPOOL'), (8, 'MOVE_CONFUSION'), (15, 'MOVE_AGILITY'), (22, 'MOVE_WATER_PULSE'), (29, 'MOVE_AMNESIA'), (35, 'MOVE_PSYCHIC'), (40, 'MOVE_BATON_PASS'), (45, 'MOVE_DOUBLE_EDGE'), (50, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_GRANBULL': [(1, 'MOVE_TACKLE'), (1, 'MOVE_SCARY_FACE'), (4, 'MOVE_TAIL_WHIP'), (8, 'MOVE_CHARM'), (13, 'MOVE_BITE'), (19, 'MOVE_LICK'), (22, 'MOVE_ROAR'), (26, 'MOVE_RAGE'), (32, 'MOVE_TAKE_DOWN'), (40, 'MOVE_CRUNCH'), (48, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_GRAVELER': [(1, 'MOVE_TACKLE'), (1, 'MOVE_DEFENSE_CURL'), (1, 'MOVE_MUD_SPORT'), (1, 'MOVE_ROCK_THROW'), (6, 'MOVE_MUD_SLAP'), (11, 'MOVE_ROCK_THROW'), (16, 'MOVE_MAGNITUDE'), (21, 'MOVE_SELF_DESTRUCT'), (29, 'MOVE_ROLLOUT'), (37, 'MOVE_ROCK_BLAST'), (42, 'MOVE_EARTHQUAKE'), (46, 'MOVE_EXPLOSION'), (52, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_GRIMER': [(1, 'MOVE_POISON_GAS'), (1, 'MOVE_POUND'), (4, 'MOVE_HARDEN'), (8, 'MOVE_DISABLE'), (12, 'MOVE_MINIMIZE'), (16, 'MOVE_SLUDGE'), (21, 'MOVE_SCREECH'), (26, 'MOVE_MUD_SHOT'), (31, 'MOVE_ACID_ARMOR'), (36, 'MOVE_SLUDGE_BOMB'), (43, 'MOVE_TOXIC'), (50, 'MOVE_MEMENTO')],
+    'SPECIES_GROWLITHE': [(1, 'MOVE_BITE'), (1, 'MOVE_ROAR'), (7, 'MOVE_EMBER'), (13, 'MOVE_LEER'), (19, 'MOVE_ODOR_SLEUTH'), (24, 'MOVE_FLAME_WHEEL'), (28, 'MOVE_TAKE_DOWN'), (31, 'MOVE_HELPING_HAND'), (35, 'MOVE_FLAMETHROWER'), (43, 'MOVE_AGILITY'), (49, 'MOVE_EXTREME_SPEED')],
+    'SPECIES_GRUMPIG': [(1, 'MOVE_SNORE'), (1, 'MOVE_PSYWAVE'), (1, 'MOVE_ODOR_SLEUTH'), (1, 'MOVE_HEADBUTT'), (5, 'MOVE_TACKLE'), (8, 'MOVE_CONFUSION'), (11, 'MOVE_ODOR_SLEUTH'), (15, 'MOVE_CONFUSE_RAY'), (18, 'MOVE_PSYCH_UP'), (22, 'MOVE_PSYBEAM'), (25, 'MOVE_BARRIER'), (28, 'MOVE_MAGIC_COAT'), (32, 'MOVE_REST'), (32, 'MOVE_SLEEP_TALK'), (36, 'MOVE_PSYCHIC'), (40, 'MOVE_BOUNCE'), (45, 'MOVE_YAWN'), (48, 'MOVE_SKILL_SWAP')],
+    'SPECIES_GYARADOS': [(1, 'MOVE_THRASH'), (1, 'MOVE_LEER'), (1, 'MOVE_TACKLE'), (20, 'MOVE_GUST'), (20, 'MOVE_BITE'), (25, 'MOVE_DRAGON_RAGE'), (30, 'MOVE_TWISTER'), (35, 'MOVE_WATERFALL'), (40, 'MOVE_HYDRO_PUMP'), (45, 'MOVE_RAIN_DANCE'), (48, 'MOVE_BOUNCE'), (50, 'MOVE_HYPER_BEAM'), (57, 'MOVE_DRAGON_DANCE')],
+    'SPECIES_HARIYAMA': [(1, 'MOVE_TACKLE'), (1, 'MOVE_FOCUS_ENERGY'), (1, 'MOVE_BULK_UP'), (1, 'MOVE_ARM_THRUST'), (4, 'MOVE_SAND_ATTACK'), (10, 'MOVE_ARM_THRUST'), (13, 'MOVE_VITAL_THROW'), (19, 'MOVE_FAKE_OUT'), (22, 'MOVE_WHIRLWIND'), (26, 'MOVE_KNOCK_OFF'), (30, 'MOVE_SMELLING_SALT'), (34, 'MOVE_BRICK_BREAK'), (38, 'MOVE_BELLY_DRUM'), (40, 'MOVE_BODY_SLAM'), (43, 'MOVE_REVERSAL'), (46, 'MOVE_ENDURE'), (50, 'MOVE_SEISMIC_TOSS'), (55, 'MOVE_SUPERPOWER')],
+    'SPECIES_HAUNTER': [(1, 'MOVE_HYPNOSIS'), (1, 'MOVE_LICK'), (1, 'MOVE_SMOG'), (8, 'MOVE_SPITE'), (13, 'MOVE_MEAN_LOOK'), (16, 'MOVE_CURSE'), (21, 'MOVE_NIGHT_SHADE'), (25, 'MOVE_SHADOW_PUNCH'), (31, 'MOVE_CONFUSE_RAY'), (39, 'MOVE_DREAM_EATER'), (44, 'MOVE_SHADOW_BALL'), (48, 'MOVE_DESTINY_BOND')],
+    'SPECIES_HERACROSS': [(1, 'MOVE_TACKLE'), (1, 'MOVE_LEER'), (6, 'MOVE_HORN_ATTACK'), (11, 'MOVE_ENDURE'), (15, 'MOVE_FURY_ATTACK'), (19, 'MOVE_PIN_MISSILE'), (23, 'MOVE_BRICK_BREAK'), (30, 'MOVE_COUNTER'), (34, 'MOVE_TWINEEDLE'), (37, 'MOVE_TAKE_DOWN'), (41, 'MOVE_REVERSAL'), (45, 'MOVE_MEGAHORN'), (49, 'MOVE_CROSS_CHOP')],
+    'SPECIES_HITMONCHAN': [(1, 'MOVE_REVENGE'), (1, 'MOVE_COMET_PUNCH'), (7, 'MOVE_AGILITY'), (13, 'MOVE_PURSUIT'), (20, 'MOVE_MACH_PUNCH'), (26, 'MOVE_THUNDER_PUNCH'), (26, 'MOVE_ICE_PUNCH'), (26, 'MOVE_FIRE_PUNCH'), (32, 'MOVE_SKY_UPPERCUT'), (38, 'MOVE_MEGA_PUNCH'), (41, 'MOVE_DIZZY_PUNCH'), (41, 'MOVE_DYNAMIC_PUNCH'), (44, 'MOVE_DETECT'), (50, 'MOVE_COUNTER')],
+    'SPECIES_HITMONLEE': [(1, 'MOVE_REVENGE'), (1, 'MOVE_DOUBLE_KICK'), (6, 'MOVE_MEDITATE'), (11, 'MOVE_ROLLING_KICK'), (16, 'MOVE_JUMP_KICK'), (20, 'MOVE_BRICK_BREAK'), (21, 'MOVE_FOCUS_ENERGY'), (26, 'MOVE_HI_JUMP_KICK'), (31, 'MOVE_MIND_READER'), (36, 'MOVE_FORESIGHT'), (41, 'MOVE_ENDURE'), (46, 'MOVE_MEGA_KICK'), (51, 'MOVE_REVERSAL')],
+    'SPECIES_HITMONTOP': [(1, 'MOVE_REVENGE'), (1, 'MOVE_ROLLING_KICK'), (1, 'MOVE_PURSUIT'), (7, 'MOVE_FOCUS_ENERGY'), (20, 'MOVE_PURSUIT'), (20, 'MOVE_QUICK_ATTACK'), (20, 'MOVE_ROLLING_KICK'), (25, 'MOVE_RAPID_SPIN'), (27, 'MOVE_FAKE_OUT'), (29, 'MOVE_DIG'), (33, 'MOVE_COUNTER'), (37, 'MOVE_AGILITY'), (43, 'MOVE_DETECT'), (45, 'MOVE_TRIPLE_KICK'), (49, 'MOVE_ENDEAVOR')],
+    'SPECIES_HOOTHOOT': [(1, 'MOVE_TACKLE'), (1, 'MOVE_GROWL'), (6, 'MOVE_FORESIGHT'), (11, 'MOVE_PECK'), (16, 'MOVE_HYPNOSIS'), (20, 'MOVE_PSYBEAM'), (24, 'MOVE_WING_ATTACK'), (28, 'MOVE_LIGHT_SCREEN'), (30, 'MOVE_MIRROR_COAT'), (33, 'MOVE_TAKE_DOWN'), (41, 'MOVE_PSYCHIC'), (45, 'MOVE_DREAM_EATER'), (50, 'MOVE_FUTURE_SIGHT')],
+    'SPECIES_HOPPIP': [(1, 'MOVE_SPLASH'), (5, 'MOVE_SYNTHESIS'), (5, 'MOVE_TAIL_WHIP'), (10, 'MOVE_TACKLE'), (13, 'MOVE_POISON_POWDER'), (15, 'MOVE_STUN_SPORE'), (17, 'MOVE_SLEEP_POWDER'), (22, 'MOVE_LEECH_SEED'), (25, 'MOVE_GUST'), (27, 'MOVE_MEGA_DRAIN'), (33, 'MOVE_COTTON_SPORE'), (44, 'MOVE_GIGA_DRAIN')],
+    'SPECIES_HORSEA': [(1, 'MOVE_BUBBLE'), (5, 'MOVE_SMOKESCREEN'), (9, 'MOVE_LEER'), (13, 'MOVE_WATER_GUN'), (18, 'MOVE_TWISTER'), (22, 'MOVE_BUBBLE_BEAM'), (26, 'MOVE_AGILITY'), (31, 'MOVE_AURORA_BEAM'), (36, 'MOVE_FLAIL'), (43, 'MOVE_HYDRO_PUMP'), (50, 'MOVE_DRAGON_DANCE')],
+    'SPECIES_HOUNDOOM': [(1, 'MOVE_LEER'), (1, 'MOVE_EMBER'), (1, 'MOVE_HOWL'), (5, 'MOVE_HOWL'), (7, 'MOVE_ROAR'), (12, 'MOVE_BITE'), (20, 'MOVE_SMOG'), (22, 'MOVE_FLAME_WHEEL'), (26, 'MOVE_ODOR_SLEUTH'), (30, 'MOVE_FAINT_ATTACK'), (39, 'MOVE_FLAMETHROWER'), (43, 'MOVE_TORMENT'), (48, 'MOVE_CRUNCH')],
+    'SPECIES_HOUNDOUR': [(1, 'MOVE_LEER'), (1, 'MOVE_EMBER'), (5, 'MOVE_HOWL'), (7, 'MOVE_ROAR'), (12, 'MOVE_BITE'), (20, 'MOVE_SMOG'), (22, 'MOVE_FLAME_WHEEL'), (26, 'MOVE_ODOR_SLEUTH'), (30, 'MOVE_FAINT_ATTACK'), (39, 'MOVE_FLAMETHROWER'), (43, 'MOVE_TORMENT'), (48, 'MOVE_CRUNCH')],
+    'SPECIES_HUNTAIL': [(1, 'MOVE_WHIRLPOOL'), (8, 'MOVE_BITE'), (15, 'MOVE_AGILITY'), (22, 'MOVE_WATER_PULSE'), (29, 'MOVE_DRAGON_DANCE'), (35, 'MOVE_CRUNCH'), (40, 'MOVE_BATON_PASS'), (45, 'MOVE_DOUBLE_EDGE'), (50, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_HYPNO': [(1, 'MOVE_POUND'), (1, 'MOVE_HYPNOSIS'), (1, 'MOVE_DISABLE'), (1, 'MOVE_CONFUSION'), (10, 'MOVE_DISABLE'), (18, 'MOVE_CONFUSION'), (22, 'MOVE_HEADBUTT'), (25, 'MOVE_DREAM_EATER'), (31, 'MOVE_POISON_GAS'), (36, 'MOVE_MEDITATE'), (40, 'MOVE_PSYCHIC'), (43, 'MOVE_PSYCH_UP'), (45, 'MOVE_FUTURE_SIGHT')],
+    'SPECIES_ILLUMISE': [(1, 'MOVE_TACKLE'), (5, 'MOVE_SWEET_SCENT'), (6, 'MOVE_CHARM'), (10, 'MOVE_LEECH_LIFE'), (13, 'MOVE_MOONLIGHT'), (16, 'MOVE_FOLLOW_ME'), (19, 'MOVE_WISH'), (23, 'MOVE_SILVER_WIND'), (26, 'MOVE_ENCORE'), (29, 'MOVE_FLATTER'), (32, 'MOVE_HELPING_HAND'), (35, 'MOVE_SIGNAL_BEAM'), (37, 'MOVE_COVET'), (41, 'MOVE_REFLECT')],
+    'SPECIES_JOLTEON': [(1, 'MOVE_TACKLE'), (1, 'MOVE_TAIL_WHIP'), (1, 'MOVE_HELPING_HAND'), (8, 'MOVE_SAND_ATTACK'), (16, 'MOVE_THUNDER_SHOCK'), (23, 'MOVE_QUICK_ATTACK'), (30, 'MOVE_SPARK'), (36, 'MOVE_PIN_MISSILE'), (42, 'MOVE_THUNDER_WAVE'), (46, 'MOVE_AGILITY'), (49, 'MOVE_THUNDER')],
+    'SPECIES_JUMPLUFF': [(1, 'MOVE_ENCORE'), (1, 'MOVE_SYNTHESIS'), (1, 'MOVE_TAIL_WHIP'), (1, 'MOVE_TACKLE'), (5, 'MOVE_SYNTHESIS'), (5, 'MOVE_TAIL_WHIP'), (10, 'MOVE_TACKLE'), (13, 'MOVE_POISON_POWDER'), (15, 'MOVE_STUN_SPORE'), (17, 'MOVE_SLEEP_POWDER'), (22, 'MOVE_LEECH_SEED'), (25, 'MOVE_GUST'), (27, 'MOVE_MEGA_DRAIN'), (33, 'MOVE_COTTON_SPORE'), (44, 'MOVE_GIGA_DRAIN')],
+    'SPECIES_JYNX': [(1, 'MOVE_POUND'), (1, 'MOVE_LICK'), (1, 'MOVE_LOVELY_KISS'), (1, 'MOVE_POWDER_SNOW'), (9, 'MOVE_LOVELY_KISS'), (13, 'MOVE_ICY_WIND'), (21, 'MOVE_DOUBLE_SLAP'), (25, 'MOVE_ICE_PUNCH'), (32, 'MOVE_MEAN_LOOK'), (37, 'MOVE_FAKE_TEARS'), (42, 'MOVE_PSYCHIC'), (48, 'MOVE_BODY_SLAM'), (51, 'MOVE_PERISH_SONG'), (55, 'MOVE_BLIZZARD')],
+    'SPECIES_KABUTO': [(1, 'MOVE_SCRATCH'), (1, 'MOVE_HARDEN'), (1, 'MOVE_SAND_ATTACK'), (13, 'MOVE_ABSORB'), (19, 'MOVE_LEER'), (21, 'MOVE_METAL_SOUND'), (25, 'MOVE_MUD_SHOT'), (28, 'MOVE_MEGA_DRAIN'), (33, 'MOVE_ANCIENT_POWER'), (36, 'MOVE_SLASH'), (42, 'MOVE_SWORDS_DANCE'), (46, 'MOVE_ROCK_SLIDE'), (50, 'MOVE_ENDURE'), (55, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_KABUTOPS': [(1, 'MOVE_SCRATCH'), (1, 'MOVE_HARDEN'), (1, 'MOVE_SAND_ATTACK'), (13, 'MOVE_ABSORB'), (19, 'MOVE_LEER'), (21, 'MOVE_METAL_SOUND'), (25, 'MOVE_MUD_SHOT'), (28, 'MOVE_MEGA_DRAIN'), (33, 'MOVE_ANCIENT_POWER'), (36, 'MOVE_SLASH'), (42, 'MOVE_SWORDS_DANCE'), (46, 'MOVE_ROCK_SLIDE'), (50, 'MOVE_ENDURE'), (55, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_KADABRA': [(1, 'MOVE_TELEPORT'), (1, 'MOVE_KINESIS'), (1, 'MOVE_CONFUSION'), (16, 'MOVE_CONFUSION'), (17, 'MOVE_KINESIS'), (18, 'MOVE_DISABLE'), (21, 'MOVE_PSYBEAM'), (23, 'MOVE_REFLECT'), (25, 'MOVE_RECOVER'), (30, 'MOVE_FUTURE_SIGHT'), (33, 'MOVE_ROLE_PLAY'), (36, 'MOVE_PSYCHIC'), (43, 'MOVE_TRICK')],
+    'SPECIES_KANGASKHAN': [(1, 'MOVE_COMET_PUNCH'), (1, 'MOVE_LEER'), (7, 'MOVE_BITE'), (13, 'MOVE_TAIL_WHIP'), (19, 'MOVE_FAKE_OUT'), (25, 'MOVE_MEGA_PUNCH'), (31, 'MOVE_RAGE'), (37, 'MOVE_ENDURE'), (43, 'MOVE_DIZZY_PUNCH'), (49, 'MOVE_REVERSAL'), (54, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_KINGDRA': [(1, 'MOVE_BUBBLE'), (1, 'MOVE_SMOKESCREEN'), (1, 'MOVE_LEER'), (1, 'MOVE_WATER_GUN'), (5, 'MOVE_SMOKESCREEN'), (9, 'MOVE_LEER'), (13, 'MOVE_WATER_GUN'), (18, 'MOVE_TWISTER'), (22, 'MOVE_BUBBLE_BEAM'), (26, 'MOVE_AGILITY'), (31, 'MOVE_AURORA_BEAM'), (36, 'MOVE_DRAGON_BREATH'), (43, 'MOVE_HYDRO_PUMP'), (47, 'MOVE_BODY_SLAM'), (50, 'MOVE_DRAGON_DANCE')],
+    'SPECIES_KINGLER': [(1, 'MOVE_BUBBLE'), (1, 'MOVE_LEER'), (1, 'MOVE_VICE_GRIP'), (5, 'MOVE_LEER'), (12, 'MOVE_VICE_GRIP'), (16, 'MOVE_HARDEN'), (20, 'MOVE_BUBBLE_BEAM'), (23, 'MOVE_MUD_SHOT'), (26, 'MOVE_STOMP'), (29, 'MOVE_METAL_CLAW'), (34, 'MOVE_CRABHAMMER'), (41, 'MOVE_GUILLOTINE'), (45, 'MOVE_PROTECT')],
+    'SPECIES_KIRLIA': [(1, 'MOVE_MAGICAL_LEAF'), (1, 'MOVE_GROWL'), (1, 'MOVE_CONFUSION'), (1, 'MOVE_DOUBLE_TEAM'), (1, 'MOVE_TELEPORT'), (6, 'MOVE_CONFUSION'), (11, 'MOVE_DOUBLE_TEAM'), (16, 'MOVE_CHARM'), (20, 'MOVE_PSYBEAM'), (26, 'MOVE_CALM_MIND'), (33, 'MOVE_IMPRISON'), (36, 'MOVE_PSYCHIC'), (40, 'MOVE_FUTURE_SIGHT'), (47, 'MOVE_HYPNOSIS'), (50, 'MOVE_DREAM_EATER')],
+    'SPECIES_KOFFING': [(1, 'MOVE_POISON_GAS'), (1, 'MOVE_TACKLE'), (9, 'MOVE_SMOG'), (15, 'MOVE_SMOKESCREEN'), (17, 'MOVE_SLUDGE'), (19, 'MOVE_SELF_DESTRUCT'), (22, 'MOVE_HAZE'), (26, 'MOVE_AMNESIA'), (30, 'MOVE_MEMENTO'), (36, 'MOVE_SLUDGE_BOMB'), (39, 'MOVE_EXPLOSION'), (45, 'MOVE_DESTINY_BOND'), (49, 'MOVE_PAIN_SPLIT')],
+    'SPECIES_KRABBY': [(1, 'MOVE_BUBBLE'), (5, 'MOVE_LEER'), (12, 'MOVE_VICE_GRIP'), (16, 'MOVE_HARDEN'), (20, 'MOVE_BUBBLE_BEAM'), (23, 'MOVE_MUD_SHOT'), (26, 'MOVE_STOMP'), (29, 'MOVE_METAL_CLAW'), (34, 'MOVE_CRABHAMMER'), (41, 'MOVE_GUILLOTINE'), (45, 'MOVE_PROTECT')],
+    'SPECIES_LAIRON': [(1, 'MOVE_TACKLE'), (1, 'MOVE_HARDEN'), (1, 'MOVE_MUD_SLAP'), (1, 'MOVE_HEADBUTT'), (4, 'MOVE_HARDEN'), (7, 'MOVE_MUD_SLAP'), (9, 'MOVE_ROCK_THROW'), (10, 'MOVE_HEADBUTT'), (13, 'MOVE_METAL_CLAW'), (15, 'MOVE_IRON_DEFENSE'), (19, 'MOVE_ROAR'), (21, 'MOVE_TAKE_DOWN'), (23, 'MOVE_ROCK_BLAST'), (25, 'MOVE_METAL_SOUND'), (29, 'MOVE_IRON_TAIL'), (37, 'MOVE_ROCK_SLIDE'), (42, 'MOVE_SUBMISSION'), (44, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_LANTURN': [(1, 'MOVE_BUBBLE'), (1, 'MOVE_THUNDER_WAVE'), (1, 'MOVE_SUPERSONIC'), (5, 'MOVE_SUPERSONIC'), (8, 'MOVE_FLAIL'), (13, 'MOVE_WATER_GUN'), (19, 'MOVE_SPARK'), (25, 'MOVE_CONFUSE_RAY'), (28, 'MOVE_BUBBLE_BEAM'), (33, 'MOVE_THUNDERBOLT'), (35, 'MOVE_RAIN_DANCE'), (37, 'MOVE_TAKE_DOWN'), (41, 'MOVE_HYDRO_PUMP'), (44, 'MOVE_CHARGE'), (47, 'MOVE_THUNDER')],
+    'SPECIES_LAPRAS': [(1, 'MOVE_WATER_GUN'), (1, 'MOVE_GROWL'), (1, 'MOVE_SING'), (7, 'MOVE_MIST'), (13, 'MOVE_BODY_SLAM'), (15, 'MOVE_ICY_WIND'), (19, 'MOVE_CONFUSE_RAY'), (25, 'MOVE_PERISH_SONG'), (31, 'MOVE_ICE_BEAM'), (37, 'MOVE_RAIN_DANCE'), (43, 'MOVE_SAFEGUARD'), (49, 'MOVE_HYDRO_PUMP'), (55, 'MOVE_SHEER_COLD')],
+    'SPECIES_LEDIAN': [(1, 'MOVE_TACKLE'), (1, 'MOVE_SUPERSONIC'), (8, 'MOVE_SUPERSONIC'), (15, 'MOVE_COMET_PUNCH'), (21, 'MOVE_SILVER_WIND'), (24, 'MOVE_LIGHT_SCREEN'), (24, 'MOVE_REFLECT'), (24, 'MOVE_AGILITY'), (33, 'MOVE_BATON_PASS'), (38, 'MOVE_SIGNAL_BEAM'), (42, 'MOVE_GIGA_DRAIN'), (51, 'MOVE_SAFEGUARD'), (60, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_LEDYBA': [(1, 'MOVE_TACKLE'), (8, 'MOVE_SUPERSONIC'), (15, 'MOVE_COMET_PUNCH'), (21, 'MOVE_SILVER_WIND'), (24, 'MOVE_LIGHT_SCREEN'), (24, 'MOVE_REFLECT'), (24, 'MOVE_AGILITY'), (33, 'MOVE_BATON_PASS'), (38, 'MOVE_SIGNAL_BEAM'), (42, 'MOVE_GIGA_DRAIN'), (51, 'MOVE_SAFEGUARD'), (60, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_LICKITUNG': [(1, 'MOVE_LICK'), (1, 'MOVE_WRAP'), (1, 'MOVE_DISABLE'), (7, 'MOVE_SUPERSONIC'), (9, 'MOVE_DEFENSE_CURL'), (14, 'MOVE_STOMP'), (18, 'MOVE_ROLLOUT'), (22, 'MOVE_KNOCK_OFF'), (24, 'MOVE_SLAM'), (29, 'MOVE_CURSE'), (34, 'MOVE_BODY_SLAM'), (40, 'MOVE_BELLY_DRUM'), (45, 'MOVE_SCREECH'), (51, 'MOVE_REFRESH')],
+    'SPECIES_LILEEP': [(1, 'MOVE_ASTONISH'), (8, 'MOVE_CONSTRICT'), (11, 'MOVE_ACID'), (15, 'MOVE_ROCK_THROW'), (18, 'MOVE_MEGA_DRAIN'), (22, 'MOVE_INGRAIN'), (26, 'MOVE_CONFUSE_RAY'), (30, 'MOVE_ANCIENT_POWER'), (35, 'MOVE_GIGA_DRAIN'), (39, 'MOVE_AMNESIA'), (44, 'MOVE_RECOVER'), (48, 'MOVE_ROCK_BLAST'), (53, 'MOVE_STOCKPILE'), (53, 'MOVE_SPIT_UP'), (53, 'MOVE_SWALLOW')],
+    'SPECIES_LINOONE': [(1, 'MOVE_TACKLE'), (1, 'MOVE_GROWL'), (1, 'MOVE_TAIL_WHIP'), (1, 'MOVE_HEADBUTT'), (5, 'MOVE_TAIL_WHIP'), (9, 'MOVE_HEADBUTT'), (13, 'MOVE_SAND_ATTACK'), (17, 'MOVE_ODOR_SLEUTH'), (20, 'MOVE_PURSUIT'), (23, 'MOVE_MUD_SPORT'), (25, 'MOVE_FURY_SWIPES'), (31, 'MOVE_SLASH'), (35, 'MOVE_COVET'), (41, 'MOVE_REST'), (47, 'MOVE_BELLY_DRUM')],
+    'SPECIES_LOMBRE': [(1, 'MOVE_ASTONISH'), (1, 'MOVE_BUBBLE'), (3, 'MOVE_GROWL'), (7, 'MOVE_ABSORB'), (13, 'MOVE_NATURE_POWER'), (15, 'MOVE_FURY_SWIPES'), (19, 'MOVE_BUBBLE_BEAM'), (22, 'MOVE_FAKE_OUT'), (26, 'MOVE_MEGA_DRAIN'), (30, 'MOVE_WATER_SPORT'), (38, 'MOVE_THIEF'), (42, 'MOVE_GIGA_DRAIN'), (49, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_LOTAD': [(1, 'MOVE_ASTONISH'), (1, 'MOVE_BUBBLE'), (3, 'MOVE_GROWL'), (7, 'MOVE_ABSORB'), (12, 'MOVE_NATURE_POWER'), (19, 'MOVE_BUBBLE_BEAM'), (21, 'MOVE_MIST'), (31, 'MOVE_RAIN_DANCE'), (43, 'MOVE_MEGA_DRAIN')],
+    'SPECIES_LOUDRED': [(1, 'MOVE_POUND'), (1, 'MOVE_UPROAR'), (1, 'MOVE_ASTONISH'), (1, 'MOVE_HOWL'), (5, 'MOVE_UPROAR'), (11, 'MOVE_ASTONISH'), (15, 'MOVE_HOWL'), (18, 'MOVE_SUPERSONIC'), (22, 'MOVE_STOMP'), (26, 'MOVE_BITE'), (30, 'MOVE_SCREECH'), (34, 'MOVE_ROAR'), (37, 'MOVE_CRUNCH'), (45, 'MOVE_REST'), (45, 'MOVE_SLEEP_TALK'), (50, 'MOVE_HYPER_BEAM')],
+    'SPECIES_LUDICOLO': [(1, 'MOVE_ASTONISH'), (1, 'MOVE_WATER_GUN'), (3, 'MOVE_GROWL'), (7, 'MOVE_ABSORB'), (8, 'MOVE_WATER_GUN'), (13, 'MOVE_NATURE_POWER'), (14, 'MOVE_FURY_SWIPES'), (18, 'MOVE_WATER_PULSE'), (22, 'MOVE_FAKE_OUT'), (26, 'MOVE_PETAL_DANCE'), (30, 'MOVE_WATER_SPORT'), (34, 'MOVE_RAIN_DANCE'), (38, 'MOVE_TEETER_DANCE'), (42, 'MOVE_GIGA_DRAIN'), (49, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_LUNATONE': [(1, 'MOVE_TACKLE'), (1, 'MOVE_HARDEN'), (5, 'MOVE_PSYWAVE'), (7, 'MOVE_CONFUSION'), (13, 'MOVE_ROCK_THROW'), (19, 'MOVE_HYPNOSIS'), (21, 'MOVE_CALM_MIND'), (25, 'MOVE_PSYBEAM'), (29, 'MOVE_ANCIENT_POWER'), (31, 'MOVE_COSMIC_POWER'), (34, 'MOVE_MOONLIGHT'), (37, 'MOVE_PSYCHIC'), (41, 'MOVE_ROCK_SLIDE'), (44, 'MOVE_BATON_PASS'), (47, 'MOVE_FUTURE_SIGHT'), (51, 'MOVE_EXPLOSION')],
+    'SPECIES_LUVDISC': [(1, 'MOVE_TACKLE'), (4, 'MOVE_CHARM'), (12, 'MOVE_WATER_GUN'), (16, 'MOVE_AGILITY'), (18, 'MOVE_SWEET_KISS'), (20, 'MOVE_WATER_PULSE'), (23, 'MOVE_RAIN_DANCE'), (26, 'MOVE_TAKE_DOWN'), (28, 'MOVE_ATTRACT'), (32, 'MOVE_LOVELY_KISS'), (36, 'MOVE_DIVE'), (39, 'MOVE_SAFEGUARD'), (42, 'MOVE_FLAIL'), (46, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_MACHAMP': [(1, 'MOVE_LOW_KICK'), (1, 'MOVE_LEER'), (1, 'MOVE_FOCUS_ENERGY'), (7, 'MOVE_FOCUS_ENERGY'), (13, 'MOVE_KARATE_CHOP'), (19, 'MOVE_SEISMIC_TOSS'), (22, 'MOVE_FORESIGHT'), (25, 'MOVE_REVENGE'), (31, 'MOVE_VITAL_THROW'), (37, 'MOVE_SUBMISSION'), (40, 'MOVE_CROSS_CHOP'), (43, 'MOVE_SCARY_FACE'), (49, 'MOVE_DYNAMIC_PUNCH')],
+    'SPECIES_MACHOKE': [(1, 'MOVE_LOW_KICK'), (1, 'MOVE_LEER'), (1, 'MOVE_FOCUS_ENERGY'), (7, 'MOVE_FOCUS_ENERGY'), (13, 'MOVE_KARATE_CHOP'), (19, 'MOVE_SEISMIC_TOSS'), (22, 'MOVE_FORESIGHT'), (25, 'MOVE_REVENGE'), (31, 'MOVE_VITAL_THROW'), (37, 'MOVE_SUBMISSION'), (40, 'MOVE_CROSS_CHOP'), (43, 'MOVE_SCARY_FACE'), (49, 'MOVE_DYNAMIC_PUNCH')],
+    'SPECIES_MACHOP': [(1, 'MOVE_LOW_KICK'), (1, 'MOVE_LEER'), (7, 'MOVE_FOCUS_ENERGY'), (13, 'MOVE_KARATE_CHOP'), (19, 'MOVE_SEISMIC_TOSS'), (22, 'MOVE_FORESIGHT'), (25, 'MOVE_REVENGE'), (31, 'MOVE_VITAL_THROW'), (37, 'MOVE_SUBMISSION'), (40, 'MOVE_CROSS_CHOP'), (43, 'MOVE_SCARY_FACE'), (49, 'MOVE_DYNAMIC_PUNCH')],
+    'SPECIES_MAGCARGO': [(1, 'MOVE_YAWN'), (1, 'MOVE_SMOG'), (1, 'MOVE_EMBER'), (1, 'MOVE_ROCK_THROW'), (9, 'MOVE_EMBER'), (13, 'MOVE_ROCK_THROW'), (16, 'MOVE_HARDEN'), (19, 'MOVE_YAWN'), (21, 'MOVE_FLAME_WHEEL'), (25, 'MOVE_AMNESIA'), (27, 'MOVE_ROCK_BLAST'), (30, 'MOVE_BODY_SLAM'), (34, 'MOVE_FLAMETHROWER'), (39, 'MOVE_ROCK_SLIDE'), (43, 'MOVE_BODY_SLAM'), (48, 'MOVE_FIRE_BLAST')],
+    'SPECIES_MAGIKARP': [(1, 'MOVE_SPLASH'), (15, 'MOVE_TACKLE'), (30, 'MOVE_FLAIL')],
+    'SPECIES_MAGNETON': [(1, 'MOVE_METAL_SOUND'), (1, 'MOVE_TACKLE'), (1, 'MOVE_THUNDER_SHOCK'), (1, 'MOVE_SUPERSONIC'), (6, 'MOVE_THUNDER_SHOCK'), (11, 'MOVE_SUPERSONIC'), (16, 'MOVE_SONIC_BOOM'), (19, 'MOVE_SCREECH'), (22, 'MOVE_THUNDER_WAVE'), (26, 'MOVE_SPARK'), (30, 'MOVE_TRI_ATTACK'), (36, 'MOVE_THUNDERBOLT'), (40, 'MOVE_LIGHT_SCREEN'), (50, 'MOVE_LOCK_ON'), (50, 'MOVE_ZAP_CANNON'), (57, 'MOVE_REFRESH')],
+    'SPECIES_MANECTRIC': [(1, 'MOVE_TACKLE'), (1, 'MOVE_THUNDER_WAVE'), (1, 'MOVE_LEER'), (1, 'MOVE_HOWL'), (7, 'MOVE_THUNDER_SHOCK'), (9, 'MOVE_LEER'), (12, 'MOVE_HOWL'), (17, 'MOVE_QUICK_ATTACK'), (20, 'MOVE_SPARK'), (24, 'MOVE_BITE'), (28, 'MOVE_ODOR_SLEUTH'), (31, 'MOVE_CHARGE'), (36, 'MOVE_THUNDERBOLT'), (40, 'MOVE_CRUNCH'), (48, 'MOVE_THUNDER')],
+    'SPECIES_MAREEP': [(1, 'MOVE_TACKLE'), (1, 'MOVE_GROWL'), (9, 'MOVE_THUNDER_SHOCK'), (16, 'MOVE_THUNDER_WAVE'), (23, 'MOVE_COTTON_SPORE'), (30, 'MOVE_LIGHT_SCREEN'), (37, 'MOVE_THUNDER')],
+    'SPECIES_MARILL': [(1, 'MOVE_TACKLE'), (3, 'MOVE_DEFENSE_CURL'), (6, 'MOVE_TAIL_WHIP'), (10, 'MOVE_WATER_GUN'), (15, 'MOVE_ROLLOUT'), (22, 'MOVE_BUBBLE_BEAM'), (26, 'MOVE_TAKE_DOWN'), (33, 'MOVE_RAIN_DANCE'), (36, 'MOVE_DOUBLE_EDGE'), (39, 'MOVE_SUPERPOWER'), (42, 'MOVE_HYDRO_PUMP'), (45, 'MOVE_BELLY_DRUM')],
+    'SPECIES_MAROWAK': [(1, 'MOVE_GROWL'), (1, 'MOVE_TAIL_WHIP'), (1, 'MOVE_BONE_CLUB'), (1, 'MOVE_HEADBUTT'), (5, 'MOVE_TAIL_WHIP'), (9, 'MOVE_BONE_CLUB'), (13, 'MOVE_HEADBUTT'), (17, 'MOVE_LEER'), (21, 'MOVE_FOCUS_ENERGY'), (25, 'MOVE_BONEMERANG'), (32, 'MOVE_RAGE'), (39, 'MOVE_FALSE_SWIPE'), (46, 'MOVE_THRASH'), (53, 'MOVE_BONE_RUSH'), (61, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_MASQUERAIN': [(1, 'MOVE_BUBBLE'), (1, 'MOVE_QUICK_ATTACK'), (1, 'MOVE_SWEET_SCENT'), (1, 'MOVE_WATER_SPORT'), (7, 'MOVE_QUICK_ATTACK'), (5, 'MOVE_LEECH_LIFE'), (13, 'MOVE_SWEET_SCENT'), (19, 'MOVE_WATER_SPORT'), (26, 'MOVE_AIR_CUTTER'), (33, 'MOVE_SCARY_FACE'), (36, 'MOVE_SILVER_WIND'), (40, 'MOVE_STUN_SPORE'), (46, 'MOVE_HYDRO_PUMP'), (47, 'MOVE_SIGNAL_BEAM'), (53, 'MOVE_WHIRLWIND')],
+    'SPECIES_MAWILE': [(1, 'MOVE_SWALLOW'), (1, 'MOVE_SPIT_UP'), (1, 'MOVE_ASTONISH'), (1, 'MOVE_SWEET_SCENT'), (6, 'MOVE_FAKE_TEARS'), (11, 'MOVE_BITE'), (16, 'MOVE_VICE_GRIP'), (20, 'MOVE_METAL_CLAW'), (24, 'MOVE_FAINT_ATTACK'), (28, 'MOVE_IRON_DEFENSE'), (31, 'MOVE_BATON_PASS'), (36, 'MOVE_CRUNCH'), (41, 'MOVE_STOCKPILE'), (45, 'MOVE_METEOR_MASH'), (53, 'MOVE_SWORDS_DANCE')],
+    'SPECIES_MEDICHAM': [(1, 'MOVE_FIRE_PUNCH'), (1, 'MOVE_THUNDER_PUNCH'), (1, 'MOVE_ICE_PUNCH'), (1, 'MOVE_BIDE'), (1, 'MOVE_MEDITATE'), (1, 'MOVE_CONFUSION'), (1, 'MOVE_DETECT'), (4, 'MOVE_MEDITATE'), (9, 'MOVE_CONFUSION'), (11, 'MOVE_DETECT'), (14, 'MOVE_KARATE_CHOP'), (18, 'MOVE_HIDDEN_POWER'), (22, 'MOVE_MIND_READER'), (23, 'MOVE_ROLLING_KICK'), (26, 'MOVE_CALM_MIND'), (29, 'MOVE_EXTRASENSORY'), (34, 'MOVE_PSYCH_UP'), (38, 'MOVE_REVERSAL'), (42, 'MOVE_HI_JUMP_KICK'), (48, 'MOVE_RECOVER')],
+    'SPECIES_MEDITITE': [(1, 'MOVE_DETECT'), (1, 'MOVE_BIDE'), (4, 'MOVE_MEDITATE'), (9, 'MOVE_CONFUSION'), (13, 'MOVE_KARATE_CHOP'), (18, 'MOVE_HIDDEN_POWER'), (22, 'MOVE_MIND_READER'), (23, 'MOVE_ROLLING_KICK'), (26, 'MOVE_CALM_MIND'), (29, 'MOVE_EXTRASENSORY'), (34, 'MOVE_PSYCH_UP'), (38, 'MOVE_REVERSAL'), (42, 'MOVE_HI_JUMP_KICK'), (48, 'MOVE_RECOVER')],
+    'SPECIES_MEGANIUM': [(1, 'MOVE_TACKLE'), (1, 'MOVE_GROWL'), (1, 'MOVE_RAZOR_LEAF'), (1, 'MOVE_REFLECT'), (6, 'MOVE_RAZOR_LEAF'), (9, 'MOVE_LEECH_SEED'), (12, 'MOVE_REFLECT'), (15, 'MOVE_POISON_POWDER'), (23, 'MOVE_SYNTHESIS'), (31, 'MOVE_BODY_SLAM'), (36, 'MOVE_GIGA_DRAIN'), (41, 'MOVE_LIGHT_SCREEN'), (45, 'MOVE_SOLAR_BEAM'), (46, 'MOVE_SUNNY_DAY'), (51, 'MOVE_SAFEGUARD')],
+    'SPECIES_MEOWTH': [(1, 'MOVE_SCRATCH'), (1, 'MOVE_GROWL'), (8, 'MOVE_FURY_SWIPES'), (11, 'MOVE_BITE'), (20, 'MOVE_PAY_DAY'), (25, 'MOVE_FAINT_ATTACK'), (28, 'MOVE_TAKE_DOWN'), (32, 'MOVE_SCREECH'), (38, 'MOVE_DOUBLE_EDGE'), (45, 'MOVE_FAKE_OUT')],
+    'SPECIES_METAGROSS': [(1, 'MOVE_TAKE_DOWN'), (1, 'MOVE_CONFUSION'), (1, 'MOVE_METAL_CLAW'), (1, 'MOVE_SCARY_FACE'), (11, 'MOVE_REFRESH'), (20, 'MOVE_CONFUSION'), (20, 'MOVE_METAL_CLAW'), (25, 'MOVE_SCARY_FACE'), (30, 'MOVE_PSYBEAM'), (34, 'MOVE_PURSUIT'), (38, 'MOVE_PSYCHIC'), (44, 'MOVE_IRON_DEFENSE'), (50, 'MOVE_METEOR_MASH'), (58, 'MOVE_AGILITY'), (62, 'MOVE_HYPER_BEAM')],
+    'SPECIES_METANG': [(1, 'MOVE_TAKE_DOWN'), (20, 'MOVE_CONFUSION'), (20, 'MOVE_METAL_CLAW'), (25, 'MOVE_SCARY_FACE'), (30, 'MOVE_PSYBEAM'), (34, 'MOVE_PURSUIT'), (38, 'MOVE_PSYCHIC'), (44, 'MOVE_IRON_DEFENSE'), (50, 'MOVE_METEOR_MASH'), (58, 'MOVE_AGILITY'), (62, 'MOVE_HYPER_BEAM')],
+    'SPECIES_MIGHTYENA': [(1, 'MOVE_TACKLE'), (1, 'MOVE_HOWL'), (1, 'MOVE_SAND_ATTACK'), (1, 'MOVE_BITE'), (5, 'MOVE_HOWL'), (9, 'MOVE_SAND_ATTACK'), (13, 'MOVE_BITE'), (17, 'MOVE_ODOR_SLEUTH'), (22, 'MOVE_ROAR'), (27, 'MOVE_TAKE_DOWN'), (32, 'MOVE_SCARY_FACE'), (34, 'MOVE_CRUNCH'), (37, 'MOVE_SWAGGER'), (41, 'MOVE_TAUNT'), (46, 'MOVE_TORMENT'), (50, 'MOVE_SUPER_FANG')],
+    'SPECIES_MILOTIC': [(1, 'MOVE_ATTRACT'), (1, 'MOVE_WATER_GUN'), (1, 'MOVE_WRAP'), (1, 'MOVE_WATER_SPORT'), (5, 'MOVE_SAFEGUARD'), (10, 'MOVE_SING'), (15, 'MOVE_REFRESH'), (20, 'MOVE_WATER_PULSE'), (25, 'MOVE_RECOVER'), (30, 'MOVE_DRAGON_BREATH'), (35, 'MOVE_RAIN_DANCE'), (40, 'MOVE_LIGHT_SCREEN'), (45, 'MOVE_HYDRO_PUMP'), (50, 'MOVE_MIRROR_COAT')],
+    'SPECIES_MILTANK': [(1, 'MOVE_TACKLE'), (4, 'MOVE_GROWL'), (8, 'MOVE_DEFENSE_CURL'), (13, 'MOVE_STOMP'), (19, 'MOVE_MILK_DRINK'), (26, 'MOVE_BIDE'), (34, 'MOVE_ROLLOUT'), (43, 'MOVE_BODY_SLAM'), (49, 'MOVE_HEAL_BELL'), (55, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_MINUN': [(1, 'MOVE_GROWL'), (1, 'MOVE_THUNDER_SHOCK'), (4, 'MOVE_THUNDER_WAVE'), (10, 'MOVE_QUICK_ATTACK'), (13, 'MOVE_HELPING_HAND'), (16, 'MOVE_FOLLOW_ME'), (19, 'MOVE_SPARK'), (22, 'MOVE_ENCORE'), (25, 'MOVE_CHARM'), (28, 'MOVE_THUNDERBOLT'), (31, 'MOVE_CHARGE'), (34, 'MOVE_TRICK'), (37, 'MOVE_WISH'), (41, 'MOVE_BATON_PASS'), (43, 'MOVE_THUNDER'), (47, 'MOVE_AGILITY'), (50, 'MOVE_VOLT_TACKLE')],
+    'SPECIES_MISDREAVUS': [(1, 'MOVE_GROWL'), (1, 'MOVE_PSYWAVE'), (6, 'MOVE_SPITE'), (11, 'MOVE_ASTONISH'), (17, 'MOVE_CONFUSE_RAY'), (23, 'MOVE_MEAN_LOOK'), (27, 'MOVE_SHADOW_BALL'), (30, 'MOVE_PSYBEAM'), (37, 'MOVE_PAIN_SPLIT'), (41, 'MOVE_SING'), (45, 'MOVE_PERISH_SONG'), (53, 'MOVE_GRUDGE')],
+    'SPECIES_MUK': [(1, 'MOVE_POISON_GAS'), (1, 'MOVE_POUND'), (1, 'MOVE_HARDEN'), (4, 'MOVE_HARDEN'), (8, 'MOVE_DISABLE'), (12, 'MOVE_MINIMIZE'), (16, 'MOVE_SLUDGE'), (21, 'MOVE_SCREECH'), (26, 'MOVE_MUD_SHOT'), (31, 'MOVE_ACID_ARMOR'), (36, 'MOVE_SLUDGE_BOMB'), (43, 'MOVE_TOXIC'), (50, 'MOVE_MEMENTO')],
+    'SPECIES_MURKROW': [(1, 'MOVE_PECK'), (5, 'MOVE_ASTONISH'), (11, 'MOVE_PURSUIT'), (16, 'MOVE_HAZE'), (22, 'MOVE_WING_ATTACK'), (27, 'MOVE_NIGHT_SHADE'), (31, 'MOVE_FAINT_ATTACK'), (36, 'MOVE_DRILL_PECK'), (41, 'MOVE_MEAN_LOOK')],
+    'SPECIES_NATU': [(1, 'MOVE_MORNING_SUN'), (1, 'MOVE_PECK'), (1, 'MOVE_LEER'), (5, 'MOVE_CONFUSION'), (9, 'MOVE_NIGHT_SHADE'), (13, 'MOVE_TELEPORT'), (17, 'MOVE_AIR_CUTTER'), (21, 'MOVE_PSYBEAM'), (25, 'MOVE_WISH'), (30, 'MOVE_BATON_PASS'), (35, 'MOVE_PSYCHIC'), (40, 'MOVE_DRILL_PECK'), (45, 'MOVE_CONFUSE_RAY'), (50, 'MOVE_FUTURE_SIGHT')],
+    'SPECIES_NIDOKING': [(1, 'MOVE_LEER'), (1, 'MOVE_PECK'), (1, 'MOVE_FURY_ATTACK'), (8, 'MOVE_FOCUS_ENERGY'), (12, 'MOVE_DOUBLE_KICK'), (15, 'MOVE_POISON_STING'), (18, 'MOVE_HORN_ATTACK'), (23, 'MOVE_THRASH'), (27, 'MOVE_MAGNITUDE'), (30, 'MOVE_HELPING_HAND'), (36, 'MOVE_EARTHQUAKE'), (43, 'MOVE_FLATTER'), (47, 'MOVE_EARTHQUAKE'), (52, 'MOVE_MEGAHORN'), (60, 'MOVE_HORN_DRILL')],
+    'SPECIES_NIDOQUEEN': [(1, 'MOVE_GROWL'), (1, 'MOVE_FURY_SWIPES'), (1, 'MOVE_SCRATCH'), (8, 'MOVE_TAIL_WHIP'), (12, 'MOVE_DOUBLE_KICK'), (17, 'MOVE_POISON_STING'), (20, 'MOVE_BITE'), (23, 'MOVE_HELPING_HAND'), (23, 'MOVE_MAGNITUDE'), (27, 'MOVE_BODY_SLAM'), (32, 'MOVE_SLUDGE_BOMB'), (38, 'MOVE_FLATTER'), (42, 'MOVE_EARTHQUAKE'), (47, 'MOVE_CRUNCH'), (52, 'MOVE_SUPERPOWER')],
+    'SPECIES_NIDORINA': [(1, 'MOVE_GROWL'), (1, 'MOVE_SCRATCH'), (8, 'MOVE_TAIL_WHIP'), (12, 'MOVE_DOUBLE_KICK'), (17, 'MOVE_POISON_STING'), (20, 'MOVE_BITE'), (23, 'MOVE_HELPING_HAND'), (30, 'MOVE_FURY_SWIPES'), (32, 'MOVE_SLUDGE_BOMB'), (38, 'MOVE_FLATTER'), (47, 'MOVE_CRUNCH')],
+    'SPECIES_NIDORINO': [(1, 'MOVE_LEER'), (1, 'MOVE_PECK'), (8, 'MOVE_FOCUS_ENERGY'), (12, 'MOVE_DOUBLE_KICK'), (18, 'MOVE_POISON_STING'), (22, 'MOVE_HORN_ATTACK'), (26, 'MOVE_HELPING_HAND'), (34, 'MOVE_FURY_ATTACK'), (37, 'MOVE_SLUDGE_BOMB'), (43, 'MOVE_FLATTER'), (52, 'MOVE_HORN_DRILL')],
+    'SPECIES_NINCADA': [(1, 'MOVE_SAND_ATTACK'), (1, 'MOVE_SCRATCH'), (1, 'MOVE_HARDEN'), (5, 'MOVE_LEECH_LIFE'), (9, 'MOVE_MUD_SLAP'), (14, 'MOVE_FURY_SWIPES'), (19, 'MOVE_MIND_READER'), (22, 'MOVE_DIG'), (25, 'MOVE_FALSE_SWIPE'), (28, 'MOVE_SILVER_WIND'), (38, 'MOVE_METAL_CLAW')],
+    'SPECIES_NINETALES': [(1, 'MOVE_EMBER'), (1, 'MOVE_QUICK_ATTACK'), (1, 'MOVE_CONFUSE_RAY'), (1, 'MOVE_SAFEGUARD'), (5, 'MOVE_ROAR'), (8, 'MOVE_QUICK_ATTACK'), (12, 'MOVE_FIRE_SPIN'), (17, 'MOVE_WILL_O_WISP'), (19, 'MOVE_FLAME_WHEEL'), (22, 'MOVE_CONFUSE_RAY'), (26, 'MOVE_IMPRISON'), (29, 'MOVE_FLAMETHROWER'), (33, 'MOVE_SAFEGUARD'), (36, 'MOVE_SHADOW_BALL'), (40, 'MOVE_SUNNY_DAY'), (43, 'MOVE_FIRE_BLAST'), (47, 'MOVE_GRUDGE')],
+    'SPECIES_NINJASK': [(1, 'MOVE_SAND_ATTACK'), (1, 'MOVE_SCRATCH'), (1, 'MOVE_HARDEN'), (5, 'MOVE_LEECH_LIFE'), (9, 'MOVE_FURY_SWIPES'), (12, 'MOVE_GUST'), (19, 'MOVE_MIND_READER'), (20, 'MOVE_DOUBLE_TEAM'), (20, 'MOVE_FURY_CUTTER'), (20, 'MOVE_SCREECH'), (25, 'MOVE_SWORDS_DANCE'), (28, 'MOVE_SILVER_WIND'), (31, 'MOVE_SLASH'), (34, 'MOVE_AIR_CUTTER'), (38, 'MOVE_METAL_CLAW'), (38, 'MOVE_AGILITY'), (50, 'MOVE_BATON_PASS')],
+    'SPECIES_NOCTOWL': [(1, 'MOVE_TACKLE'), (1, 'MOVE_GROWL'), (1, 'MOVE_FORESIGHT'), (1, 'MOVE_PECK'), (6, 'MOVE_FORESIGHT'), (11, 'MOVE_PECK'), (16, 'MOVE_HYPNOSIS'), (20, 'MOVE_PSYBEAM'), (24, 'MOVE_WING_ATTACK'), (28, 'MOVE_LIGHT_SCREEN'), (30, 'MOVE_MIRROR_COAT'), (33, 'MOVE_TAKE_DOWN'), (41, 'MOVE_PSYCHIC'), (45, 'MOVE_DREAM_EATER'), (50, 'MOVE_FUTURE_SIGHT')],
+    'SPECIES_NOSEPASS': [(1, 'MOVE_TACKLE'), (1, 'MOVE_HARDEN'), (5, 'MOVE_BLOCK'), (13, 'MOVE_ROCK_THROW'), (16, 'MOVE_THUNDER_WAVE'), (22, 'MOVE_SPARK'), (25, 'MOVE_HEADBUTT'), (28, 'MOVE_SMELLING_SALT'), (31, 'MOVE_ROCK_SLIDE'), (34, 'MOVE_IRON_DEFENSE'), (37, 'MOVE_SANDSTORM'), (40, 'MOVE_THUNDERBOLT'), (43, 'MOVE_REST'), (45, 'MOVE_SLEEP_TALK'), (48, 'MOVE_ZAP_CANNON'), (50, 'MOVE_LOCK_ON')],
+    'SPECIES_NUMEL': [(1, 'MOVE_GROWL'), (1, 'MOVE_TACKLE'), (5, 'MOVE_EMBER'), (11, 'MOVE_MUD_SLAP'), (17, 'MOVE_FLAME_WHEEL'), (20, 'MOVE_FOCUS_ENERGY'), (24, 'MOVE_MAGNITUDE'), (29, 'MOVE_TAKE_DOWN'), (31, 'MOVE_AMNESIA'), (33, 'MOVE_ROCK_SLIDE'), (37, 'MOVE_EARTHQUAKE'), (45, 'MOVE_ERUPTION'), (50, 'MOVE_DOUBLE_EDGE'), (55, 'MOVE_FISSURE')],
+    'SPECIES_NUZLEAF': [(1, 'MOVE_POUND'), (3, 'MOVE_HARDEN'), (7, 'MOVE_GROWTH'), (13, 'MOVE_NATURE_POWER'), (18, 'MOVE_KNOCK_OFF'), (18, 'MOVE_FAKE_OUT'), (21, 'MOVE_RAZOR_LEAF'), (25, 'MOVE_TORMENT'), (26, 'MOVE_SYNTHESIS'), (30, 'MOVE_FAINT_ATTACK'), (34, 'MOVE_SUNNY_DAY'), (37, 'MOVE_SWAGGER'), (40, 'MOVE_RAZOR_WIND'), (49, 'MOVE_EXTRASENSORY')],
+    'SPECIES_OCTILLERY': [(1, 'MOVE_WATER_GUN'), (11, 'MOVE_CONSTRICT'), (22, 'MOVE_PSYBEAM'), (22, 'MOVE_AURORA_BEAM'), (22, 'MOVE_BUBBLE_BEAM'), (25, 'MOVE_OCTAZOOKA'), (38, 'MOVE_FOCUS_ENERGY'), (54, 'MOVE_ICE_BEAM'), (70, 'MOVE_HYPER_BEAM')],
+    'SPECIES_ODDISH': [(1, 'MOVE_ABSORB'), (5, 'MOVE_SWEET_SCENT'), (7, 'MOVE_POISON_POWDER'), (13, 'MOVE_MEGA_DRAIN'), (16, 'MOVE_STUN_SPORE'), (18, 'MOVE_SLEEP_POWDER'), (23, 'MOVE_ACID'), (28, 'MOVE_MOONLIGHT'), (32, 'MOVE_GIGA_DRAIN'), (36, 'MOVE_SLUDGE_BOMB'), (40, 'MOVE_PETAL_DANCE')],
+    'SPECIES_OMANYTE': [(1, 'MOVE_CONSTRICT'), (1, 'MOVE_WITHDRAW'), (1, 'MOVE_LEER'), (7, 'MOVE_WATER_GUN'), (13, 'MOVE_BITE'), (17, 'MOVE_ROCK_THROW'), (19, 'MOVE_BUBBLE_BEAM'), (25, 'MOVE_MUD_SHOT'), (31, 'MOVE_ANCIENT_POWER'), (37, 'MOVE_PROTECT'), (40, 'MOVE_SPIKE_CANNON'), (46, 'MOVE_TICKLE'), (51, 'MOVE_SPIKES'), (56, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_OMASTAR': [(1, 'MOVE_CONSTRICT'), (1, 'MOVE_WITHDRAW'), (1, 'MOVE_LEER'), (7, 'MOVE_WATER_GUN'), (13, 'MOVE_BITE'), (17, 'MOVE_ROCK_THROW'), (19, 'MOVE_BUBBLE_BEAM'), (25, 'MOVE_MUD_SHOT'), (31, 'MOVE_ANCIENT_POWER'), (37, 'MOVE_PROTECT'), (40, 'MOVE_SPIKE_CANNON'), (46, 'MOVE_TICKLE'), (51, 'MOVE_SPIKES'), (56, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_ONIX': [(1, 'MOVE_TACKLE'), (1, 'MOVE_SCREECH'), (9, 'MOVE_BIND'), (13, 'MOVE_ROCK_THROW'), (18, 'MOVE_DIG'), (21, 'MOVE_HARDEN'), (25, 'MOVE_RAGE'), (29, 'MOVE_SANDSTORM'), (33, 'MOVE_ROCK_SLIDE'), (37, 'MOVE_SLAM'), (41, 'MOVE_EARTHQUAKE'), (45, 'MOVE_IRON_TAIL'), (49, 'MOVE_SAND_TOMB'), (57, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_PARAS': [(1, 'MOVE_SCRATCH'), (5, 'MOVE_ABSORB'), (7, 'MOVE_STUN_SPORE'), (13, 'MOVE_POISON_POWDER'), (19, 'MOVE_LEECH_LIFE'), (22, 'MOVE_MEGA_DRAIN'), (25, 'MOVE_SPORE'), (28, 'MOVE_SLASH'), (32, 'MOVE_TWINEEDLE'), (37, 'MOVE_GROWTH'), (37, 'MOVE_SWORDS_DANCE'), (43, 'MOVE_GIGA_DRAIN'), (49, 'MOVE_AROMATHERAPY')],
+    'SPECIES_PARASECT': [(1, 'MOVE_SCRATCH'), (5, 'MOVE_ABSORB'), (7, 'MOVE_STUN_SPORE'), (13, 'MOVE_POISON_POWDER'), (19, 'MOVE_LEECH_LIFE'), (22, 'MOVE_MEGA_DRAIN'), (25, 'MOVE_SPORE'), (28, 'MOVE_SLASH'), (32, 'MOVE_TWINEEDLE'), (37, 'MOVE_GROWTH'), (37, 'MOVE_SWORDS_DANCE'), (43, 'MOVE_GIGA_DRAIN'), (49, 'MOVE_AROMATHERAPY')],
+    'SPECIES_PELIPPER': [(1, 'MOVE_PROTECT'), (1, 'MOVE_GROWL'), (1, 'MOVE_WATER_GUN'), (7, 'MOVE_SUPERSONIC'), (13, 'MOVE_WING_ATTACK'), (18, 'MOVE_WATER_PULSE'), (21, 'MOVE_MIST'), (25, 'MOVE_STOCKPILE'), (25, 'MOVE_SWALLOW'), (25, 'MOVE_SPIT_UP'), (30, 'MOVE_AIR_CUTTER'), (35, 'MOVE_RAIN_DANCE'), (42, 'MOVE_FEATHER_DANCE'), (47, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_PERSIAN': [(1, 'MOVE_SCRATCH'), (1, 'MOVE_GROWL'), (8, 'MOVE_FURY_SWIPES'), (11, 'MOVE_BITE'), (20, 'MOVE_PAY_DAY'), (25, 'MOVE_FAINT_ATTACK'), (28, 'MOVE_TAKE_DOWN'), (32, 'MOVE_SCREECH'), (38, 'MOVE_DOUBLE_EDGE'), (45, 'MOVE_FAKE_OUT'), (52, 'MOVE_HYPER_BEAM')],
+    'SPECIES_PHANPY': [(1, 'MOVE_ODOR_SLEUTH'), (1, 'MOVE_TACKLE'), (1, 'MOVE_GROWL'), (6, 'MOVE_MUD_SLAP'), (9, 'MOVE_DEFENSE_CURL'), (15, 'MOVE_MAGNITUDE'), (20, 'MOVE_FLAIL'), (25, 'MOVE_TAKE_DOWN'), (29, 'MOVE_ROLLOUT'), (33, 'MOVE_ENDURE'), (40, 'MOVE_EARTHQUAKE'), (48, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_PIDGEOT': [(1, 'MOVE_TACKLE'), (1, 'MOVE_SAND_ATTACK'), (1, 'MOVE_GUST'), (5, 'MOVE_SAND_ATTACK'), (9, 'MOVE_GUST'), (13, 'MOVE_QUICK_ATTACK'), (20, 'MOVE_WHIRLWIND'), (22, 'MOVE_WING_ATTACK'), (27, 'MOVE_MUD_SLAP'), (34, 'MOVE_FEATHER_DANCE'), (36, 'MOVE_EXTREME_SPEED'), (43, 'MOVE_AGILITY'), (47, 'MOVE_SKY_ATTACK'), (52, 'MOVE_MIRROR_MOVE')],
+    'SPECIES_PILOSWINE': [(1, 'MOVE_HORN_ATTACK'), (1, 'MOVE_ODOR_SLEUTH'), (1, 'MOVE_POWDER_SNOW'), (1, 'MOVE_ENDURE'), (10, 'MOVE_POWDER_SNOW'), (16, 'MOVE_ENDURE'), (20, 'MOVE_ICY_WIND'), (22, 'MOVE_MUD_SHOT'), (28, 'MOVE_TAKE_DOWN'), (34, 'MOVE_MIST'), (39, 'MOVE_EARTHQUAKE'), (45, 'MOVE_AMNESIA'), (50, 'MOVE_BLIZZARD')],
+    'SPECIES_PINECO': [(1, 'MOVE_TACKLE'), (1, 'MOVE_PROTECT'), (8, 'MOVE_SELF_DESTRUCT'), (15, 'MOVE_TAKE_DOWN'), (22, 'MOVE_RAPID_SPIN'), (29, 'MOVE_BIDE'), (36, 'MOVE_EXPLOSION'), (43, 'MOVE_SPIKES'), (50, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_PINSIR': [(1, 'MOVE_VICE_GRIP'), (1, 'MOVE_FOCUS_ENERGY'), (7, 'MOVE_BIND'), (13, 'MOVE_SEISMIC_TOSS'), (19, 'MOVE_HARDEN'), (25, 'MOVE_REVENGE'), (28, 'MOVE_TWINEEDLE'), (31, 'MOVE_BRICK_BREAK'), (37, 'MOVE_GUILLOTINE'), (43, 'MOVE_SUBMISSION'), (49, 'MOVE_SWORDS_DANCE')],
+    'SPECIES_PLUSLE': [(1, 'MOVE_GROWL'), (1, 'MOVE_THUNDER_SHOCK'), (4, 'MOVE_THUNDER_WAVE'), (10, 'MOVE_QUICK_ATTACK'), (13, 'MOVE_HELPING_HAND'), (16, 'MOVE_SWIFT'), (19, 'MOVE_SPARK'), (22, 'MOVE_ENCORE'), (25, 'MOVE_FAKE_TEARS'), (28, 'MOVE_THUNDERBOLT'), (31, 'MOVE_CHARGE'), (34, 'MOVE_FAKE_OUT'), (37, 'MOVE_EXTREME_SPEED'), (41, 'MOVE_BATON_PASS'), (43, 'MOVE_THUNDER'), (47, 'MOVE_AGILITY'), (50, 'MOVE_VOLT_TACKLE')],
+    'SPECIES_POLIWHIRL': [(1, 'MOVE_MIND_READER'), (1, 'MOVE_BUBBLE'), (1, 'MOVE_HYPNOSIS'), (1, 'MOVE_WATER_GUN'), (7, 'MOVE_HYPNOSIS'), (10, 'MOVE_MIST'), (13, 'MOVE_WATER_GUN'), (16, 'MOVE_DOUBLE_SLAP'), (20, 'MOVE_BUBBLE_BEAM'), (25, 'MOVE_KARATE_CHOP'), (29, 'MOVE_RAIN_DANCE'), (35, 'MOVE_BODY_SLAM'), (43, 'MOVE_BELLY_DRUM'), (51, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_POLIWRATH': [(1, 'MOVE_MIND_READER'), (1, 'MOVE_BUBBLE'), (1, 'MOVE_HYPNOSIS'), (1, 'MOVE_WATER_GUN'), (7, 'MOVE_HYPNOSIS'), (10, 'MOVE_MIST'), (13, 'MOVE_WATER_GUN'), (16, 'MOVE_DOUBLE_SLAP'), (20, 'MOVE_BUBBLE_BEAM'), (25, 'MOVE_KARATE_CHOP'), (29, 'MOVE_RAIN_DANCE'), (35, 'MOVE_SUBMISSION'), (43, 'MOVE_BELLY_DRUM'), (51, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_PONYTA': [(1, 'MOVE_TACKLE'), (1, 'MOVE_FIRE_SPIN'), (5, 'MOVE_GROWL'), (9, 'MOVE_TAIL_WHIP'), (14, 'MOVE_EMBER'), (19, 'MOVE_STOMP'), (20, 'MOVE_FLAME_WHEEL'), (25, 'MOVE_DOUBLE_KICK'), (33, 'MOVE_FLAMETHROWER'), (36, 'MOVE_TAKE_DOWN'), (42, 'MOVE_AGILITY'), (45, 'MOVE_BOUNCE'), (48, 'MOVE_FIRE_BLAST')],
+    'SPECIES_PORYGON': [(1, 'MOVE_CONVERSION_2'), (1, 'MOVE_TACKLE'), (1, 'MOVE_CONVERSION'), (9, 'MOVE_AGILITY'), (12, 'MOVE_PSYBEAM'), (20, 'MOVE_RECOVER'), (24, 'MOVE_SHARPEN'), (32, 'MOVE_LOCK_ON'), (36, 'MOVE_TRI_ATTACK'), (44, 'MOVE_RECYCLE'), (48, 'MOVE_ZAP_CANNON'), (52, 'MOVE_HYPER_BEAM')],
+    'SPECIES_PORYGON2': [(1, 'MOVE_CURSE'), (1, 'MOVE_CONVERSION_2'), (1, 'MOVE_TACKLE'), (1, 'MOVE_CONVERSION'), (9, 'MOVE_AGILITY'), (12, 'MOVE_PSYBEAM'), (20, 'MOVE_RECOVER'), (24, 'MOVE_DEFENSE_CURL'), (32, 'MOVE_LOCK_ON'), (36, 'MOVE_TRI_ATTACK'), (44, 'MOVE_RECYCLE'), (48, 'MOVE_ZAP_CANNON'), (53, 'MOVE_IMPRISON')],
+    'SPECIES_PRIMEAPE': [(1, 'MOVE_SCRATCH'), (1, 'MOVE_LEER'), (1, 'MOVE_LOW_KICK'), (1, 'MOVE_RAGE'), (9, 'MOVE_LOW_KICK'), (15, 'MOVE_KARATE_CHOP'), (21, 'MOVE_FURY_SWIPES'), (27, 'MOVE_FOCUS_ENERGY'), (28, 'MOVE_RAGE'), (33, 'MOVE_SEISMIC_TOSS'), (39, 'MOVE_CROSS_CHOP'), (45, 'MOVE_SCREECH'), (51, 'MOVE_THRASH')],
+    'SPECIES_PSYDUCK': [(1, 'MOVE_WATER_SPORT'), (1, 'MOVE_SCRATCH'), (5, 'MOVE_TAIL_WHIP'), (7, 'MOVE_WATER_GUN'), (10, 'MOVE_DISABLE'), (14, 'MOVE_CONFUSION'), (18, 'MOVE_FURY_SWIPES'), (22, 'MOVE_BUBBLE_BEAM'), (25, 'MOVE_SCREECH'), (29, 'MOVE_AMNESIA'), (32, 'MOVE_PSYCH_UP'), (37, 'MOVE_PSYCHIC'), (43, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_QUAGSIRE': [(1, 'MOVE_WATER_GUN'), (1, 'MOVE_TAIL_WHIP'), (11, 'MOVE_SLAM'), (16, 'MOVE_MUD_SHOT'), (21, 'MOVE_AMNESIA'), (25, 'MOVE_BUBBLE_BEAM'), (28, 'MOVE_MAGNITUDE'), (35, 'MOVE_YAWN'), (42, 'MOVE_EARTHQUAKE'), (46, 'MOVE_RAIN_DANCE'), (50, 'MOVE_MUDDY_WATER'), (61, 'MOVE_MIST'), (61, 'MOVE_HAZE')],
+    'SPECIES_QUILAVA': [(1, 'MOVE_TACKLE'), (1, 'MOVE_LEER'), (1, 'MOVE_SMOKESCREEN'), (6, 'MOVE_SMOKESCREEN'), (12, 'MOVE_EMBER'), (19, 'MOVE_QUICK_ATTACK'), (24, 'MOVE_FLAME_WHEEL'), (31, 'MOVE_FLAMETHROWER'), (40, 'MOVE_SWIFT'), (45, 'MOVE_HEAT_WAVE'), (50, 'MOVE_FIRE_BLAST')],
+    'SPECIES_QWILFISH': [(1, 'MOVE_SPIKES'), (1, 'MOVE_TACKLE'), (1, 'MOVE_POISON_STING'), (10, 'MOVE_HARDEN'), (10, 'MOVE_MINIMIZE'), (16, 'MOVE_WATER_GUN'), (20, 'MOVE_SLUDGE'), (28, 'MOVE_PIN_MISSILE'), (34, 'MOVE_PROTECT'), (37, 'MOVE_TAKE_DOWN'), (39, 'MOVE_TOXIC'), (46, 'MOVE_SLUDGE_BOMB'), (50, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_RAICHU': [(1, 'MOVE_THUNDER_SHOCK'), (1, 'MOVE_GROWL'), (6, 'MOVE_TAIL_WHIP'), (8, 'MOVE_THUNDER_WAVE'), (11, 'MOVE_QUICK_ATTACK'), (15, 'MOVE_DOUBLE_TEAM'), (20, 'MOVE_SLAM'), (26, 'MOVE_THUNDERBOLT'), (33, 'MOVE_AGILITY'), (41, 'MOVE_THUNDER'), (45, 'MOVE_LIGHT_SCREEN')],
+    'SPECIES_RALTS': [(1, 'MOVE_GROWL'), (6, 'MOVE_CONFUSION'), (11, 'MOVE_DOUBLE_TEAM'), (16, 'MOVE_TELEPORT'), (21, 'MOVE_CALM_MIND'), (26, 'MOVE_PSYCHIC'), (33, 'MOVE_IMPRISON'), (36, 'MOVE_PSYCHIC'), (40, 'MOVE_FUTURE_SIGHT'), (47, 'MOVE_HYPNOSIS'), (50, 'MOVE_DREAM_EATER')],
+    'SPECIES_RAPIDASH': [(1, 'MOVE_TACKLE'), (1, 'MOVE_FIRE_SPIN'), (1, 'MOVE_GROWL'), (1, 'MOVE_TAIL_WHIP'), (1, 'MOVE_EMBER'), (5, 'MOVE_GROWL'), (9, 'MOVE_TAIL_WHIP'), (14, 'MOVE_EMBER'), (19, 'MOVE_STOMP'), (20, 'MOVE_FLAME_WHEEL'), (25, 'MOVE_DOUBLE_KICK'), (33, 'MOVE_FLAMETHROWER'), (36, 'MOVE_TAKE_DOWN'), (40, 'MOVE_HI_JUMP_KICK'), (42, 'MOVE_AGILITY'), (45, 'MOVE_BOUNCE'), (48, 'MOVE_FIRE_BLAST')],
+    'SPECIES_RATICATE': [(1, 'MOVE_TACKLE'), (1, 'MOVE_TAIL_WHIP'), (7, 'MOVE_QUICK_ATTACK'), (13, 'MOVE_HYPER_FANG'), (20, 'MOVE_FOCUS_ENERGY'), (23, 'MOVE_DIG'), (27, 'MOVE_PURSUIT'), (34, 'MOVE_SUPER_FANG'), (41, 'MOVE_ENDEAVOR'), (45, 'MOVE_CRUNCH')],
+    'SPECIES_RELICANTH': [(1, 'MOVE_TACKLE'), (1, 'MOVE_HARDEN'), (1, 'MOVE_MUD_SPORT'), (8, 'MOVE_WATER_GUN'), (15, 'MOVE_ROCK_TOMB'), (21, 'MOVE_YAWN'), (26, 'MOVE_TAKE_DOWN'), (31, 'MOVE_ANCIENT_POWER'), (36, 'MOVE_REST'), (36, 'MOVE_SLEEP_TALK'), (41, 'MOVE_DOUBLE_EDGE'), (46, 'MOVE_ROCK_SLIDE'), (51, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_REMORAID': [(1, 'MOVE_WATER_GUN'), (11, 'MOVE_LOCK_ON'), (22, 'MOVE_PSYBEAM'), (22, 'MOVE_AURORA_BEAM'), (22, 'MOVE_BUBBLE_BEAM'), (33, 'MOVE_FOCUS_ENERGY'), (44, 'MOVE_ICE_BEAM'), (55, 'MOVE_HYPER_BEAM')],
+    'SPECIES_RHYDON': [(1, 'MOVE_HORN_ATTACK'), (1, 'MOVE_TAIL_WHIP'), (1, 'MOVE_STOMP'), (1, 'MOVE_FURY_ATTACK'), (9, 'MOVE_STOMP'), (12, 'MOVE_ROCK_THROW'), (15, 'MOVE_FURY_ATTACK'), (23, 'MOVE_MAGNITUDE'), (26, 'MOVE_SCARY_FACE'), (29, 'MOVE_ROCK_BLAST'), (35, 'MOVE_TAKE_DOWN'), (40, 'MOVE_EARTHQUAKE'), (45, 'MOVE_MEGAHORN'), (48, 'MOVE_ROCK_SLIDE'), (52, 'MOVE_HORN_DRILL')],
+    'SPECIES_RHYHORN': [(1, 'MOVE_HORN_ATTACK'), (1, 'MOVE_TAIL_WHIP'), (9, 'MOVE_STOMP'), (12, 'MOVE_ROCK_THROW'), (15, 'MOVE_FURY_ATTACK'), (23, 'MOVE_MAGNITUDE'), (26, 'MOVE_SCARY_FACE'), (29, 'MOVE_ROCK_BLAST'), (35, 'MOVE_TAKE_DOWN'), (40, 'MOVE_EARTHQUAKE'), (45, 'MOVE_MEGAHORN'), (48, 'MOVE_ROCK_SLIDE'), (52, 'MOVE_HORN_DRILL')],
+    'SPECIES_ROSELIA': [(1, 'MOVE_ABSORB'), (5, 'MOVE_GROWTH'), (9, 'MOVE_POISON_STING'), (12, 'MOVE_STUN_SPORE'), (15, 'MOVE_MEGA_DRAIN'), (19, 'MOVE_LEECH_SEED'), (21, 'MOVE_MAGICAL_LEAF'), (24, 'MOVE_SWEET_SCENT'), (27, 'MOVE_SLUDGE'), (30, 'MOVE_GIGA_DRAIN'), (33, 'MOVE_INGRAIN'), (37, 'MOVE_TOXIC'), (40, 'MOVE_PETAL_DANCE'), (43, 'MOVE_AROMATHERAPY'), (45, 'MOVE_GRASS_WHISTLE'), (48, 'MOVE_SYNTHESIS'), (50, 'MOVE_SOLAR_BEAM')],
+    'SPECIES_SABLEYE': [(1, 'MOVE_FORESIGHT'), (1, 'MOVE_SCRATCH'), (1, 'MOVE_LEER'), (5, 'MOVE_FURY_SWIPES'), (7, 'MOVE_ASTONISH'), (9, 'MOVE_TAUNT'), (13, 'MOVE_BITE'), (17, 'MOVE_FAKE_OUT'), (21, 'MOVE_KNOCK_OFF'), (24, 'MOVE_SHADOW_PUNCH'), (27, 'MOVE_CRUNCH'), (30, 'MOVE_DETECT'), (35, 'MOVE_CONFUSE_RAY'), (40, 'MOVE_SHADOW_BALL'), (44, 'MOVE_PAIN_SPLIT'), (48, 'MOVE_MEAN_LOOK')],
+    'SPECIES_SALAMENCE': [(1, 'MOVE_RAGE'), (1, 'MOVE_BITE'), (1, 'MOVE_LEER'), (1, 'MOVE_HEADBUTT'), (5, 'MOVE_BITE'), (9, 'MOVE_LEER'), (15, 'MOVE_TWISTER'), (20, 'MOVE_HEADBUTT'), (21, 'MOVE_FOCUS_ENERGY'), (25, 'MOVE_EMBER'), (28, 'MOVE_DRAGON_BREATH'), (33, 'MOVE_SCARY_FACE'), (38, 'MOVE_CRUNCH'), (42, 'MOVE_DRAGON_CLAW'), (47, 'MOVE_THRASH'), (50, 'MOVE_FLY'), (54, 'MOVE_FLAMETHROWER'), (61, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_SANDSLASH': [(1, 'MOVE_SCRATCH'), (1, 'MOVE_DEFENSE_CURL'), (1, 'MOVE_SAND_ATTACK'), (3, 'MOVE_SAND_ATTACK'), (5, 'MOVE_POISON_STING'), (7, 'MOVE_SAND_TOMB'), (10, 'MOVE_FURY_SWIPES'), (16, 'MOVE_METAL_CLAW'), (20, 'MOVE_DIG'), (24, 'MOVE_SLASH'), (28, 'MOVE_CUT'), (33, 'MOVE_EARTHQUAKE'), (36, 'MOVE_SANDSTORM'), (42, 'MOVE_SWORDS_DANCE'), (46, 'MOVE_SPIKE_CANNON')],
+    'SPECIES_SCEPTILE': [(1, 'MOVE_POUND'), (1, 'MOVE_LEER'), (1, 'MOVE_ABSORB'), (1, 'MOVE_QUICK_ATTACK'), (1, 'MOVE_FURY_CUTTER'), (5, 'MOVE_FAKE_OUT'), (6, 'MOVE_QUICK_ATTACK'), (9, 'MOVE_VINE_WHIP'), (11, 'MOVE_FAKE_OUT'), (13, 'MOVE_FALSE_SWIPE'), (16, 'MOVE_ASTONISH'), (16, 'MOVE_DRAGON_BREATH'), (16, 'MOVE_RAZOR_LEAF'), (23, 'MOVE_GROWTH'), (29, 'MOVE_SLASH'), (32, 'MOVE_FOCUS_ENERGY'), (36, 'MOVE_LEAF_BLADE'), (41, 'MOVE_EXTREME_SPEED'), (48, 'MOVE_DRAGON_CLAW'), (51, 'MOVE_SOLAR_BEAM'), (54, 'MOVE_DETECT')],
+    'SPECIES_SCIZOR': [(1, 'MOVE_QUICK_ATTACK'), (1, 'MOVE_LEER'), (1, 'MOVE_FURY_CUTTER'), (6, 'MOVE_FOCUS_ENERGY'), (11, 'MOVE_PURSUIT'), (16, 'MOVE_FALSE_SWIPE'), (18, 'MOVE_CUT'), (21, 'MOVE_AGILITY'), (26, 'MOVE_METAL_CLAW'), (31, 'MOVE_SLASH'), (36, 'MOVE_SWORDS_DANCE'), (42, 'MOVE_TWINEEDLE'), (46, 'MOVE_DOUBLE_TEAM')],
+    'SPECIES_SCYTHER': [(1, 'MOVE_QUICK_ATTACK'), (1, 'MOVE_LEER'), (1, 'MOVE_FURY_CUTTER'), (6, 'MOVE_FOCUS_ENERGY'), (11, 'MOVE_PURSUIT'), (16, 'MOVE_FALSE_SWIPE'), (18, 'MOVE_CUT'), (21, 'MOVE_AGILITY'), (26, 'MOVE_WING_ATTACK'), (31, 'MOVE_SLASH'), (36, 'MOVE_SWORDS_DANCE'), (42, 'MOVE_TWINEEDLE'), (46, 'MOVE_DOUBLE_TEAM')],
+    'SPECIES_SEADRA': [(1, 'MOVE_BUBBLE'), (1, 'MOVE_SMOKESCREEN'), (1, 'MOVE_LEER'), (1, 'MOVE_WATER_GUN'), (5, 'MOVE_SMOKESCREEN'), (9, 'MOVE_LEER'), (13, 'MOVE_WATER_GUN'), (18, 'MOVE_TWISTER'), (22, 'MOVE_BUBBLE_BEAM'), (26, 'MOVE_AGILITY'), (31, 'MOVE_AURORA_BEAM'), (36, 'MOVE_DRAGON_BREATH'), (43, 'MOVE_HYDRO_PUMP'), (47, 'MOVE_BODY_SLAM'), (50, 'MOVE_DRAGON_DANCE')],
+    'SPECIES_SEAKING': [(1, 'MOVE_PECK'), (1, 'MOVE_TAIL_WHIP'), (1, 'MOVE_WATER_SPORT'), (1, 'MOVE_SUPERSONIC'), (5, 'MOVE_WATER_GUN'), (10, 'MOVE_SUPERSONIC'), (15, 'MOVE_HORN_ATTACK'), (18, 'MOVE_WATERFALL'), (22, 'MOVE_FLAIL'), (26, 'MOVE_FURY_ATTACK'), (30, 'MOVE_DRILL_PECK'), (32, 'MOVE_RAIN_DANCE'), (36, 'MOVE_MEGAHORN'), (42, 'MOVE_SWORDS_DANCE'), (46, 'MOVE_AGILITY'), (50, 'MOVE_HYDRO_PUMP'), (55, 'MOVE_HORN_DRILL')],
+    'SPECIES_SEALEO': [(1, 'MOVE_POWDER_SNOW'), (1, 'MOVE_GROWL'), (1, 'MOVE_WATER_GUN'), (1, 'MOVE_ENCORE'), (7, 'MOVE_ENCORE'), (11, 'MOVE_ICE_BALL'), (16, 'MOVE_BODY_SLAM'), (21, 'MOVE_AURORA_BEAM'), (25, 'MOVE_WATER_PULSE'), (31, 'MOVE_HAIL'), (36, 'MOVE_REST'), (36, 'MOVE_SNORE'), (43, 'MOVE_BLIZZARD'), (47, 'MOVE_HYDRO_PUMP'), (50, 'MOVE_SHEER_COLD')],
+    'SPECIES_SEEDOT': [(1, 'MOVE_BIDE'), (1, 'MOVE_TACKLE'), (3, 'MOVE_HARDEN'), (7, 'MOVE_GROWTH'), (8, 'MOVE_BULLET_SEED'), (11, 'MOVE_NATURE_POWER'), (14, 'MOVE_LEECH_SEED'), (19, 'MOVE_SYNTHESIS'), (29, 'MOVE_SUNNY_DAY'), (35, 'MOVE_EXPLOSION')],
+    'SPECIES_SEEL': [(1, 'MOVE_HEADBUTT'), (9, 'MOVE_GROWL'), (17, 'MOVE_ICY_WIND'), (21, 'MOVE_AURORA_BEAM'), (29, 'MOVE_REST'), (37, 'MOVE_TAKE_DOWN'), (41, 'MOVE_ICE_BEAM'), (49, 'MOVE_SAFEGUARD')],
+    'SPECIES_SENTRET': [(1, 'MOVE_SCRATCH'), (4, 'MOVE_DEFENSE_CURL'), (7, 'MOVE_QUICK_ATTACK'), (12, 'MOVE_FURY_SWIPES'), (15, 'MOVE_HEADBUTT'), (17, 'MOVE_HELPING_HAND'), (22, 'MOVE_DIG'), (25, 'MOVE_PURSUIT'), (28, 'MOVE_SLAM'), (33, 'MOVE_EXTREME_SPEED'), (37, 'MOVE_FOLLOW_ME'), (40, 'MOVE_REST'), (43, 'MOVE_AMNESIA'), (47, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_SEVIPER': [(1, 'MOVE_WRAP'), (1, 'MOVE_POISON_STING'), (7, 'MOVE_LICK'), (10, 'MOVE_BITE'), (13, 'MOVE_HAZE'), (16, 'MOVE_SCREECH'), (19, 'MOVE_POISON_FANG'), (25, 'MOVE_GLARE'), (28, 'MOVE_CRUNCH'), (34, 'MOVE_POISON_TAIL'), (37, 'MOVE_SWAGGER'), (41, 'MOVE_SUPER_FANG'), (45, 'MOVE_IRON_TAIL')],
+    'SPECIES_SHARPEDO': [(1, 'MOVE_LEER'), (1, 'MOVE_BITE'), (1, 'MOVE_RAGE'), (1, 'MOVE_FOCUS_ENERGY'), (7, 'MOVE_RAGE'), (13, 'MOVE_FOCUS_ENERGY'), (16, 'MOVE_SCARY_FACE'), (19, 'MOVE_WATER_PULSE'), (22, 'MOVE_CRUNCH'), (26, 'MOVE_SCREECH'), (30, 'MOVE_SLASH'), (34, 'MOVE_TAUNT'), (38, 'MOVE_SWAGGER'), (42, 'MOVE_SKULL_BASH'), (46, 'MOVE_AGILITY'), (50, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_SHEDINJA': [(1, 'MOVE_SAND_ATTACK'), (1, 'MOVE_SCRATCH'), (1, 'MOVE_HARDEN'), (5, 'MOVE_LEECH_LIFE'), (9, 'MOVE_FURY_SWIPES'), (12, 'MOVE_GUST'), (19, 'MOVE_MIND_READER'), (21, 'MOVE_ASTONISH'), (25, 'MOVE_SPITE'), (28, 'MOVE_SILVER_WIND'), (27, 'MOVE_CONFUSE_RAY'), (33, 'MOVE_SHADOW_BALL'), (38, 'MOVE_FAINT_ATTACK'), (44, 'MOVE_GRUDGE')],
+    'SPECIES_SHELGON': [(1, 'MOVE_RAGE'), (1, 'MOVE_BITE'), (1, 'MOVE_LEER'), (1, 'MOVE_HEADBUTT'), (5, 'MOVE_BITE'), (9, 'MOVE_LEER'), (15, 'MOVE_TWISTER'), (20, 'MOVE_HEADBUTT'), (21, 'MOVE_FOCUS_ENERGY'), (25, 'MOVE_EMBER'), (28, 'MOVE_DRAGON_BREATH'), (33, 'MOVE_SCARY_FACE'), (38, 'MOVE_CRUNCH'), (42, 'MOVE_DRAGON_CLAW'), (47, 'MOVE_THRASH'), (54, 'MOVE_FLAMETHROWER'), (61, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_SHELLDER': [(1, 'MOVE_TACKLE'), (1, 'MOVE_WITHDRAW'), (9, 'MOVE_SUPERSONIC'), (17, 'MOVE_AURORA_BEAM'), (22, 'MOVE_BUBBLE_BEAM'), (25, 'MOVE_PROTECT'), (33, 'MOVE_LEER'), (41, 'MOVE_CLAMP'), (49, 'MOVE_ICE_BEAM'), (55, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_SHIFTRY': [(1, 'MOVE_POUND'), (3, 'MOVE_HARDEN'), (7, 'MOVE_GROWTH'), (13, 'MOVE_NATURE_POWER'), (18, 'MOVE_KNOCK_OFF'), (18, 'MOVE_FAKE_OUT'), (21, 'MOVE_RAZOR_LEAF'), (25, 'MOVE_TORMENT'), (26, 'MOVE_SYNTHESIS'), (30, 'MOVE_FAINT_ATTACK'), (34, 'MOVE_SUNNY_DAY'), (37, 'MOVE_SWAGGER'), (40, 'MOVE_RAZOR_WIND'), (46, 'MOVE_LEAF_BLADE'), (49, 'MOVE_EXTRASENSORY')],
+    'SPECIES_SHROOMISH': [(1, 'MOVE_ABSORB'), (4, 'MOVE_TACKLE'), (7, 'MOVE_STUN_SPORE'), (10, 'MOVE_LEECH_SEED'), (13, 'MOVE_MEGA_DRAIN'), (19, 'MOVE_HEADBUTT'), (22, 'MOVE_POISON_POWDER'), (29, 'MOVE_GROWTH'), (33, 'MOVE_GIGA_DRAIN'), (46, 'MOVE_SPORE')],
+    'SPECIES_SHUCKLE': [(1, 'MOVE_CONSTRICT'), (1, 'MOVE_WITHDRAW'), (9, 'MOVE_WRAP'), (9, 'MOVE_ACID'), (14, 'MOVE_ENCORE'), (18, 'MOVE_DEFENSE_CURL'), (21, 'MOVE_ROLLOUT'), (23, 'MOVE_SAFEGUARD'), (25, 'MOVE_SANDSTORM'), (28, 'MOVE_BIDE'), (31, 'MOVE_ACID_ARMOR'), (35, 'MOVE_PROTECT'), (37, 'MOVE_REST')],
+    'SPECIES_SHUPPET': [(1, 'MOVE_KNOCK_OFF'), (1, 'MOVE_LICK'), (8, 'MOVE_SCREECH'), (11, 'MOVE_NIGHT_SHADE'), (14, 'MOVE_ASTONISH'), (17, 'MOVE_CURSE'), (20, 'MOVE_SPITE'), (25, 'MOVE_REVENGE'), (29, 'MOVE_WILL_O_WISP'), (32, 'MOVE_SHADOW_BALL'), (37, 'MOVE_FAINT_ATTACK'), (41, 'MOVE_SNATCH'), (45, 'MOVE_GRUDGE')],
+    'SPECIES_SKARMORY': [(1, 'MOVE_LEER'), (1, 'MOVE_PECK'), (1, 'MOVE_WHIRLWIND'), (8, 'MOVE_SAND_ATTACK'), (12, 'MOVE_SWIFT'), (16, 'MOVE_AGILITY'), (21, 'MOVE_FURY_ATTACK'), (25, 'MOVE_AIR_CUTTER'), (31, 'MOVE_STEEL_WING'), (38, 'MOVE_SPIKES'), (42, 'MOVE_DRILL_PECK'), (45, 'MOVE_METAL_SOUND')],
+    'SPECIES_SKIPLOOM': [(1, 'MOVE_SPLASH'), (1, 'MOVE_SYNTHESIS'), (1, 'MOVE_TAIL_WHIP'), (1, 'MOVE_TACKLE'), (5, 'MOVE_SYNTHESIS'), (5, 'MOVE_TAIL_WHIP'), (10, 'MOVE_TACKLE'), (13, 'MOVE_POISON_POWDER'), (15, 'MOVE_STUN_SPORE'), (17, 'MOVE_SLEEP_POWDER'), (22, 'MOVE_LEECH_SEED'), (25, 'MOVE_GUST'), (27, 'MOVE_MEGA_DRAIN'), (33, 'MOVE_COTTON_SPORE'), (44, 'MOVE_GIGA_DRAIN')],
+    'SPECIES_SKITTY': [(1, 'MOVE_GROWL'), (1, 'MOVE_TACKLE'), (3, 'MOVE_TAIL_WHIP'), (7, 'MOVE_ATTRACT'), (11, 'MOVE_DOUBLE_SLAP'), (13, 'MOVE_SING'), (16, 'MOVE_ASSIST'), (21, 'MOVE_COVET'), (23, 'MOVE_CHARM'), (26, 'MOVE_FAINT_ATTACK'), (31, 'MOVE_FAKE_OUT'), (33, 'MOVE_ENCORE'), (37, 'MOVE_HEAL_BELL'), (41, 'MOVE_DOUBLE_EDGE'), (43, 'MOVE_MIMIC'), (47, 'MOVE_WISH')],
+    'SPECIES_SLAKING': [(1, 'MOVE_SCRATCH'), (1, 'MOVE_YAWN'), (1, 'MOVE_ENCORE'), (1, 'MOVE_SLACK_OFF'), (7, 'MOVE_ENCORE'), (13, 'MOVE_SLACK_OFF'), (19, 'MOVE_FAINT_ATTACK'), (25, 'MOVE_AMNESIA'), (31, 'MOVE_COVET'), (36, 'MOVE_SWAGGER'), (37, 'MOVE_COUNTER'), (43, 'MOVE_FLAIL')],
+    'SPECIES_SLOWBRO': [(1, 'MOVE_CURSE'), (1, 'MOVE_YAWN'), (1, 'MOVE_TACKLE'), (6, 'MOVE_GROWL'), (13, 'MOVE_WATER_GUN'), (17, 'MOVE_CONFUSION'), (22, 'MOVE_HEADBUTT'), (25, 'MOVE_PSYBEAM'), (29, 'MOVE_DISABLE'), (36, 'MOVE_WITHDRAW'), (40, 'MOVE_AMNESIA'), (45, 'MOVE_PSYCHIC')],
+    'SPECIES_SLOWKING': [(1, 'MOVE_CURSE'), (1, 'MOVE_YAWN'), (1, 'MOVE_TACKLE'), (6, 'MOVE_GROWL'), (13, 'MOVE_WATER_GUN'), (17, 'MOVE_CONFUSION'), (22, 'MOVE_HEADBUTT'), (25, 'MOVE_PSYBEAM'), (29, 'MOVE_DISABLE'), (36, 'MOVE_SWAGGER'), (40, 'MOVE_AMNESIA'), (45, 'MOVE_PSYCHIC'), (50, 'MOVE_FUTURE_SIGHT')],
+    'SPECIES_SLOWPOKE': [(1, 'MOVE_CURSE'), (1, 'MOVE_YAWN'), (1, 'MOVE_TACKLE'), (6, 'MOVE_GROWL'), (13, 'MOVE_WATER_GUN'), (17, 'MOVE_CONFUSION'), (22, 'MOVE_HEADBUTT'), (25, 'MOVE_PSYBEAM'), (29, 'MOVE_DISABLE'), (34, 'MOVE_YAWN'), (39, 'MOVE_AMNESIA'), (44, 'MOVE_PSYCHIC')],
+    'SPECIES_SLUGMA': [(1, 'MOVE_SMOG'), (9, 'MOVE_EMBER'), (13, 'MOVE_ROCK_THROW'), (16, 'MOVE_HARDEN'), (19, 'MOVE_YAWN'), (21, 'MOVE_FLAME_WHEEL'), (25, 'MOVE_AMNESIA'), (27, 'MOVE_ROCK_BLAST'), (30, 'MOVE_BODY_SLAM'), (34, 'MOVE_FLAMETHROWER'), (39, 'MOVE_ROCK_SLIDE'), (43, 'MOVE_BODY_SLAM'), (48, 'MOVE_FIRE_BLAST')],
+    'SPECIES_SMOOCHUM': [(1, 'MOVE_POUND'), (1, 'MOVE_LICK'), (9, 'MOVE_SWEET_KISS'), (13, 'MOVE_POWDER_SNOW'), (21, 'MOVE_CONFUSION'), (25, 'MOVE_SING'), (33, 'MOVE_MEAN_LOOK'), (37, 'MOVE_FAKE_TEARS'), (45, 'MOVE_PSYCHIC'), (49, 'MOVE_PERISH_SONG'), (57, 'MOVE_BLIZZARD')],
+    'SPECIES_SNEASEL': [(1, 'MOVE_SCRATCH'), (1, 'MOVE_LEER'), (1, 'MOVE_TAUNT'), (8, 'MOVE_QUICK_ATTACK'), (12, 'MOVE_KNOCK_OFF'), (15, 'MOVE_SCREECH'), (18, 'MOVE_ICY_WIND'), (22, 'MOVE_SLASH'), (27, 'MOVE_FAINT_ATTACK'), (33, 'MOVE_ICE_PUNCH'), (39, 'MOVE_METAL_CLAW'), (45, 'MOVE_AGILITY'), (50, 'MOVE_BLIZZARD'), (57, 'MOVE_BEAT_UP')],
+    'SPECIES_SNORUNT': [(1, 'MOVE_POWDER_SNOW'), (1, 'MOVE_LEER'), (7, 'MOVE_DOUBLE_TEAM'), (10, 'MOVE_BITE'), (13, 'MOVE_HAIL'), (16, 'MOVE_ICY_WIND'), (19, 'MOVE_HEADBUTT'), (24, 'MOVE_ICICLE_SPEAR'), (28, 'MOVE_CRUNCH'), (34, 'MOVE_ICE_BEAM'), (43, 'MOVE_BLIZZARD')],
+    'SPECIES_SNUBBULL': [(1, 'MOVE_TACKLE'), (1, 'MOVE_SCARY_FACE'), (4, 'MOVE_TAIL_WHIP'), (8, 'MOVE_CHARM'), (13, 'MOVE_BITE'), (19, 'MOVE_LICK'), (22, 'MOVE_ROAR'), (26, 'MOVE_RAGE'), (32, 'MOVE_TAKE_DOWN'), (40, 'MOVE_CRUNCH'), (48, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_SOLROCK': [(1, 'MOVE_TACKLE'), (1, 'MOVE_HARDEN'), (5, 'MOVE_PSYWAVE'), (7, 'MOVE_CONFUSION'), (13, 'MOVE_ROCK_THROW'), (19, 'MOVE_WILL_O_WISP'), (21, 'MOVE_CURSE'), (25, 'MOVE_PSYBEAM'), (29, 'MOVE_ANCIENT_POWER'), (31, 'MOVE_COSMIC_POWER'), (34, 'MOVE_MORNING_SUN'), (37, 'MOVE_ROCK_SLIDE'), (41, 'MOVE_PSYCHIC'), (44, 'MOVE_BATON_PASS'), (47, 'MOVE_SOLAR_BEAM'), (51, 'MOVE_EXPLOSION')],
+    'SPECIES_SPHEAL': [(1, 'MOVE_POWDER_SNOW'), (1, 'MOVE_GROWL'), (1, 'MOVE_WATER_GUN'), (7, 'MOVE_ENCORE'), (11, 'MOVE_ICE_BALL'), (16, 'MOVE_BODY_SLAM'), (21, 'MOVE_AURORA_BEAM'), (25, 'MOVE_WATER_PULSE'), (31, 'MOVE_HAIL'), (36, 'MOVE_REST'), (36, 'MOVE_SNORE'), (43, 'MOVE_BLIZZARD'), (47, 'MOVE_HYDRO_PUMP'), (50, 'MOVE_SHEER_COLD')],
+    'SPECIES_SPINARAK': [(1, 'MOVE_POISON_STING'), (1, 'MOVE_STRING_SHOT'), (6, 'MOVE_SCARY_FACE'), (11, 'MOVE_CONSTRICT'), (17, 'MOVE_NIGHT_SHADE'), (21, 'MOVE_TWINEEDLE'), (25, 'MOVE_LEECH_LIFE'), (34, 'MOVE_SPIDER_WEB'), (39, 'MOVE_GIGA_DRAIN'), (43, 'MOVE_MEGAHORN'), (53, 'MOVE_AGILITY'), (63, 'MOVE_PSYCHIC')],
+    'SPECIES_SPOINK': [(1, 'MOVE_SPLASH'), (5, 'MOVE_TACKLE'), (8, 'MOVE_CONFUSION'), (11, 'MOVE_ODOR_SLEUTH'), (15, 'MOVE_CONFUSE_RAY'), (18, 'MOVE_PSYCH_UP'), (22, 'MOVE_PSYBEAM'), (25, 'MOVE_BARRIER'), (28, 'MOVE_MAGIC_COAT'), (32, 'MOVE_REST'), (32, 'MOVE_SLEEP_TALK'), (36, 'MOVE_PSYCHIC'), (40, 'MOVE_BOUNCE'), (45, 'MOVE_YAWN'), (48, 'MOVE_SKILL_SWAP')],
+    'SPECIES_STANTLER': [(1, 'MOVE_TACKLE'), (7, 'MOVE_LEER'), (13, 'MOVE_ASTONISH'), (19, 'MOVE_HYPNOSIS'), (22, 'MOVE_PURSUIT'), (25, 'MOVE_STOMP'), (31, 'MOVE_SAND_ATTACK'), (33, 'MOVE_REFLECT'), (33, 'MOVE_LIGHT_SCREEN'), (37, 'MOVE_TAKE_DOWN'), (43, 'MOVE_CONFUSE_RAY'), (49, 'MOVE_CALM_MIND'), (54, 'MOVE_DOUBLE_EDGE'), (60, 'MOVE_DREAM_EATER')],
+    'SPECIES_STARMIE': [(1, 'MOVE_WATER_GUN'), (1, 'MOVE_RAPID_SPIN'), (1, 'MOVE_RECOVER'), (1, 'MOVE_SWIFT'), (6, 'MOVE_WATER_GUN'), (9, 'MOVE_RAPID_SPIN'), (14, 'MOVE_CAMOUFLAGE'), (18, 'MOVE_RECOVER'), (22, 'MOVE_SWIFT'), (25, 'MOVE_BUBBLE_BEAM'), (30, 'MOVE_LIGHT_SCREEN'), (33, 'MOVE_CONFUSE_RAY'), (35, 'MOVE_MINIMIZE'), (37, 'MOVE_PSYCHIC'), (41, 'MOVE_COSMIC_POWER'), (46, 'MOVE_HYDRO_PUMP'), (55, 'MOVE_REFRESH')],
+    'SPECIES_STARYU': [(1, 'MOVE_TACKLE'), (1, 'MOVE_HARDEN'), (6, 'MOVE_WATER_GUN'), (9, 'MOVE_RAPID_SPIN'), (14, 'MOVE_CAMOUFLAGE'), (18, 'MOVE_RECOVER'), (22, 'MOVE_SWIFT'), (25, 'MOVE_BUBBLE_BEAM'), (30, 'MOVE_LIGHT_SCREEN'), (33, 'MOVE_CONFUSE_RAY'), (35, 'MOVE_MINIMIZE'), (37, 'MOVE_PSYCHIC'), (41, 'MOVE_COSMIC_POWER'), (46, 'MOVE_HYDRO_PUMP'), (55, 'MOVE_REFRESH')],
+    'SPECIES_STEELIX': [(1, 'MOVE_TACKLE'), (1, 'MOVE_SCREECH'), (9, 'MOVE_BIND'), (13, 'MOVE_ROCK_THROW'), (21, 'MOVE_HARDEN'), (25, 'MOVE_RAGE'), (33, 'MOVE_SANDSTORM'), (37, 'MOVE_SLAM'), (45, 'MOVE_IRON_TAIL'), (49, 'MOVE_CRUNCH'), (53, 'MOVE_EARTHQUAKE'), (57, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_SUDOWOODO': [(1, 'MOVE_ROCK_THROW'), (1, 'MOVE_MIMIC'), (9, 'MOVE_FLAIL'), (17, 'MOVE_LOW_KICK'), (25, 'MOVE_ROCK_SLIDE'), (33, 'MOVE_BLOCK'), (35, 'MOVE_FAINT_ATTACK'), (40, 'MOVE_SLAM'), (47, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_SUNFLORA': [(1, 'MOVE_ABSORB'), (1, 'MOVE_POUND'), (6, 'MOVE_GROWTH'), (13, 'MOVE_RAZOR_LEAF'), (18, 'MOVE_INGRAIN'), (25, 'MOVE_BULLET_SEED'), (30, 'MOVE_SUNNY_DAY'), (34, 'MOVE_SYNTHESIS'), (37, 'MOVE_PETAL_DANCE'), (41, 'MOVE_GRASS_WHISTLE'), (45, 'MOVE_SOLAR_BEAM')],
+    'SPECIES_SUNKERN': [(1, 'MOVE_ABSORB'), (6, 'MOVE_GROWTH'), (13, 'MOVE_MEGA_DRAIN'), (18, 'MOVE_INGRAIN'), (25, 'MOVE_ENDEAVOR'), (30, 'MOVE_SUNNY_DAY'), (37, 'MOVE_SYNTHESIS'), (41, 'MOVE_GRASS_WHISTLE'), (45, 'MOVE_GIGA_DRAIN')],
+    'SPECIES_SURSKIT': [(1, 'MOVE_BUBBLE'), (5, 'MOVE_LEECH_LIFE'), (7, 'MOVE_QUICK_ATTACK'), (13, 'MOVE_SWEET_SCENT'), (16, 'MOVE_BUBBLE_BEAM'), (19, 'MOVE_WATER_SPORT'), (31, 'MOVE_AGILITY'), (37, 'MOVE_MIST'), (37, 'MOVE_HAZE')],
+    'SPECIES_SWABLU': [(1, 'MOVE_PECK'), (1, 'MOVE_GROWL'), (8, 'MOVE_ASTONISH'), (11, 'MOVE_SING'), (13, 'MOVE_FURY_ATTACK'), (16, 'MOVE_AIR_CUTTER'), (19, 'MOVE_SAFEGUARD'), (23, 'MOVE_MIST'), (26, 'MOVE_TAKE_DOWN'), (29, 'MOVE_HEAL_BELL'), (32, 'MOVE_REFRESH'), (38, 'MOVE_MIRROR_MOVE'), (42, 'MOVE_FEATHER_DANCE'), (45, 'MOVE_SKY_ATTACK'), (48, 'MOVE_PERISH_SONG')],
+    'SPECIES_SWALOT': [(1, 'MOVE_POUND'), (1, 'MOVE_YAWN'), (1, 'MOVE_POISON_GAS'), (1, 'MOVE_SLUDGE'), (6, 'MOVE_YAWN'), (9, 'MOVE_POISON_GAS'), (14, 'MOVE_SLUDGE'), (17, 'MOVE_AMNESIA'), (23, 'MOVE_ENCORE'), (26, 'MOVE_BODY_SLAM'), (31, 'MOVE_TOXIC'), (36, 'MOVE_SLUDGE_BOMB'), (40, 'MOVE_STOCKPILE'), (42, 'MOVE_SPIT_UP'), (42, 'MOVE_SWALLOW'), (46, 'MOVE_RECOVER')],
+    'SPECIES_SWAMPERT': [(1, 'MOVE_TACKLE'), (1, 'MOVE_GROWL'), (1, 'MOVE_MUD_SLAP'), (1, 'MOVE_WATER_GUN'), (6, 'MOVE_MUD_SLAP'), (10, 'MOVE_WATER_GUN'), (15, 'MOVE_BIDE'), (16, 'MOVE_MUD_SHOT'), (20, 'MOVE_FORESIGHT'), (21, 'MOVE_BUBBLE_BEAM'), (25, 'MOVE_MUD_SPORT'), (31, 'MOVE_TAKE_DOWN'), (36, 'MOVE_MUDDY_WATER'), (46, 'MOVE_PROTECT'), (48, 'MOVE_EARTHQUAKE'), (50, 'MOVE_HYDRO_PUMP'), (53, 'MOVE_ENDEAVOR')],
+    'SPECIES_SWELLOW': [(1, 'MOVE_PECK'), (1, 'MOVE_GROWL'), (1, 'MOVE_FOCUS_ENERGY'), (1, 'MOVE_QUICK_ATTACK'), (4, 'MOVE_FOCUS_ENERGY'), (8, 'MOVE_QUICK_ATTACK'), (13, 'MOVE_WING_ATTACK'), (19, 'MOVE_DOUBLE_TEAM'), (23, 'MOVE_WHIRLWIND'), (28, 'MOVE_ENDEAVOR'), (38, 'MOVE_AERIAL_ACE'), (49, 'MOVE_AGILITY'), (55, 'MOVE_SKY_ATTACK')],
+    'SPECIES_SWINUB': [(1, 'MOVE_TACKLE'), (1, 'MOVE_ODOR_SLEUTH'), (10, 'MOVE_POWDER_SNOW'), (17, 'MOVE_ENDURE'), (21, 'MOVE_ICY_WIND'), (28, 'MOVE_TAKE_DOWN'), (34, 'MOVE_MIST'), (39, 'MOVE_EARTHQUAKE'), (45, 'MOVE_AMNESIA'), (50, 'MOVE_BLIZZARD')],
+    'SPECIES_TAILLOW': [(1, 'MOVE_PECK'), (1, 'MOVE_GROWL'), (4, 'MOVE_FOCUS_ENERGY'), (8, 'MOVE_QUICK_ATTACK'), (13, 'MOVE_WING_ATTACK'), (19, 'MOVE_DOUBLE_TEAM'), (23, 'MOVE_WHIRLWIND'), (26, 'MOVE_ENDEAVOR'), (34, 'MOVE_AERIAL_ACE'), (43, 'MOVE_AGILITY')],
+    'SPECIES_TANGELA': [(1, 'MOVE_INGRAIN'), (1, 'MOVE_CONSTRICT'), (4, 'MOVE_SLEEP_POWDER'), (7, 'MOVE_VINE_WHIP'), (10, 'MOVE_ABSORB'), (13, 'MOVE_GROWTH'), (15, 'MOVE_POISON_POWDER'), (22, 'MOVE_MEGA_DRAIN'), (28, 'MOVE_TICKLE'), (31, 'MOVE_GIGA_DRAIN'), (37, 'MOVE_STUN_SPORE'), (40, 'MOVE_BODY_SLAM'), (46, 'MOVE_BIND')],
+    'SPECIES_TAUROS': [(1, 'MOVE_REFRESH'), (1, 'MOVE_TACKLE'), (4, 'MOVE_TAIL_WHIP'), (8, 'MOVE_RAGE'), (13, 'MOVE_HORN_ATTACK'), (19, 'MOVE_SCARY_FACE'), (22, 'MOVE_PURSUIT'), (26, 'MOVE_HEADBUTT'), (30, 'MOVE_REST'), (36, 'MOVE_TAKE_DOWN'), (43, 'MOVE_THRASH'), (50, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_TENTACRUEL': [(1, 'MOVE_POISON_STING'), (1, 'MOVE_SUPERSONIC'), (1, 'MOVE_CONSTRICT'), (6, 'MOVE_SUPERSONIC'), (9, 'MOVE_CONSTRICT'), (14, 'MOVE_ACID'), (19, 'MOVE_BUBBLE_BEAM'), (27, 'MOVE_WRAP'), (34, 'MOVE_SLUDGE_BOMB'), (38, 'MOVE_BARRIER'), (43, 'MOVE_SCREECH'), (48, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_TOGEPI': [(1, 'MOVE_GROWL'), (1, 'MOVE_CHARM'), (1, 'MOVE_HELPING_HAND'), (6, 'MOVE_METRONOME'), (11, 'MOVE_SWEET_KISS'), (16, 'MOVE_YAWN'), (21, 'MOVE_ENCORE'), (26, 'MOVE_FOLLOW_ME'), (31, 'MOVE_WISH'), (36, 'MOVE_SAFEGUARD'), (41, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_TOGETIC': [(1, 'MOVE_GROWL'), (1, 'MOVE_CHARM'), (1, 'MOVE_HELPING_HAND'), (6, 'MOVE_METRONOME'), (11, 'MOVE_SWEET_KISS'), (16, 'MOVE_YAWN'), (21, 'MOVE_ENCORE'), (24, 'MOVE_WING_ATTACK'), (26, 'MOVE_FOLLOW_ME'), (31, 'MOVE_WISH'), (36, 'MOVE_SAFEGUARD'), (39, 'MOVE_TRI_ATTACK'), (44, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_TORKOAL': [(1, 'MOVE_WITHDRAW'), (1, 'MOVE_EMBER'), (1, 'MOVE_SMOKESCREEN'), (4, 'MOVE_SMOG'), (7, 'MOVE_CURSE'), (14, 'MOVE_FIRE_SPIN'), (18, 'MOVE_YAWN'), (20, 'MOVE_BODY_SLAM'), (24, 'MOVE_SUNNY_DAY'), (27, 'MOVE_PROTECT'), (30, 'MOVE_HEAT_WAVE'), (33, 'MOVE_SLACK_OFF'), (37, 'MOVE_AMNESIA'), (40, 'MOVE_IRON_DEFENSE'), (42, 'MOVE_FLAMETHROWER'), (45, 'MOVE_FLAIL'), (50, 'MOVE_OVERHEAT')],
+    'SPECIES_TRAPINCH': [(1, 'MOVE_BITE'), (9, 'MOVE_SAND_ATTACK'), (12, 'MOVE_SAND_TOMB'), (17, 'MOVE_FAINT_ATTACK'), (21, 'MOVE_DIG'), (26, 'MOVE_SANDSTORM'), (30, 'MOVE_CRUNCH'), (38, 'MOVE_MAGNITUDE'), (40, 'MOVE_ROCK_SLIDE'), (43, 'MOVE_SCREECH'), (48, 'MOVE_EARTHQUAKE'), (55, 'MOVE_HYPER_BEAM')],
+    'SPECIES_TROPIUS': [(1, 'MOVE_LEER'), (1, 'MOVE_GUST'), (11, 'MOVE_RAZOR_LEAF'), (14, 'MOVE_WHIRLWIND'), (17, 'MOVE_STOMP'), (21, 'MOVE_SWEET_SCENT'), (24, 'MOVE_MAGICAL_LEAF'), (27, 'MOVE_SUNNY_DAY'), (30, 'MOVE_AIR_CUTTER'), (33, 'MOVE_GROWTH'), (37, 'MOVE_BODY_SLAM'), (41, 'MOVE_SOLAR_BEAM'), (45, 'MOVE_SYNTHESIS')],
+    'SPECIES_TYPHLOSION': [(1, 'MOVE_TACKLE'), (1, 'MOVE_LEER'), (1, 'MOVE_SMOKESCREEN'), (1, 'MOVE_EMBER'), (6, 'MOVE_SMOKESCREEN'), (12, 'MOVE_EMBER'), (19, 'MOVE_QUICK_ATTACK'), (24, 'MOVE_FLAME_WHEEL'), (31, 'MOVE_FLAMETHROWER'), (40, 'MOVE_SWIFT'), (45, 'MOVE_HEAT_WAVE'), (50, 'MOVE_FIRE_BLAST'), (60, 'MOVE_ERUPTION')],
+    'SPECIES_TYROGUE': [(1, 'MOVE_TACKLE')],
+    'SPECIES_UMBREON': [(1, 'MOVE_TACKLE'), (1, 'MOVE_TAIL_WHIP'), (1, 'MOVE_HELPING_HAND'), (1, 'MOVE_CURSE'), (8, 'MOVE_SAND_ATTACK'), (16, 'MOVE_PURSUIT'), (23, 'MOVE_QUICK_ATTACK'), (30, 'MOVE_CONFUSE_RAY'), (36, 'MOVE_FAINT_ATTACK'), (42, 'MOVE_MEAN_LOOK'), (47, 'MOVE_SCREECH'), (52, 'MOVE_MOONLIGHT')],
+    'SPECIES_URSARING': [(1, 'MOVE_SCRATCH'), (1, 'MOVE_LEER'), (1, 'MOVE_LICK'), (1, 'MOVE_FURY_SWIPES'), (7, 'MOVE_LICK'), (13, 'MOVE_FURY_SWIPES'), (19, 'MOVE_FAKE_TEARS'), (22, 'MOVE_FAINT_ATTACK'), (29, 'MOVE_REST'), (33, 'MOVE_SLASH'), (40, 'MOVE_SNORE'), (44, 'MOVE_SUBMISSION'), (49, 'MOVE_THRASH')],
+    'SPECIES_VAPOREON': [(1, 'MOVE_TACKLE'), (1, 'MOVE_TAIL_WHIP'), (1, 'MOVE_HELPING_HAND'), (8, 'MOVE_SAND_ATTACK'), (16, 'MOVE_WATER_GUN'), (23, 'MOVE_QUICK_ATTACK'), (30, 'MOVE_BUBBLE_BEAM'), (36, 'MOVE_AURORA_BEAM'), (42, 'MOVE_HAZE'), (46, 'MOVE_ACID_ARMOR'), (49, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_VENOMOTH': [(1, 'MOVE_TACKLE'), (1, 'MOVE_DISABLE'), (1, 'MOVE_FORESIGHT'), (9, 'MOVE_SUPERSONIC'), (13, 'MOVE_LEECH_LIFE'), (17, 'MOVE_POISON_POWDER'), (20, 'MOVE_LEECH_LIFE'), (23, 'MOVE_STUN_SPORE'), (27, 'MOVE_PSYBEAM'), (31, 'MOVE_GUST'), (31, 'MOVE_SILVER_WIND'), (36, 'MOVE_SLEEP_POWDER'), (39, 'MOVE_SIGNAL_BEAM'), (43, 'MOVE_SLUDGE_BOMB'), (50, 'MOVE_PSYCHIC')],
+    'SPECIES_VENUSAUR': [(1, 'MOVE_TACKLE'), (1, 'MOVE_GROWL'), (1, 'MOVE_LEECH_SEED'), (1, 'MOVE_VINE_WHIP'), (4, 'MOVE_GROWL'), (7, 'MOVE_LEECH_SEED'), (10, 'MOVE_VINE_WHIP'), (10, 'MOVE_ACID'), (15, 'MOVE_POISON_POWDER'), (15, 'MOVE_SLEEP_POWDER'), (20, 'MOVE_RAZOR_LEAF'), (25, 'MOVE_SWEET_SCENT'), (32, 'MOVE_GROWTH'), (39, 'MOVE_SYNTHESIS'), (45, 'MOVE_BODY_SLAM'), (46, 'MOVE_SOLAR_BEAM'), (55, 'MOVE_FRENZY_PLANT')],
+    'SPECIES_VIBRAVA': [(1, 'MOVE_BITE'), (1, 'MOVE_SAND_ATTACK'), (1, 'MOVE_FAINT_ATTACK'), (1, 'MOVE_SAND_TOMB'), (9, 'MOVE_SAND_ATTACK'), (17, 'MOVE_FAINT_ATTACK'), (25, 'MOVE_SAND_TOMB'), (30, 'MOVE_CRUNCH'), (35, 'MOVE_DRAGON_BREATH'), (40, 'MOVE_SIGNAL_BEAM'), (43, 'MOVE_SCREECH'), (48, 'MOVE_EARTHQUAKE'), (55, 'MOVE_HYPER_BEAM')],
+    'SPECIES_VICTREEBEL': [(1, 'MOVE_VINE_WHIP'), (1, 'MOVE_SWEET_SCENT'), (1, 'MOVE_GROWTH'), (1, 'MOVE_WRAP'), (6, 'MOVE_GROWTH'), (11, 'MOVE_WRAP'), (14, 'MOVE_SLEEP_POWDER'), (15, 'MOVE_POISON_POWDER'), (16, 'MOVE_STUN_SPORE'), (20, 'MOVE_ACID'), (25, 'MOVE_RAZOR_LEAF'), (32, 'MOVE_SLUDGE_BOMB'), (40, 'MOVE_LEAF_BLADE'), (54, 'MOVE_SLAM')],
+    'SPECIES_VIGOROTH': [(1, 'MOVE_SCRATCH'), (1, 'MOVE_FOCUS_ENERGY'), (1, 'MOVE_ENCORE'), (1, 'MOVE_UPROAR'), (7, 'MOVE_ENCORE'), (13, 'MOVE_UPROAR'), (16, 'MOVE_FURY_SWIPES'), (22, 'MOVE_FAINT_ATTACK'), (25, 'MOVE_ENDURE'), (31, 'MOVE_SLASH'), (37, 'MOVE_COUNTER'), (43, 'MOVE_FOCUS_PUNCH'), (49, 'MOVE_REVERSAL')],
+    'SPECIES_VILEPLUME': [(1, 'MOVE_ABSORB'), (1, 'MOVE_AROMATHERAPY'), (1, 'MOVE_STUN_SPORE'), (1, 'MOVE_MEGA_DRAIN'), (5, 'MOVE_SWEET_SCENT'), (7, 'MOVE_POISON_POWDER'), (13, 'MOVE_MEGA_DRAIN'), (16, 'MOVE_STUN_SPORE'), (18, 'MOVE_SLEEP_POWDER'), (23, 'MOVE_ACID'), (28, 'MOVE_MOONLIGHT'), (32, 'MOVE_GIGA_DRAIN'), (36, 'MOVE_SLUDGE_BOMB'), (40, 'MOVE_PETAL_DANCE')],
+    'SPECIES_VOLBEAT': [(1, 'MOVE_TACKLE'), (5, 'MOVE_CONFUSE_RAY'), (6, 'MOVE_DOUBLE_TEAM'), (10, 'MOVE_LEECH_LIFE'), (13, 'MOVE_MOONLIGHT'), (16, 'MOVE_QUICK_ATTACK'), (19, 'MOVE_TAIL_GLOW'), (23, 'MOVE_SILVER_WIND'), (26, 'MOVE_PROTECT'), (29, 'MOVE_BATON_PASS'), (32, 'MOVE_HELPING_HAND'), (35, 'MOVE_SIGNAL_BEAM'), (37, 'MOVE_DOUBLE_EDGE'), (41, 'MOVE_LIGHT_SCREEN')],
+    'SPECIES_VOLTORB': [(1, 'MOVE_CHARGE'), (1, 'MOVE_TACKLE'), (8, 'MOVE_SCREECH'), (11, 'MOVE_SONIC_BOOM'), (14, 'MOVE_THUNDER_WAVE'), (17, 'MOVE_SWIFT'), (21, 'MOVE_SPARK'), (26, 'MOVE_SELF_DESTRUCT'), (32, 'MOVE_ROLLOUT'), (36, 'MOVE_THUNDERBOLT'), (40, 'MOVE_LIGHT_SCREEN'), (42, 'MOVE_RAIN_DANCE'), (45, 'MOVE_THUNDER'), (47, 'MOVE_EXPLOSION'), (49, 'MOVE_MIRROR_COAT')],
+    'SPECIES_WAILMER': [(1, 'MOVE_SPLASH'), (5, 'MOVE_GROWL'), (10, 'MOVE_WATER_GUN'), (14, 'MOVE_ROLLOUT'), (19, 'MOVE_WHIRLPOOL'), (23, 'MOVE_ASTONISH'), (26, 'MOVE_WATER_PULSE'), (32, 'MOVE_MIST'), (35, 'MOVE_YAWN'), (37, 'MOVE_REST'), (41, 'MOVE_WATER_SPOUT'), (46, 'MOVE_AMNESIA'), (50, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_WAILORD': [(1, 'MOVE_SPLASH'), (1, 'MOVE_GROWL'), (1, 'MOVE_WATER_GUN'), (1, 'MOVE_ROLLOUT'), (5, 'MOVE_GROWL'), (10, 'MOVE_WATER_GUN'), (14, 'MOVE_ROLLOUT'), (19, 'MOVE_WHIRLPOOL'), (23, 'MOVE_ASTONISH'), (26, 'MOVE_WATER_PULSE'), (32, 'MOVE_MIST'), (35, 'MOVE_YAWN'), (37, 'MOVE_REST'), (41, 'MOVE_WATER_SPOUT'), (46, 'MOVE_AMNESIA'), (50, 'MOVE_HYDRO_PUMP')],
+    'SPECIES_WALREIN': [(1, 'MOVE_ICICLE_SPEAR'), (1, 'MOVE_POWDER_SNOW'), (1, 'MOVE_GROWL'), (1, 'MOVE_WATER_GUN'), (1, 'MOVE_ENCORE'), (7, 'MOVE_ENCORE'), (11, 'MOVE_ICE_BALL'), (16, 'MOVE_BODY_SLAM'), (21, 'MOVE_AURORA_BEAM'), (25, 'MOVE_WATER_PULSE'), (31, 'MOVE_HAIL'), (36, 'MOVE_REST'), (36, 'MOVE_SNORE'), (43, 'MOVE_BLIZZARD'), (47, 'MOVE_HYDRO_PUMP'), (50, 'MOVE_SHEER_COLD')],
+    'SPECIES_WEEPINBELL': [(1, 'MOVE_VINE_WHIP'), (1, 'MOVE_SWEET_SCENT'), (1, 'MOVE_GROWTH'), (1, 'MOVE_WRAP'), (6, 'MOVE_GROWTH'), (11, 'MOVE_WRAP'), (14, 'MOVE_SLEEP_POWDER'), (15, 'MOVE_POISON_POWDER'), (16, 'MOVE_STUN_SPORE'), (20, 'MOVE_ACID'), (25, 'MOVE_RAZOR_LEAF'), (32, 'MOVE_SLUDGE_BOMB'), (40, 'MOVE_LEAF_BLADE'), (54, 'MOVE_SLAM')],
+    'SPECIES_WEEZING': [(1, 'MOVE_POISON_GAS'), (1, 'MOVE_TACKLE'), (1, 'MOVE_SMOG'), (1, 'MOVE_SELF_DESTRUCT'), (9, 'MOVE_SMOG'), (15, 'MOVE_SMOKESCREEN'), (17, 'MOVE_SLUDGE'), (19, 'MOVE_SELF_DESTRUCT'), (22, 'MOVE_HAZE'), (26, 'MOVE_AMNESIA'), (30, 'MOVE_MEMENTO'), (36, 'MOVE_SLUDGE_BOMB'), (39, 'MOVE_EXPLOSION'), (45, 'MOVE_DESTINY_BOND'), (49, 'MOVE_PAIN_SPLIT')],
+    'SPECIES_WHISCASH': [(1, 'MOVE_TICKLE'), (1, 'MOVE_MUD_SLAP'), (1, 'MOVE_MUD_SPORT'), (1, 'MOVE_WATER_SPORT'), (6, 'MOVE_MUD_SPORT'), (6, 'MOVE_WATER_SPORT'), (11, 'MOVE_WATER_GUN'), (13, 'MOVE_MAGNITUDE'), (16, 'MOVE_YAWN'), (21, 'MOVE_AMNESIA'), (26, 'MOVE_REST'), (26, 'MOVE_SLEEP_TALK'), (29, 'MOVE_MUDDY_WATER'), (36, 'MOVE_EARTHQUAKE'), (46, 'MOVE_FUTURE_SIGHT'), (51, 'MOVE_FISSURE')],
+    'SPECIES_WIGGLYTUFF': [(1, 'MOVE_SING'), (1, 'MOVE_DISABLE'), (1, 'MOVE_DEFENSE_CURL'), (1, 'MOVE_DOUBLE_SLAP'), (4, 'MOVE_DEFENSE_CURL'), (7, 'MOVE_CHARM'), (10, 'MOVE_DISABLE'), (13, 'MOVE_DOUBLE_SLAP'), (16, 'MOVE_ROLLOUT'), (19, 'MOVE_FAKE_TEARS'), (22, 'MOVE_LOVELY_KISS'), (26, 'MOVE_BODY_SLAM'), (29, 'MOVE_REST'), (33, 'MOVE_ENCORE'), (36, 'MOVE_HYPER_VOICE'), (39, 'MOVE_MIMIC'), (41, 'MOVE_DOUBLE_EDGE')],
+    'SPECIES_WINGULL': [(1, 'MOVE_GROWL'), (1, 'MOVE_WATER_GUN'), (7, 'MOVE_SUPERSONIC'), (13, 'MOVE_WING_ATTACK'), (18, 'MOVE_WATER_PULSE'), (21, 'MOVE_MIST'), (31, 'MOVE_QUICK_ATTACK'), (33, 'MOVE_AIR_CUTTER'), (37, 'MOVE_PURSUIT'), (42, 'MOVE_AGILITY')],
+    'SPECIES_WOBBUFFET': [(1, 'MOVE_COUNTER'), (1, 'MOVE_MIRROR_COAT'), (1, 'MOVE_SAFEGUARD'), (1, 'MOVE_DESTINY_BOND')],
+    'SPECIES_WOOPER': [(1, 'MOVE_WATER_GUN'), (1, 'MOVE_TAIL_WHIP'), (11, 'MOVE_SLAM'), (16, 'MOVE_MUD_SHOT'), (21, 'MOVE_AMNESIA'), (31, 'MOVE_YAWN'), (36, 'MOVE_EARTHQUAKE'), (41, 'MOVE_RAIN_DANCE'), (51, 'MOVE_MIST'), (51, 'MOVE_HAZE')],
+    'SPECIES_WYNAUT': [(1, 'MOVE_SPLASH'), (1, 'MOVE_CHARM'), (1, 'MOVE_ENCORE'), (15, 'MOVE_COUNTER'), (15, 'MOVE_MIRROR_COAT'), (15, 'MOVE_SAFEGUARD'), (15, 'MOVE_DESTINY_BOND')],
+    'SPECIES_XATU': [(1, 'MOVE_PECK'), (1, 'MOVE_LEER'), (5, 'MOVE_CONFUSION'), (13, 'MOVE_TELEPORT'), (17, 'MOVE_AIR_CUTTER'), (21, 'MOVE_PSYBEAM'), (25, 'MOVE_WISH'), (30, 'MOVE_BATON_PASS'), (35, 'MOVE_PSYCHIC'), (40, 'MOVE_DRILL_PECK'), (45, 'MOVE_CONFUSE_RAY'), (50, 'MOVE_FUTURE_SIGHT')],
+    'SPECIES_YANMA': [(1, 'MOVE_TACKLE'), (1, 'MOVE_FORESIGHT'), (7, 'MOVE_QUICK_ATTACK'), (13, 'MOVE_DOUBLE_TEAM'), (19, 'MOVE_WING_ATTACK'), (22, 'MOVE_SUPERSONIC'), (25, 'MOVE_TWINEEDLE'), (31, 'MOVE_TWISTER'), (37, 'MOVE_DETECT'), (40, 'MOVE_SIGNAL_BEAM'), (43, 'MOVE_SONIC_BOOM'), (49, 'MOVE_SCREECH')],
+    'SPECIES_ZANGOOSE': [(1, 'MOVE_SCRATCH'), (4, 'MOVE_LEER'), (5, 'MOVE_FALSE_SWIPE'), (7, 'MOVE_QUICK_ATTACK'), (13, 'MOVE_FURY_CUTTER'), (19, 'MOVE_SLASH'), (21, 'MOVE_PURSUIT'), (25, 'MOVE_METAL_CLAW'), (30, 'MOVE_SWORDS_DANCE'), (33, 'MOVE_CRUSH_CLAW'), (36, 'MOVE_FAINT_ATTACK'), (41, 'MOVE_DETECT'), (45, 'MOVE_TAUNT')],
+    'SPECIES_ZIGZAGOON': [(1, 'MOVE_TACKLE'), (1, 'MOVE_GROWL'), (5, 'MOVE_TAIL_WHIP'), (9, 'MOVE_HEADBUTT'), (13, 'MOVE_SAND_ATTACK'), (17, 'MOVE_ODOR_SLEUTH'), (23, 'MOVE_MUD_SPORT'), (25, 'MOVE_FURY_SWIPES'), (31, 'MOVE_SLASH'), (35, 'MOVE_COVET'), (41, 'MOVE_REST'), (47, 'MOVE_BELLY_DRUM')],
+}
+
+TOUCHED = sorted(PIN_TOUCHED)
+ADDS_BY_SP = {}
+for _sp, _lvl, _mv in DEF_ADDS:
+    ADDS_BY_SP.setdefault(_sp, []).append((_lvl, _mv))
+
+
+class Fail(Exception):
+    pass
+
+
+def fail(msg):
+    raise Fail(msg)
+
+
+def read_utf8_lf(repo, rel):
+    try:
+        with open("%s/%s" % (repo, rel), "rb") as f:
+            raw = f.read()
+    except OSError as e:
+        fail("nao consegui ler %s: %s" % (rel, e))
+    if b"\r\n" in raw or b"\r" in raw:
+        fail("%s tem CRLF/CR (esperado LF)" % rel)
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError as e:
+        fail("%s nao e UTF-8: %s" % (rel, e))
+
+
+# ---------------------------------------------------------------------------
+# battle_moves.h
+# ---------------------------------------------------------------------------
+
+MOVE_BLOCK_RE = re.compile(r"(\[MOVE_\w+\] =\s*\n    \{(.*?)\n    \},\n)", re.S)
+FIELD_RE = re.compile(r"(\.(power|pp|accuracy)\s*=\s*)(\d+)(,)")
+
+
+def parse_move_values(txt):
+    """MOVE_* -> {power, pp, accuracy} (valores atuais da arvore)."""
+    out = {}
+    for m in MOVE_BLOCK_RE.finditer(txt):
+        name = re.match(r"\[(MOVE_\w+)\]", m.group(1)).group(1)
+        vals = {}
+        for fm in FIELD_RE.finditer(m.group(2)):
+            vals[fm.group(2)] = int(fm.group(3))
+        if len(vals) == 3:
+            out[name] = vals
+    return out
+
+
+def apply_move_changes(txt):
+    """Aplica MOVE_CHANGES; devolve (novo_texto, n_golpes, n_campos)."""
+    by_name = {}
+    for m in MOVE_BLOCK_RE.finditer(txt):
+        name = re.match(r"\[(MOVE_\w+)\]", m.group(1)).group(1)
+        by_name[name] = m
+    n_fields = 0
+    edits = []
+    for mv, changes in sorted(MOVE_CHANGES.items()):
+        if mv not in by_name:
+            fail("golpe %s nao encontrado em %s" % (mv, MOVES_REL))
+        m = by_name[mv]
+        body = m.group(2)
+        new_body = body
+        for field, new_val in sorted(changes.items()):
+            pat = re.compile(r"(\.%s\s*=\s*)(\d+)(,)" % field)
+            mm = pat.search(new_body)
+            if not mm:
+                fail("campo .%s nao encontrado no bloco %s" % (field, mv))
+            if int(mm.group(2)) != MOVE_ANCHORS[mv][field]:
+                fail("%s .%s = %s (esperado %s, ancora do pin)"
+                     % (mv, field, mm.group(2), MOVE_ANCHORS[mv][field]))
+            new_body = pat.sub(r"\g<1>%d\g<3>" % new_val, new_body, count=1)
+            n_fields += 1
+        if new_body != body:
+            edits.append((m.start(2), m.end(2), new_body))
+    if not edits:
+        return txt, 0, 0
+    # ATENCAO: edits vem em ordem alfabetica de golpe; o splice exige
+    # ordem de posicao no arquivo.
+    edits.sort()
+    out = []
+    pos = 0
+    for start, end, new in edits:
+        out.append(txt[pos:start])
+        out.append(new)
+        pos = end
+    out.append(txt[pos:])
+    new_txt = "".join(out)
+    # auto-verificacao: mesmo numero de blocos e valores novos presentes
+    chk = parse_move_values(new_txt)
+    if len(chk) != len(parse_move_values(txt)):
+        fail("apply_move_changes: numero de blocos mudou (%d -> %d)"
+             % (len(parse_move_values(txt)), len(chk)))
+    for mv, changes in MOVE_CHANGES.items():
+        for field, want in changes.items():
+            if chk[mv][field] != want:
+                fail("apply_move_changes: %s .%s nao ficou %d" % (mv, field, want))
+    return new_txt, len(edits), n_fields
+
+
+# ---------------------------------------------------------------------------
+# level_up_learnsets.h
+# ---------------------------------------------------------------------------
+
+TABLE_RE = re.compile(
+    r"(static const u16 (s\w+LevelUpLearnset)\[\] = \{\n)(.*?)(\n    LEVEL_UP_END\n\};)",
+    re.S)
+ENTRY_RE = re.compile(r"LEVEL_UP_MOVE\(\s*(\d+),\s*(MOVE_\w+)\)")
+CAP_RE = re.compile(r"^(#define MAX_LEVEL_UP_MOVES\s+)(\d+)(\s*)$", re.M)
+
+
+def species_const(table_name):
+    sp = re.sub(r"^s", "", table_name)
+    sp = re.sub(r"LevelUpLearnset$", "", sp)
+    return "SPECIES_" + sp.upper()
+
+
+def parse_learnsets(txt):
+    """SPECIES_* -> (lista [(nivel, golpe)], [linhas verbatim], match)."""
+    out = {}
+    for m in TABLE_RE.finditer(txt):
+        sp = species_const(m.group(2))
+        body = m.group(3)
+        entries = []
+        lines = []
+        for em in ENTRY_RE.finditer(body):
+            entries.append((int(em.group(1)), em.group(2)))
+            lines.append(em.group(0))
+        out[sp] = (entries, lines, m)
+    return out
+
+
+def insert_sorted(base, kept):
+    """Regra da 1.6.5 (v214): stable sort por nivel de base + kept.
+    Preserva a ordem relativa da base e a ordem das adicoes entre si
+    no mesmo nivel; tabelas finais ficam ordenadas por nivel."""
+    return sorted(list(base) + list(kept), key=lambda e: e[0])
+
+
+def merge_species(sp, base, cap):
+    """Merge das adicoes do Definitivo sobre a base. Devolve
+    (final, kept, descartes) — descartes: [(nivel, golpe, motivo)].
+    Cortes de teto removem adicoes (maior nivel primeiro); vanilla+F5
+    nunca sao cortados."""
+    base_moves = {mv for _, mv in base}
+    f5_moves = {mv for _, mv in F5_NEW[sp]} if sp in F5_NEW else set()
+    kept = []
+    disc = []
+    for lvl, mv in ADDS_BY_SP.get(sp, []):
+        if sp == "SPECIES_RAICHU" and mv == "MOVE_VOLT_TACKLE":
+            disc.append((lvl, mv,
+                         "regra (3): 1.6.5 (v214) ja da Volt Tackle @50 ao Raichu; manter um so"))
+        elif mv in f5_moves:
+            disc.append((lvl, mv,
+                         "regra (1): golpe ja na lista F5 (ORAS) da especie — F5 vence"))
+        elif mv in base_moves:
+            disc.append((lvl, mv,
+                         "ja no learnset da arvore (outro nivel) — D18 so trata de adicoes"))
+        else:
+            kept.append((lvl, mv))
+    final = insert_sorted(base, kept)
+    cuts = []
+    while len(final) > cap:
+        idx = None
+        for j in range(len(final) - 1, -1, -1):
+            if final[j] in kept:
+                idx = j
+                break
+        if idx is None:
+            fail("%s: lista com %d entradas sem nenhuma adicao do Definitivo "
+                 "p/ cortar (teto %d)" % (sp, len(final), cap))
+        cut = final[idx]
+        cuts.append((cut[0], cut[1],
+                     "regra (2): cortado — lista passaria de MAX_LEVEL_UP_MOVES=%d" % cap))
+        kept.remove(cut)
+        del final[idx]
+    return final, kept, disc + cuts
+
+
+def candidate_bases(sp):
+    """Bases atuais aceitas p/ a especie, na ordem pin / pin+1.6.5 / F5."""
+    pin = PIN_TOUCHED[sp]
+    bases = [pin]
+    extra165 = ADDS_165.get(sp)
+    if extra165:
+        bases.append(insert_sorted(pin, list(extra165)))
+    if sp in F5_NEW:
+        bases.append(list(F5_NEW[sp]))
+    if sp in F5_LEGACY:
+        bases.append(list(F5_LEGACY[sp]))
+    return bases
+
+
+def reemit_table(txt, table_match, base_entries, base_lines, final):
+    """Reemite o corpo da tabela: todas as entradas em
+    `    LEVEL_UP_MOVE(%2d, MOVE_X),` (formato canonico do arquivo; as
+    linhas da base ja usam esse formato, entao as entradas existentes saem
+    byte-identicas, so reordenadas p/ a ordem final quando o sort troca a
+    ordem relativa da base, ex.: Shedinja 28/27) + linhas novas nas
+    posicoes ordenadas. Casa por (nivel, golpe), com multiset p/
+    duplicatas exatas. O pool so verifica que nenhuma entrada da base
+    se perdeu."""
+    from collections import defaultdict
+    pool = defaultdict(list)
+    for (lvl, mv), line in zip(base_entries, base_lines):
+        pool[(lvl, mv)].append(line)
+    out = []
+    for lvl, mv in final:
+        if pool[(lvl, mv)]:
+            pool[(lvl, mv)].pop(0)
+        out.append("    LEVEL_UP_MOVE(%2d, %s)," % (lvl, mv))
+    if any(pool.values()):
+        fail("reemissao da tabela %s perdeu entradas da base"
+             % species_const(table_match.group(2)))
+    new_body = "\n".join(out)
+    return txt[:table_match.start(3)] + new_body + txt[table_match.end(3):]
+
+
+# ---------------------------------------------------------------------------
+# estado / plano
+# ---------------------------------------------------------------------------
+
+def load_state(repo):
+    moves_txt = read_utf8_lf(repo, MOVES_REL)
+    learn_txt = read_utf8_lf(repo, LEARNSETS_REL)
+    const_txt = read_utf8_lf(repo, POKEMON_CONST_REL)
+    moves = parse_move_values(moves_txt)
+    for mv in MOVE_ANCHORS:
+        if mv not in moves:
+            fail("golpe %s nao encontrado em %s" % (mv, MOVES_REL))
+    mcap = CAP_RE.search(const_txt)
+    if not mcap:
+        fail("MAX_LEVEL_UP_MOVES nao encontrado em %s" % POKEMON_CONST_REL)
+    cur_max = int(mcap.group(2))
+    parsed = parse_learnsets(learn_txt)
+    # teto efetivo: pior caso sobre todas as bases candidatas (sem cortes)
+    worst = 0
+    for sp in TOUCHED:
+        for base in candidate_bases(sp):
+            fin, _, _ = merge_species(sp, base, 10 ** 9)
+            worst = max(worst, len(fin))
+    eff_cap = cur_max
+    raise_cap = False
+    if worst > cur_max:
+        if cur_max == 20 and worst <= CAP_TARGET:
+            eff_cap = CAP_TARGET
+            raise_cap = True
+        elif worst > cur_max:
+            # cortes serao necessarios; o teto efetivo e o atual (ou 32)
+            eff_cap = CAP_TARGET if cur_max == 20 else cur_max
+            raise_cap = (cur_max == 20)
+    # casa cada tabela tocada com (base, estado): 'pendente' ou 'aplicado'
+    matched = {}
+    for sp in TOUCHED:
+        if sp not in parsed:
+            fail("tabela %s nao encontrada em %s" % (sp, LEARNSETS_REL))
+        entries = parsed[sp][0]
+        hit = None
+        for base in candidate_bases(sp):
+            # final primeiro; se final == base, a tabela nao muda ("noop")
+            fin, _, _ = merge_species(sp, base, eff_cap)
+            if entries == fin:
+                hit = ("aplicado" if fin != base else "noop", base)
+                break
+            if entries == base:
+                hit = ("pendente", base)
+                break
+        if hit is None:
+            fail("tabela %s fora dos estados conhecidos (pin / pin+1.6.5%s): "
+                 "tem %d entradas"
+                 % (sp, " / F5" if sp in F5_NEW else "", len(entries)))
+        matched[sp] = hit
+    markers = (MARKER_MOVES in moves_txt, MARKER_LEARNSETS in learn_txt)
+    return {"moves_txt": moves_txt, "learn_txt": learn_txt,
+            "const_txt": const_txt, "moves": moves, "cur_max": cur_max,
+            "eff_cap": eff_cap, "raise_cap": raise_cap, "worst": worst,
+            "parsed": parsed, "matched": matched, "markers": markers}
+
+
+def build_plan(repo):
+    """Devolve (st, finais, rep): finais[sp] = (final, kept, descartes)."""
+    st = load_state(repo)
+    # ancora dos numeros: valores atuais devem ser os do pin
+    for mv, anch in MOVE_ANCHORS.items():
+        for field, want in anch.items():
+            got = st["moves"][mv][field]
+            if got != want:
+                fail("%s .%s = %d na arvore (esperado %d, ancora do pin); "
+                     "a arvore nao esta no estado base esperado"
+                     % (mv, field, got, want))
+    finais = {}
+    rep = {"aplicado": 0, "ja_presente": 0, "f5_vence": 0, "regra3": 0,
+           "cortado_teto": 0, "especies_alteradas": 0, "descartes": []}
+    for sp in TOUCHED:
+        kind, base = st["matched"][sp]
+        if kind in ("aplicado", "noop"):
+            # A tabela ja esta no estado final: o plano nao acrescenta nada.
+            # Reconta aplicado/descartes comparando final x base.
+            cur = list(st["parsed"][sp][0])
+            base_set = set(base)
+            cur_set = set(cur)
+            fin, kept, disc = merge_species(sp, base, st["eff_cap"])
+            if fin != cur:
+                fail("tabela %s marcada como aplicada mas o final "
+                     "recomputado diverge" % sp)
+            for lvl, mv in ADDS_BY_SP.get(sp, []):
+                if (lvl, mv) in cur_set and (lvl, mv) not in base_set:
+                    continue  # aplicado anteriormente; nao conta no plano
+                if sp == "SPECIES_RAICHU" and mv == "MOVE_VOLT_TACKLE":
+                    rep["regra3"] += 1
+                    why = ("regra (3): 1.6.5 (v214) ja da Volt Tackle @50 ao Raichu; "
+                           "manter um so")
+                elif mv in {m for _, m in F5_NEW.get(sp, [])}:
+                    rep["f5_vence"] += 1
+                    why = "regra (1): golpe ja na lista F5 (ORAS) da especie — F5 vence"
+                else:
+                    rep["ja_presente"] += 1
+                    why = ("ja no learnset da arvore (outro nivel) — "
+                           "D18 so trata de adicoes")
+                rep["descartes"].append((sp, lvl, mv, why))
+            finais[sp] = (cur, [], [])
+            continue
+        fin, kept, disc = merge_species(sp, base, st["eff_cap"])
+        finais[sp] = (fin, kept, disc)
+        rep["aplicado"] += len(kept)
+        if kept:
+            rep["especies_alteradas"] += 1
+        for lvl, mv, why in disc:
+            if why.startswith("regra (3)"):
+                rep["regra3"] += 1
+            elif why.startswith("regra (1)"):
+                rep["f5_vence"] += 1
+            elif why.startswith("regra (2)"):
+                rep["cortado_teto"] += 1
+            else:
+                rep["ja_presente"] += 1
+            rep["descartes"].append((sp, lvl, mv, why))
+    return st, finais, rep
+
+
+def moves_are_final(st):
+    return all(st["moves"][mv][field] == want
+               for mv, changes in MOVE_CHANGES.items()
+               for field, want in changes.items())
+
+
+def tables_are_final(st):
+    return all(kind in ("aplicado", "noop") for kind, _ in st["matched"].values())
+
+
+def tables_are_pending(st):
+    return all(kind in ("pendente", "noop") for kind, _ in st["matched"].values())
+
+
+def state_is_final(repo):
+    st = load_state(repo)
+    return (tables_are_final(st) and all(st["markers"])
+            and moves_are_final(st))
+
+
+def do_apply(repo):
+    try:
+        if state_is_final(repo):
+            print("SKIP: D2 ja aplicado nesta arvore.")
+            return 0
+    except Fail:
+        pass  # load_state falhou; build_plan dara o erro exato
+    st, finais, rep = build_plan(repo)
+    if any(st["markers"]):
+        fail("marcador D2 presente mas o estado nao e o final esperado "
+             "(arvore adulterada apos aplicar?)")
+    if tables_are_final(st):
+        fail("tabelas ja no estado final mas sem marcador D2 "
+             "(estado inesperado)")
+    if not tables_are_pending(st):
+        fail("estado misto: algumas tabelas ja estao no estado final e "
+             "outras nao (aplicacao parcial anterior?)")
+    moves_txt, learn_txt, const_txt = st["moves_txt"], st["learn_txt"], st["const_txt"]
+
+    # 1. numeros de golpes
+    new_moves_txt, n_moves, n_fields = apply_move_changes(moves_txt)
+    first = None
+    for m in MOVE_BLOCK_RE.finditer(new_moves_txt):
+        name = re.match(r"\[(MOVE_\w+)\]", m.group(1)).group(1)
+        if name in MOVE_CHANGES:
+            first = m.start()
+            break
+    new_moves_txt = (new_moves_txt[:first] + MARKER_MOVES_TXT + "\n"
+                     + new_moves_txt[first:])
+
+    # 2. learnsets (so tabelas com kept nao vazio), de tras p/ frente
+    new_learn_txt = learn_txt
+    tables = []
+    for sp in TOUCHED:
+        final, kept, _ = finais[sp]
+        if not kept:
+            continue
+        entries, lines, m = st["parsed"][sp]
+        tables.append((m.start(), sp, entries, lines, final))
+    tables.sort(reverse=True)
+    for _, sp, entries, lines, final in tables:
+        new_learn_txt = reemit_table(new_learn_txt, st["parsed"][sp][2],
+                                     entries, lines, final)
+    first_tab = None
+    for m in TABLE_RE.finditer(new_learn_txt):
+        sp = species_const(m.group(2))
+        if sp in TOUCHED and finais[sp][1]:
+            first_tab = m.start()
+            break
+    if first_tab is None:
+        fail("nenhuma tabela alterada (inesperado)")
+    new_learn_txt = (new_learn_txt[:first_tab] + MARKER_LEARNSETS_TXT + "\n"
+                     + new_learn_txt[first_tab:])
+
+    # 3. teto
+    new_const_txt = const_txt
+    if st["raise_cap"]:
+        new_const_txt, n = CAP_RE.subn(
+            r"\g<1>%d\g<3>" % CAP_TARGET, const_txt, count=1)
+        if n != 1:
+            fail("nao consegui elevar MAX_LEVEL_UP_MOVES p/ %d" % CAP_TARGET)
+
+    with open("%s/%s" % (repo, MOVES_REL), "w", encoding="utf-8", newline="\n") as f:
+        f.write(new_moves_txt)
+    with open("%s/%s" % (repo, LEARNSETS_REL), "w", encoding="utf-8", newline="\n") as f:
+        f.write(new_learn_txt)
+    if st["raise_cap"]:
+        with open("%s/%s" % (repo, POKEMON_CONST_REL), "w", encoding="utf-8", newline="\n") as f:
+            f.write(new_const_txt)
+
+    if not state_is_final(repo):
+        fail("verificacao pos-escrita falhou (estado final nao confere)")
+    print("D2 aplicado: %d golpes / %d campos; %d learnsets aplicados em "
+          "%d especies; descartes: ja_presente=%d f5=%d regra3=%d teto=%d; "
+          "MAX_LEVEL_UP_MOVES %s%d."
+          % (n_moves, n_fields, rep["aplicado"], rep["especies_alteradas"],
+             rep["ja_presente"], rep["f5_vence"], rep["regra3"],
+             rep["cortado_teto"],
+             "elevado p/ " if st["raise_cap"] else "mantido em ",
+             CAP_TARGET if st["raise_cap"] else st["cur_max"]))
+    return 0
+
+
+def do_dry_run(repo):
+    st, finais, rep = build_plan(repo)
+
+    def base_label(sp, base):
+        if base == PIN_TOUCHED[sp]:
+            return "pin"
+        if sp in ADDS_165 and base == insert_sorted(PIN_TOUCHED[sp],
+                                                   list(ADDS_165[sp])):
+            return "pin+1.6.5"
+        if sp in F5_NEW and base == F5_NEW[sp]:
+            return "F5"
+        if sp in F5_LEGACY and base == F5_LEGACY[sp]:
+            return "F5-legado"
+        return "?"
+
+    kinds = sorted({base_label(sp, base)
+                    for sp, (kind, base) in st["matched"].items()})
+    print("DRY-RUN D2 (nenhum arquivo modificado)")
+    print("bases das tabelas tocadas: %s; MAX_LEVEL_UP_MOVES atual=%d -> %d%s"
+          % (", ".join(kinds), st["cur_max"], st["eff_cap"],
+             " (elevado)" if st["raise_cap"] else ""))
+    print("golpes: %d golpes / %d campos" % (len(MOVE_CHANGES),
+          sum(len(v) for v in MOVE_CHANGES.values())))
+    for mv in sorted(MOVE_CHANGES):
+        old = ", ".join("%s %d->%d" % (f, st["moves"][mv][f], v)
+                        for f, v in sorted(MOVE_CHANGES[mv].items()))
+        print("  %-20s %s" % (mv, old))
+    print("learnsets: %d aplicados em %d especies; descartes: "
+          "ja_presente=%d f5=%d regra3=%d teto=%d"
+          % (rep["aplicado"], rep["especies_alteradas"], rep["ja_presente"],
+             rep["f5_vence"], rep["regra3"], rep["cortado_teto"]))
+    for sp in TOUCHED:
+        final, kept, _ = finais[sp]
+        if kept:
+            print("  %-20s +%s" % (sp, ", ".join("%d %s" % (l, m) for l, m in kept)))
+    print("descartes (%d):" % len(rep["descartes"]))
+    for sp, lvl, mv, why in sorted(rep["descartes"]):
+        print("  %-20s +%2d %-16s %s" % (sp, lvl, mv, why))
+    return 0
+
+
+def do_check(repo):
+    try:
+        st = load_state(repo)
+    except Fail as e:
+        print("CHECK: estado inesperado (fail-high): %s" % e)
+        return 2
+    if tables_are_final(st) and all(st["markers"]) and moves_are_final(st):
+        print("CHECK: D2 aplicado.")
+        return 0
+    if tables_are_pending(st) and not any(st["markers"]) \
+            and not moves_are_final(st):
+        try:
+            build_plan(repo)
+        except Fail as e:
+            print("CHECK: estado inesperado (fail-high): %s" % e)
+            return 2
+        print("CHECK: D2 pendente.")
+        return 1
+    print("CHECK: estado inesperado (fail-high): estado misto ou parcial.")
+    return 2
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="D2 da 1.9: Definitivo — golpes.")
+    ap.add_argument("--repo", required=True, help="caminho da arvore")
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args(argv)
+    try:
+        if args.check:
+            return do_check(args.repo)
+        if args.dry_run:
+            return do_dry_run(args.repo)
+        return do_apply(args.repo)
+    except Fail as e:
+        print("FALHA: %s" % e, file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

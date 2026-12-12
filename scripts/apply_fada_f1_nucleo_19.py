@@ -569,8 +569,12 @@ def main():
     fairy_dst = repo + "/" + FAIRY_DST_REL
     fairy_state = "ausente"
     if os.path.exists(fairy_dst):
-        fairy_state = ("aplicado" if sha256_bytes(read_bytes(fairy_dst))
-                       == FAIRY_PNG_SHA else "conflito")
+        _fsh = sha256_bytes(read_bytes(fairy_dst))
+        # Montagem 1.9: o passo 221 (icone Fada rosa) troca o fairy.png
+        # pelo rosa vivo (SHA abaixo, payload do apply_icone_fada_trofeu_19).
+        fairy_state = ("aplicado" if _fsh == FAIRY_PNG_SHA else
+                       "sucessor" if _fsh == "c6f0ffe1e4fac13daabd0af06c716cfa132832c5654bb75523a3afecab753d5f"
+                       else "conflito")
     menu_state, menu_data = menu_info_state(repo)
 
     all_applied = (all(c == 1 for c in marker_counts.values())
@@ -585,7 +589,25 @@ def main():
                    and all(old_ok.values())
                    and fairy_state == "ausente"
                    and menu_state == "pendente")
-    if all_applied:
+    # Frente1: passos posteriores da 1.9 editam arquivos da F1 --
+    # D-19-001 corrige a tabela (378 -> 372, remove Fire->Fada) em
+    # battle_main.c/.h e D-19-018 poe "um golpe FADA" em
+    # battle_message.c. Aceitar esse estado sucessor assinado pelos
+    # dois marcadores, exigindo os demais arquivos exatos.
+    _succ_files = {"src/battle_main.c", "include/battle_main.h",
+                   "src/battle_message.c"}
+    successor_applied = (
+        all(c == 1 for c in marker_counts.values())
+        and fairy_state in ("aplicado", "sucessor") and menu_state == "aplicado"
+        and "EDU_FIX_D19001_19" in texts["src/battle_main.c"]
+        and "gTypeEffectiveness[372]" in texts["src/battle_main.c"]
+        and "gTypeEffectiveness[372]" in texts["include/battle_main.h"]
+        and "EDU_FIX_D19018_19" in texts["src/battle_message.c"]
+        and all(new_ok[rel] for rel in EDITS if rel not in _succ_files)
+        and all(texts[rel].count(old) == 0
+                for rel, edits in EDITS.items() if rel not in _succ_files
+                for old, _new, _n in edits))
+    if all_applied or successor_applied:
         print("SKIP: F1 ja aplicada (marcadores presentes, fairy.png "
               "instalado, icone 32x12 FADA)")
         return 0
